@@ -1,5 +1,5 @@
 .page {
-  --landing-neptune: #2c4864;
+  --landing-neptune: #344f63;
   --landing-dusty: #8ba2b7;
   --landing-paper: #f9f8f0;
   font-family: 'Poppins', sans-serif;
@@ -16,7 +16,7 @@
   display: flex;
   flex-direction: column;
   color: #fffdf5;
-  background: #344d3c;
+  background: #464c43;
 }
 
 .hero::after {
@@ -24,7 +24,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(#142a2759, transparent 40%, #122820a6);
+  background: linear-gradient(180deg, #191d20a6 0%, #191d2066 18%, #191d201a 42%, #221f1966 100%);
 }
 
 .heroImage {
@@ -34,34 +34,38 @@
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
-  object-position: center 51%;
+  object-position: 51% center;
 }
 
 .header {
+  position: relative;
+  z-index: 2;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
   padding: max(12px, env(safe-area-inset-top)) 6% 20px;
 }
 
 .monogram {
   display: block;
   line-height: 0;
-  inline-size: 80px;
-  block-size: 55px;
+  inline-size: 104px;
+  block-size: 71.5px;
   overflow: hidden;
 }
 
 .monogram img {
-  inline-size: 80px;
-  block-size: 80px;
-  transform: translateY(-14px);
+  inline-size: 104px;
+  block-size: 104px;
+  transform: translateY(-18.2px);
   object-fit: contain;
   filter: brightness(0) invert(1);
 }
 
 .heroContent {
   position: absolute;
-  inset: auto 18px max(45px, env(safe-area-inset-bottom));
+  inset: auto 18px max(64px, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -71,10 +75,27 @@
 }
 
 .heroContent h1 {
-  font: 400 clamp(2.6875rem, 12vw, 4.0625rem)/1.3 var(--font-script), cursive;
+  display: block;
+  inline-size: 5.928em;
+  max-inline-size: 100%;
+  min-block-size: 1.4em;
+  font: 400 clamp(44px, 11.5vw, 70px)/1.4 var(--font-script), cursive;
   margin: 0;
-  transform: translateY(20px);
   overflow-wrap: anywhere;
+}
+
+.heroContent h1.artworkTitle {
+  display: grid;
+  place-items: center;
+  block-size: 1.4em;
+}
+
+.coupleNames {
+  inline-size: 130.68%;
+  max-inline-size: none;
+  block-size: auto;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
 }
 
 .heroContent h1 span {
@@ -87,49 +108,86 @@
 }
 
 .heroContent p {
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  margin: 0.9375rem 0 0.75rem;
-  text-shadow: 0 1px 12px #15272480;
-}
-
-.heroContent time {
-  display: block;
-  font: 400 1.75rem/1.2 var(--font-display), serif;
-  letter-spacing: 0.01em;
+  font: 400 18px/1.4 var(--font-display), serif;
+  margin: 6px 0 0;
+  color: #f9f8f0;
+  opacity: 0.85;
 }
 
 .page a:focus-visible {
-  outline-color: #a78d60;
+  outline: 1px solid #fffdf5;
+  outline-offset: 5px;
 }
 
-@media (min-width: 600px) {
+@media (min-width: 600px) and (max-width: 899px) {
   .monogram {
-    inline-size: 100px;
-    block-size: 66px;
+    inline-size: 130px;
+    block-size: 85.8px;
   }
 
   .monogram img {
-    inline-size: 100px;
-    block-size: 100px;
-    transform: translateY(-18px);
+    inline-size: 130px;
+    block-size: 130px;
+    transform: translateY(-23.4px);
   }
+}
 
-  .heroContent {
-    inset-block-end: 55px;
+@media (min-width: 700px) {
+  .heroImage {
+    object-position: 50% center;
   }
 
   .heroContent h1 {
-    font-size: clamp(4.875rem, 7vw, 6.75rem);
+    font-size: clamp(80px, 7.5vw, 120px);
   }
 
   .heroContent p {
-    font-size: 1.0625rem;
-    margin: 1.125rem 0 0.8125rem;
+    font-size: 24px;
+    margin: 0;
+    opacity: 1;
+  }
+}
+
+@media (min-width: 900px) {
+  .header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 114.4px minmax(0, 1fr);
+    grid-template-rows: 83.2px;
+    align-items: center;
+    inline-size: calc(100% - 96px);
+    max-inline-size: 800px;
+    margin-inline: auto;
+    padding: max(32px, env(safe-area-inset-top)) 0 0;
+    column-gap: 36px;
   }
 
-  .heroContent time {
-    font-size: 2.125rem;
+  .monogram {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: center;
+    inline-size: 114.4px;
+    block-size: 83.2px;
+  }
+
+  .monogram img {
+    inline-size: 114.4px;
+    block-size: 114.4px;
+    transform: translateY(-15.6px);
+  }
+}
+
+@media (min-width: 1400px) {
+  .header {
+    max-inline-size: 840px;
+    column-gap: 44px;
+    padding-block-start: max(36px, env(safe-area-inset-top));
+  }
+}
+
+@media (max-width: 360px) {
+  .heroContent h1 {
+    font-size: 40px;
+    inline-size: 5.7em;
   }
 }
 
