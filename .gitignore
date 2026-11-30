@@ -28,3 +28,5 @@ dist-ssr
 
 # AI agent instructions (local only, not versioned)
 AGENTS.md
+
+agent-front.md
