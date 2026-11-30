@@ -13,7 +13,7 @@ interface Notification {
   message: string;
 }
 
-export function GuestLoginPage({ active = true }: { active?: boolean }) {
+export function GuestLoginPage({ active = true, onAuthenticated }: { active?: boolean; onAuthenticated: () => void }) {
   const [notification, setNotification] = useState<Notification | null>(null);
   const notificationId = useRef(0);
   const [status, setStatus] = useState<'idle' | 'pending' | 'authenticated'>('idle');
@@ -45,6 +45,7 @@ export function GuestLoginPage({ active = true }: { active?: boolean }) {
       setStatus('authenticated');
       setChallenge(null);
       setNotification(null);
+      onAuthenticated();
     } catch (error: unknown) {
       setStatus('idle');
       const requestedChallenge = getGuestLoginChallenge(error);

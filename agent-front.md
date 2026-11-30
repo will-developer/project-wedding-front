@@ -403,3 +403,23 @@ Referências técnicas: [web.dev responsivo](https://web.dev/articles/responsive
 - [Turnstile widget](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/widget-configurations/), [Siteverify](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/), [Workers com assets/API](https://developers.cloudflare.com/workers/static-assets/routing/worker-script/).
 - [React Router modes](https://reactrouter.com/start/modes), [Query defaults](https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults), [RHF](https://react-hook-form.com/get-started), [Zod](https://zod.dev/basics), [Axios cancellation](https://axios-http.com/docs/cancellation).
 - [WCAG target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum), [contraste](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html), [reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html), [imagens](https://web.dev/learn/images/performance-issues), [Testing Library](https://testing-library.com/docs/guiding-principles/), [Playwright](https://playwright.dev/docs/best-practices).
+
+
+## Migração da landing aprovada — 30/11/2026
+
+Branch: `feat/guest-landing`. Referência visual: protótipo 4 externo. Migrar por entregas utilizáveis, sem copiar HTML/CSS global ou scripts DOM para React.
+
+| Passo / commit previsto | Escopo | Dados dinâmicos |
+|---|---|---|
+| 1 — `feat: add guest landing hero and invitation session` | Sessão guest, callback após login, hero e estilos isolados | `GET /api/guest/invitation`: `event.title` e `event.eventDate` |
+| 2 — `feat: add wedding venue section` | Foto, container Neptune e Maps; diferenciar recepção quando necessário | Locais, data, horário e URLs do mesmo evento |
+| 3 — `feat: add wedding countdown` | Pintura e contador com cleanup e estado após a cerimônia | `event.eventDate` |
+| 4 — `feat: add wedding menu section` | Cardápio aprovado e ícones existentes | Conteúdo editorial local até existir contrato |
+| 5 — `feat: add wedding day schedule` | Timeline horizontal desktop / vertical mobile | Separar conteúdo editorial de horário da cerimônia; não inventar endpoint |
+| 6 — `feat: add invitation entry section` | Retângulo branco sem cadeira, CTA e navegação | Fluxo de convite autenticado; presentes opcionais |
+| 7 — `feat: add wedding faq and footer` | Duas perguntas, versículo e molduras desktop | Perguntas locais até existir contrato admin |
+| 8 — etapa própria | Catálogo e confirmação individual | Contratos guest existentes; categorias sem paginação dependem do backend futuro |
+
+Passo 1: `GuestWeddingExperience` possui a consulta e distingue carregamento, anônimo (401), acesso negado (403), erro de rede/servidor e convite carregado. Requisições são canceladas no cleanup. O login apenas notifica a composição, que consulta o convite após o 204; não há cache privado em storage nem duplicação de bootstrap no formulário. O hero usa o título da API e formata a data em `America/Sao_Paulo`; data inválida é omitida, nunca substituída por data fictícia. Ainda não há links para seções não migradas.
+
+A fonte Poppins fica restrita à landing, preservando o painel e a abertura atuais. Foto provisória do hero: [Alexander Mass / Unsplash](https://unsplash.com/photos/bride-and-groom-embrace-in-lush-tropical-garden-q41svCOoudU), mesma referência do protótipo; monograma aprovado pelos noivos. Poppins acompanha sua licença OFL em `src/assets/fonts/Poppins-OFL.txt`.

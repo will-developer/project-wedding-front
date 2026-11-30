@@ -1,0 +1,151 @@
+.page,
+.accessState {
+  --landing-neptune: #2c4864;
+  --landing-dusty: #8ba2b7;
+  --landing-paper: #f9f8f0;
+  font-family: 'Poppins', sans-serif;
+  color: var(--landing-neptune);
+  background: var(--landing-paper);
+  color-scheme: light;
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  min-block-size: max(38.75rem, 100svh);
+  display: flex;
+  flex-direction: column;
+  color: var(--landing-paper);
+  background: #344d3c;
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(#142a2759, transparent 40%, #122820a6);
+}
+
+.heroImage {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: center 51%;
+}
+
+.header {
+  display: flex;
+  justify-content: center;
+  padding: max(12px, env(safe-area-inset-top)) 1.375rem 0;
+}
+
+.monogram {
+  display: grid;
+  place-items: center;
+  inline-size: 80px;
+  block-size: 55px;
+  overflow: hidden;
+}
+
+.monogram img {
+  inline-size: 80px;
+  block-size: 80px;
+  transform: translateY(-14px);
+  object-fit: contain;
+}
+
+.heroContent {
+  margin-block-start: auto;
+  padding: 5rem 1.125rem max(2.8125rem, env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+.heroContent h1 {
+  font: 400 clamp(2.6875rem, 12vw, 4.0625rem)/1.3 var(--font-script), cursive;
+  margin: 0 0 -0.3125rem;
+  overflow-wrap: anywhere;
+}
+
+.heroContent h1:focus {
+  outline: none;
+}
+
+.heroContent p {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  margin: 0.9375rem 0 0.75rem;
+  text-shadow: 0 1px 12px #15272480;
+}
+
+.heroContent time {
+  display: block;
+  font: 400 1.75rem/1.2 var(--font-display), serif;
+  letter-spacing: 0.01em;
+}
+
+.accessState {
+  min-block-size: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1.5rem;
+}
+
+.accessState > div {
+  max-inline-size: 30rem;
+}
+
+.accessState h1 {
+  font: 400 2.75rem/1.1 var(--font-display), serif;
+}
+
+.accessState p {
+  line-height: 1.8;
+}
+
+.accessState button {
+  min-block-size: 44px;
+  padding: 0.75rem 1.25rem;
+  margin: 0.5rem 0.75rem 0 0;
+  background: var(--landing-neptune);
+  border: 1px solid var(--landing-neptune);
+  color: var(--landing-paper);
+}
+
+.page a:focus-visible,
+.accessState button:focus-visible {
+  outline-color: #a78d60;
+}
+
+@media (min-width: 600px) {
+  .monogram {
+    inline-size: 100px;
+    block-size: 66px;
+  }
+
+  .monogram img {
+    inline-size: 100px;
+    block-size: 100px;
+    transform: translateY(-18px);
+  }
+
+  .heroContent {
+    padding-block-end: 3.4375rem;
+  }
+
+  .heroContent h1 {
+    font-size: clamp(4.875rem, 7vw, 6.75rem);
+  }
+
+  .heroContent p {
+    font-size: 1.0625rem;
+    margin: 1.125rem 0 0.8125rem;
+  }
+
+  .heroContent time {
+    font-size: 2.125rem;
+  }
+}
