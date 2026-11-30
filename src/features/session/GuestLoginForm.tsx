@@ -8,12 +8,13 @@ interface GuestLoginFormProps {
   onSubmit: (code: string) => void;
   onValidationError: (message: string | null) => void;
   pending: boolean;
-  authenticated: boolean;
+  pendingLabel?: string;
+  retryInvitation?: boolean;
   verificationRequired?: boolean;
   children?: ReactNode;
 }
 
-export function GuestLoginForm({ onSubmit, onValidationError, pending, authenticated, verificationRequired = false, children }: GuestLoginFormProps) {
+export function GuestLoginForm({ onSubmit, onValidationError, pending, pendingLabel = 'Acessando convite…', retryInvitation = false, verificationRequired = false, children }: GuestLoginFormProps) {
   const [code, setCode] = useState(() => getInvitationCodeFromHash(window.location.hash));
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -43,7 +44,7 @@ export function GuestLoginForm({ onSubmit, onValidationError, pending, authentic
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending || authenticated || verificationRequired) return;
+    if (pending || verificationRequired) return;
     const normalizedCode = normalizeInvitationCode(code);
 
     if (normalizedCode === null) {
@@ -73,7 +74,7 @@ export function GuestLoginForm({ onSubmit, onValidationError, pending, authentic
           name="code"
           type="text"
           value={code}
-          readOnly={pending || authenticated}
+          readOnly={pending || retryInvitation}
           onChange={(event) => {
             setCode(event.target.value);
             setError(null);
@@ -96,8 +97,8 @@ export function GuestLoginForm({ onSubmit, onValidationError, pending, authentic
             {error}
           </p>
         )}
-        <button className={styles.continueButton} type="submit" disabled={pending || authenticated || verificationRequired}>
-          {pending ? 'Acessando convite…' : authenticated ? 'Acesso liberado' : 'Confirmar presença'}
+        <button className={styles.continueButton} type="submit" disabled={pending || verificationRequired}>
+          {pending ? pendingLabel : retryInvitation ? 'Tentar abrir convite' : 'Confirmar presença'}
           <ArrowRight aria-hidden="true" focusable="false" />
         </button>
       </div>

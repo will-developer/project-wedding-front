@@ -160,37 +160,3 @@
   background: #2c4864;
   color: #fffdf5;
 }
-
-.accessState {
-  min-block-size: 100svh;
-  display: grid;
-  place-items: center;
-  padding: 2rem 1.5rem;
-}
-
-.accessState > div {
-  max-inline-size: 30rem;
-}
-
-.accessState h1 {
-  font: 400 2.75rem/1.1 var(--font-display), serif;
-}
-
-.accessState p {
-  line-height: 1.8;
-}
-
-.accessState button {
-  min-block-size: 44px;
-  padding: 0.75rem 1.25rem;
-  margin: 0.5rem 0.75rem 0 0;
-  background: var(--landing-neptune);
-  border: 1px solid var(--landing-neptune);
-  color: var(--landing-paper);
-}
-
-.page a:focus-visible,
-.accessState button:focus-visible {
-  outline-color: #a78d60;
-}
-

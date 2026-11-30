@@ -6,7 +6,7 @@ import styles from './GuestAccessExperience.module.css';
 
 type AccessStage = 'cover' | 'messages' | 'handoff' | 'login';
 
-export function GuestAccessExperience({ onAuthenticated }: { onAuthenticated: () => void }) {
+export function GuestAccessExperience({ onAuthenticated }: { onAuthenticated: () => Promise<void> }) {
   const [stage, setStage] = useState<AccessStage>('cover');
   const showLogin = useCallback(() => setStage('login'), []);
   const showMessages = useCallback(() => {
