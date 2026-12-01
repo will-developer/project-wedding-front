@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { isAxiosError } from 'axios';
 import { useGuestPage } from '../../app/guestNavigation';
@@ -21,6 +21,9 @@ export function GuestWeddingExperience() {
   const [access, setAccess] = useState<AccessState>({ status: 'checking' });
   const [attempt, setAttempt] = useState(0);
   const invitationRequest = useRef<AbortController | null>(null);
+  const handleCatalogAccessDenied = useCallback((status: 401 | 403) => {
+    setAccess({ status: status === 401 ? 'anonymous' : 'forbidden' });
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -48,7 +51,7 @@ export function GuestWeddingExperience() {
 
   function renderGuestPage(event: GuestEventResponse | null, children?: ReactNode) {
     if (page === 'gifts') {
-      return <GuestGiftCatalogPage isRestoring={!event && !children}>{children}</GuestGiftCatalogPage>;
+      return <GuestGiftCatalogPage isRestoring={!event && !children} canLoadCatalog={event !== null} onAccessDenied={handleCatalogAccessDenied}>{children}</GuestGiftCatalogPage>;
     }
     return <GuestLandingPage event={event}>{children}</GuestLandingPage>;
   }
