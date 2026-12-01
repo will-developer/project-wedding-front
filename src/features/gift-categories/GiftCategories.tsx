@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { isAxiosError } from 'axios';
 import { Pencil, Plus, Tags } from 'lucide-react';
 import { GiftCategoryForm } from './GiftCategoryForm';
-import { createGiftCategory, getGiftCategories, updateGiftCategory } from './giftCategories.api';
+import { createGiftCategory, deleteGiftCategory, getGiftCategories, updateGiftCategory } from './giftCategories.api';
 import type { GiftCategoryRequest, GiftCategoryResponse } from './giftCategories.types';
 import styles from './GiftCategories.module.css';
 
@@ -25,6 +25,7 @@ export function GiftCategories({ eventId, onError, onAccessDenied, onSavingChang
   const [attempt, setAttempt] = useState(0);
   const [form, setForm] = useState<FormState>({ mode: 'closed' });
   const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [confirmation, setConfirmation] = useState('');
   const pending = useRef(false);
   const trigger = useRef<HTMLButtonElement | null>(null);
@@ -80,6 +81,36 @@ export function GiftCategories({ eventId, onError, onAccessDenied, onSavingChang
     }
   }
 
+  async function remove() {
+    if (pending.current || state.status !== 'loaded' || form.mode !== 'edit') return;
+    const categoryId = form.category.id;
+    pending.current = true;
+    setSaving(true);
+    setDeleting(true);
+    onSavingChange(true);
+    onError('');
+    try {
+      await deleteGiftCategory(eventId, categoryId);
+      setState((current) => current.status === 'loaded' ? {
+        status: 'loaded', categories: current.categories.filter((item) => item.id !== categoryId),
+      } : current);
+      setConfirmation('Categoria excluída.');
+      closeForm();
+    } catch (error: unknown) {
+      const status = isAxiosError(error) ? error.response?.status : undefined;
+      if (status === 401) onAccessDenied(401);
+      else if (status === 403) onError('Não foi possível validar a exclusão. Recarregue a página e tente novamente.');
+      else if (status === 404) onError('O evento ou a categoria não foi encontrado. Recarregue a página para conferir.');
+      else if (status === 409) onError('Esta categoria possui presentes vinculados. Mova todos para outra categoria antes de excluí-la.');
+      else onError('Não foi possível confirmar a exclusão. Recarregue a página e confira a lista antes de tentar novamente.');
+    } finally {
+      pending.current = false;
+      setSaving(false);
+      setDeleting(false);
+      onSavingChange(false);
+    }
+  }
+
   return (
     <section id="categorias" className={styles.section} aria-labelledby="categories-heading">
       <header className={styles.heading}><div><h2 id="categories-heading">Categorias de presentes</h2><p>Organize os presentes por ambientes ou momentos da vida a dois.</p></div>
@@ -88,7 +119,7 @@ export function GiftCategories({ eventId, onError, onAccessDenied, onSavingChang
       {confirmation && <p role="status">{confirmation}</p>}
       {state.status === 'loading' && <p role="status">Carregando categorias…</p>}
       {state.status === 'error' && <div><p>As categorias não estão disponíveis agora.</p><button type="button" className={styles.secondary} onClick={() => { onError(''); setState({ status: 'loading' }); setAttempt((value) => value + 1); }}>Tentar novamente</button></div>}
-      {form.mode !== 'closed' && <GiftCategoryForm key={form.mode === 'edit' ? form.category.id : 'create'} category={form.mode === 'edit' ? form.category : undefined} pending={saving} onSubmit={(request) => void save(request)} onCancel={closeForm} onError={onError} />}
+      {form.mode !== 'closed' && <GiftCategoryForm key={form.mode === 'edit' ? form.category.id : 'create'} category={form.mode === 'edit' ? form.category : undefined} pending={saving} deleting={deleting} onDelete={() => void remove()} onSubmit={(request) => void save(request)} onCancel={closeForm} onError={onError} />}
       {state.status === 'loaded' && !state.categories.length && form.mode === 'closed' && <div className={styles.empty}><Tags size={28} strokeWidth={1.25} aria-hidden="true" /><h3>A primeira categoria</h3><p>Crie categorias como Cozinha, Mesa posta e Cama e banho.</p></div>}
       {state.status === 'loaded' && state.categories.length > 0 && <ul className={styles.list}>{state.categories.map((category) => <li key={category.id} className={styles.category}>
         <div className={styles.details}><h3>{category.name}</h3><p>Ordem de exibição: {category.displayOrder}</p></div>

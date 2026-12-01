@@ -19,3 +19,7 @@ export async function updateGiftCategory(eventId: string, categoryId: string, re
   const { data } = await api.put<GiftCategoryResponse>(`${categoriesUrl(eventId)}/${encodeURIComponent(categoryId)}`, request);
   return data;
 }
+
+export async function deleteGiftCategory(eventId: string, categoryId: string): Promise<void> {
+  await api.delete(`${categoriesUrl(eventId)}/${encodeURIComponent(categoryId)}`);
+}

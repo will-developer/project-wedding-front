@@ -22,6 +22,12 @@
 .details { min-width: 0; }
 .details p { margin: .5rem 0 0; color: #666; font-size: .8125rem; line-height: 1.5; }
 .category button { flex-shrink: 0; }
+.deleteArea { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid #dedede; }
+.deleteArea h4 { margin: 0; font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; }
+.deleteArea p { max-width: 65ch; margin: .5rem 0 1rem; color: #666; font-size: .875rem; line-height: 1.6; }
+.deleteActions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.danger { min-height: 2.875rem; padding: .75rem 1.125rem; border: 1px solid #b44949; border-radius: 999px; background: #fff; color: #9c2f2f; font-size: .875rem; cursor: pointer; }
+.danger:disabled { opacity: .6; cursor: not-allowed; }
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (min-width: 48rem) {
   .form { padding: 2rem; }
