@@ -219,6 +219,39 @@
   color: #fffdf5;
 }
 
+.navigation {
+  display: flex;
+  justify-content: center;
+}
+
+.navigation a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
+  padding: 8px 12px;
+  color: #fffdf5;
+  font: 400 14px/1.5 'Poppins', sans-serif;
+  text-decoration: none;
+  border-block-end: 1px solid transparent;
+}
+
+.navigation a:hover {
+  border-block-end-color: #fffdf599;
+}
+
+@media (min-width: 900px) {
+  .navigation {
+    grid-column: 1;
+    grid-row: 1;
+    justify-content: flex-end;
+  }
+
+  .navigation a {
+    font: 400 24px/1.2 var(--font-display), serif;
+  }
+}
+
 @media (max-width: 699px) {
   .coupleNames {
     inline-size: 130.68%;

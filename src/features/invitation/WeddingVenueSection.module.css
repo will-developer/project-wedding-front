@@ -1,0 +1,310 @@
+.section {
+  position: relative;
+  padding: 48px 20px 60px;
+  background: var(--landing-paper);
+  color: var(--landing-neptune);
+  scroll-margin-block-start: 16px;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  max-inline-size: 1040px;
+  margin-inline: auto;
+}
+
+.introduction {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+}
+
+.date {
+  text-align: center;
+  align-self: center;
+}
+
+.date > p {
+  font: 400 34px/1.4 var(--font-script), cursive;
+  letter-spacing: 0.045em;
+  margin: 0 0 14px;
+}
+
+.date h2 {
+  font: 400 44px/1.05 var(--font-display), serif;
+  letter-spacing: -0.02em;
+  margin: 0 auto 18px;
+  max-inline-size: 340px;
+  text-wrap: balance;
+}
+
+.year {
+  display: block;
+  font-size: 0.76em;
+  margin-block-start: 6px;
+}
+
+.when {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 14px;
+  font: 400 24px/1.3 var(--font-display), serif;
+}
+
+.when > span[aria-hidden] {
+  color: var(--landing-dusty);
+}
+
+.photo {
+  margin: 0 14px;
+  position: relative;
+  padding: 7px;
+  background: #fffdf7;
+  border: 1px solid #c4cfd3;
+  border-radius: 3px;
+  transform: rotate(-1.5deg);
+}
+
+.photo img {
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1.8;
+  object-fit: cover;
+  object-position: 38% center;
+  filter: saturate(0.65) contrast(0.96);
+  border-radius: 1px;
+}
+
+.venues {
+  display: grid;
+  gap: 24px;
+  margin-block-start: 26px;
+}
+
+.venue {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 34px 30px 36px;
+  text-align: center;
+  background: var(--landing-dusty);
+  color: #fff;
+  border-radius: 3px;
+}
+
+.venue::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 1px solid #fffdf55c;
+  border-radius: 1px;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.occasion {
+  font: 400 18px/1.4 var(--font-display), serif;
+  margin: 0 0 10px;
+}
+
+.venue h3 {
+  font: 400 34px/1.05 var(--font-display), serif;
+  max-inline-size: 340px;
+  margin: 0 auto 16px;
+  text-wrap: balance;
+}
+
+.venue address {
+  font: 400 20px/1.4 var(--font-display), serif;
+  max-inline-size: 32ch;
+  margin: 0 auto;
+  text-wrap: pretty;
+}
+
+.venue a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 10px;
+  min-block-size: 48px;
+  min-inline-size: 200px;
+  max-inline-size: 100%;
+  padding: 12px 26px;
+  background: #faf6ec;
+  color: #344f63;
+  border: 1px solid #faf6ec;
+  border-radius: 3px;
+  text-decoration: none;
+  font: 400 13px/1.5 'Poppins', sans-serif;
+}
+
+.venue a:hover {
+  background: #fff;
+  border-color: #fff;
+}
+
+.venue a:focus-visible {
+  outline: 2px solid #344f63;
+  outline-offset: 5px;
+}
+
+.corners {
+  display: none;
+}
+
+.visuallyHidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 700px) {
+  .section {
+    padding: 76px 6% 84px;
+  }
+
+  .introduction {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 48px;
+    padding-inline: 28px;
+  }
+
+  .introduction.withoutPhoto {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .date > p {
+    font-size: 38px;
+    margin-block-end: 18px;
+  }
+
+  .date h2 {
+    font-size: 54px;
+    max-inline-size: 400px;
+  }
+
+  .year {
+    font-size: 0.8em;
+  }
+
+  .when {
+    font-size: 26px;
+  }
+
+  .photo {
+    justify-self: center;
+    inline-size: 100%;
+    max-inline-size: 380px;
+    margin: 0;
+    padding: 10px;
+  }
+
+  .photo img {
+    aspect-ratio: 1.45;
+    object-position: 35% center;
+  }
+
+  .venues {
+    margin-block-start: 42px;
+  }
+
+  .venue {
+    padding: 34px 42px 36px;
+    gap: 24px;
+  }
+
+  .venue h3 {
+    max-inline-size: none;
+    font-size: 36px;
+    margin-block-end: 14px;
+  }
+
+  .venue address {
+    max-inline-size: 46ch;
+  }
+}
+
+@media (min-width: 1024px) {
+  .section {
+    padding: 104px max(10%, calc((100vw - 1040px) / 2)) 108px;
+  }
+
+  .introduction {
+    gap: 56px;
+    padding-inline: 32px;
+  }
+
+  .date h2 {
+    font-size: 62px;
+    max-inline-size: 440px;
+  }
+
+  .venues {
+    margin-block-start: 48px;
+  }
+
+  .separateVenues {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .venue {
+    padding: 36px 46px 38px;
+  }
+
+  .venue h3 {
+    font-size: 40px;
+  }
+
+  .venue address {
+    font-size: 22px;
+  }
+
+  .corners {
+    --corner-size: 159px;
+    display: block;
+    position: absolute;
+    inset: 13px;
+    pointer-events: none;
+    user-select: none;
+    opacity: 0.55;
+  }
+
+  .corners > span {
+    position: absolute;
+    inline-size: var(--corner-size);
+    block-size: var(--corner-size);
+    background: url('../../assets/guest-landing/corner-calla-daisies.png') center / contain no-repeat;
+    filter: contrast(1.18) brightness(0.94);
+  }
+
+  .corners > span:nth-child(1) { inset-block-start: 0; inset-inline-start: 0; }
+  .corners > span:nth-child(2) { inset-block-start: 0; inset-inline-end: 0; transform: scaleX(-1); }
+  .corners > span:nth-child(3) { inset-block-end: 0; inset-inline-start: 0; transform: scaleY(-1); }
+  .corners > span:nth-child(4) { inset-block-end: 0; inset-inline-end: 0; transform: rotate(180deg); }
+}
+
+@media (min-width: 1400px) {
+  .corners {
+    --corner-size: 192px;
+    inset: 18px;
+  }
+}
+
+@media (max-width: 359px) {
+  .section { padding-inline: 16px; }
+  .date h2 { font-size: 40px; }
+  .photo { margin-inline: 10px; }
+  .venue { padding-inline: 26px; }
+  .venue h3 { font-size: 30px; }
+  .venue address { font-size: 18px; }
+}
