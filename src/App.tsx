@@ -1,4 +1,4 @@
-import { GuestAccessExperience } from './features/session/GuestAccessExperience';
+import { GuestWeddingExperience } from './features/invitation/GuestWeddingExperience';
 import { AdminAccessExperience } from './features/admin/AdminAccessExperience';
 
 function App() {
@@ -6,7 +6,7 @@ function App() {
     return <AdminAccessExperience />;
   }
 
-  return <GuestAccessExperience />;
+  return <GuestWeddingExperience />;
 }
 
 export default App;

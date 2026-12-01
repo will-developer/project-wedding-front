@@ -6,7 +6,7 @@ import styles from './GuestAccessExperience.module.css';
 
 type AccessStage = 'cover' | 'messages' | 'handoff' | 'login';
 
-export function GuestAccessExperience() {
+export function GuestAccessExperience({ onAuthenticated }: { onAuthenticated: () => Promise<void> }) {
   const [stage, setStage] = useState<AccessStage>('cover');
   const showLogin = useCallback(() => setStage('login'), []);
   const showMessages = useCallback(() => {
@@ -19,7 +19,7 @@ export function GuestAccessExperience() {
       {stage === 'cover' && <GuestEnvelopeCover onOpen={showMessages} onSkip={showLogin} />}
       {(stage === 'handoff' || stage === 'login') && (
         <div inert={stage === 'handoff'}>
-          <GuestLoginPage active={stage === 'login'} />
+          <GuestLoginPage active={stage === 'login'} onAuthenticated={onAuthenticated} />
         </div>
       )}
       {(stage === 'messages' || stage === 'handoff') && (

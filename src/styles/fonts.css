@@ -21,3 +21,11 @@
   font-weight: 400;
   font-display: block;
 }
+
+@font-face {
+  font-family: 'Poppins';
+  src: url('../assets/fonts/poppins-regular.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}

@@ -1,0 +1,25 @@
+.day { display: flex; flex-direction: column; position: relative; background: var(--landing-paper); }
+.day > section:first-of-type { order: 0; padding-block-end: 0; }
+.day > section:last-of-type:not(:first-of-type) { order: 2; }
+.divider { order: 1; inline-size: calc(100% - 40px); max-inline-size: 1040px; margin: 44px auto 0; }
+.divider img { display: block; inline-size: 100%; block-size: auto; }
+.corners { display: none; }
+
+@media (min-width: 700px) {
+  .day > section:first-of-type { order: 2; padding-block-start: 0; padding-block-end: 84px; }
+  .day > section:last-of-type:not(:first-of-type) { order: 0; }
+  .divider { inline-size: 88%; margin-block: 32px 64px; }
+}
+
+@media (min-width: 1024px) {
+  .day > section:first-of-type { padding-block-end: 108px; }
+  .divider { inline-size: 80%; }
+  .corners { display: block; position: absolute; inset: 13px; z-index: 2; pointer-events: none; user-select: none; --corner-size: 159px; }
+  .corners > span { position: absolute; inline-size: var(--corner-size); block-size: var(--corner-size); background: url('../../assets/guest-landing/corner-calla-daisies.png') center / contain no-repeat; filter: contrast(1.18) brightness(0.94); }
+  .corners > span:nth-child(1) { inset-block-start: 0; inset-inline-start: 0; }
+  .corners > span:nth-child(2) { inset-block-start: 0; inset-inline-end: 0; transform: scaleX(-1); }
+  .corners > span:nth-child(3) { inset-block-end: 0; inset-inline-start: 0; transform: scaleY(-1); }
+  .corners > span:nth-child(4) { inset-block-end: 0; inset-inline-end: 0; transform: rotate(180deg); }
+}
+
+@media (min-width: 1400px) { .corners { --corner-size: 192px; inset: 18px; } }

@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios';
 import saveTheDate from '../../assets/guest-access/save-the-date.svg';
 import weddingCrest from '../../assets/guest-access/wedding-crest.svg';
 import styles from './GuestLoginPage.module.css';
@@ -13,10 +14,10 @@ interface Notification {
   message: string;
 }
 
-export function GuestLoginPage({ active = true }: { active?: boolean }) {
+export function GuestLoginPage({ active = true, onAuthenticated }: { active?: boolean; onAuthenticated: () => Promise<void> }) {
   const [notification, setNotification] = useState<Notification | null>(null);
   const notificationId = useRef(0);
-  const [status, setStatus] = useState<'idle' | 'pending' | 'authenticated'>('idle');
+  const [status, setStatus] = useState<'idle' | 'pending' | 'opening' | 'retry'>('idle');
   const submitting = useRef(false);
   const [challenge, setChallenge] = useState<GuestLoginChallenge | null>(null);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
@@ -32,7 +33,11 @@ export function GuestLoginPage({ active = true }: { active?: boolean }) {
   }, []);
 
   async function handleLogin(code: string) {
-    if (submitting.current || status === 'authenticated') return;
+    if (submitting.current) return;
+    if (status === 'retry') {
+      await handleOpenInvitation();
+      return;
+    }
     if (challenge && !turnstileToken) {
       notify('Conclua a verificação de segurança para continuar.');
       return;
@@ -42,9 +47,9 @@ export function GuestLoginPage({ active = true }: { active?: boolean }) {
 
     try {
       await loginGuest(code, turnstileToken ?? undefined);
-      setStatus('authenticated');
       setChallenge(null);
       setNotification(null);
+      await handleOpenInvitation();
     } catch (error: unknown) {
       setStatus('idle');
       const requestedChallenge = getGuestLoginChallenge(error);
@@ -61,6 +66,23 @@ export function GuestLoginPage({ active = true }: { active?: boolean }) {
     }
   }
 
+  async function handleOpenInvitation() {
+    submitting.current = true;
+    setStatus('opening');
+    setNotification(null);
+    try {
+      await onAuthenticated();
+    } catch (error: unknown) {
+      const accessDenied = isAxiosError(error) && (error.response?.status === 401 || error.response?.status === 403);
+      setStatus(accessDenied ? 'idle' : 'retry');
+      notify(accessDenied
+        ? 'Não foi possível validar sua sessão. Acesse novamente com o código do convite.'
+        : 'Não foi possível abrir seu convite. Tente novamente.');
+    } finally {
+      submitting.current = false;
+    }
+  }
+
   return (
     <main className={styles.page} aria-labelledby="guest-access-title">
       <GuestAccessBackground />
@@ -72,8 +94,9 @@ export function GuestLoginPage({ active = true }: { active?: boolean }) {
 
         <GuestLoginForm
           onSubmit={handleLogin}
-          pending={status === 'pending'}
-          authenticated={status === 'authenticated'}
+          pending={status === 'pending' || status === 'opening'}
+          pendingLabel={status === 'opening' ? 'Abrindo convite…' : 'Acessando convite…'}
+          retryInvitation={status === 'retry'}
           verificationRequired={challenge !== null && turnstileToken === null}
           onValidationError={(message) => {
             if (message) {
@@ -83,7 +106,7 @@ export function GuestLoginPage({ active = true }: { active?: boolean }) {
             }
           }}
         >
-          {challenge && status !== 'pending' && (
+          {challenge && status === 'idle' && (
             <TurnstileChallenge
               key={challengeAttempt}
               siteKey={challenge.siteKey}
