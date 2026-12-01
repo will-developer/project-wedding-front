@@ -7,6 +7,7 @@ import type { GuestEventResponse } from './invitation.types';
 import styles from './GuestLandingPage.module.css';
 import { WeddingVenueSection } from './WeddingVenueSection';
 import { WeddingCountdown } from './WeddingCountdown';
+import { WeddingMenuSection } from './WeddingMenuSection';
 
 export function GuestLandingPage({ event, children }: { event: GuestEventResponse | null; children?: ReactNode }) {
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -27,6 +28,7 @@ export function GuestLandingPage({ event, children }: { event: GuestEventRespons
           </a>
           {event && <nav className={styles.navigation} aria-label="Navegação principal">
             <a href="#dia">O local</a>
+            <a href="#menu">Menu</a>
           </nav>}
         </header>
         {event && <div className={styles.heroContent}>
@@ -52,6 +54,7 @@ export function GuestLandingPage({ event, children }: { event: GuestEventRespons
       {event && <>
         <WeddingVenueSection event={event} />
         <WeddingCountdown key={event.eventDate} eventDate={event.eventDate} />
+        <WeddingMenuSection />
       </>}
     </main>
   );
