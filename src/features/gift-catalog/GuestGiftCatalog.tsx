@@ -1,0 +1,70 @@
+import { useEffect, useRef, useState } from 'react';
+import { isAxiosError } from 'axios';
+import { getGuestGifts } from './guestGifts.api';
+import { groupCatalogGifts } from './catalogGroups';
+import { GiftCategoryShelf } from './GiftCategoryShelf';
+import { GuestGiftCard } from './GuestGiftCard';
+import { GiftDetailsDialog } from './GiftDetailsDialog';
+import type { GuestGiftResponse } from './guestGifts.types';
+import styles from './GuestGiftCatalog.module.css';
+
+type CatalogState = { status: 'loading' } | { status: 'error' } | { status: 'loaded'; gifts: GuestGiftResponse[] };
+
+export function GuestGiftCatalog({ onAccessDenied }: { onAccessDenied: (status: 401 | 403) => void }) {
+  const [state, setState] = useState<CatalogState>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+  const [categoryId, setCategoryId] = useState<string | null>(null);
+  const [selectedGift, setSelectedGift] = useState<GuestGiftResponse | null>(null);
+  const galleryTitle = useRef<HTMLHeadingElement>(null);
+  const allCategories = useRef<HTMLButtonElement>(null);
+  const previousCategory = useRef<string | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void getGuestGifts(controller.signal).then((gifts) => {
+      if (!controller.signal.aborted) setState({ status: 'loaded', gifts });
+    }, (error: unknown) => {
+      if (controller.signal.aborted) return;
+      const status = isAxiosError(error) ? error.response?.status : undefined;
+      if (status === 401 || status === 403) { onAccessDenied(status); return; }
+      setState({ status: 'error' });
+    });
+    return () => controller.abort();
+  }, [attempt, onAccessDenied]);
+
+  const groups = state.status === 'loaded' ? groupCatalogGifts(state.gifts) : [];
+  const selectedGroup = groups.find((group) => group.category.id === categoryId);
+  const visibleGroups = selectedGroup ? [selectedGroup] : groups;
+  const available = visibleGroups.flatMap((group) => group.gifts.filter((gift) => gift.availableQuantity > 0));
+  const unavailable = visibleGroups.flatMap((group) => group.gifts.filter((gift) => gift.availableQuantity === 0));
+
+  useEffect(() => {
+    if (categoryId) galleryTitle.current?.focus({ preventScroll: true });
+    else if (previousCategory.current) allCategories.current?.focus({ preventScroll: true });
+    previousCategory.current = categoryId;
+  }, [categoryId]);
+
+  return <section className={styles.catalog} id="catalogo" aria-label="Lista de presentes" aria-busy={state.status === 'loading'}>
+    {state.status === 'loading' && <p className={styles.state} role="status">Carregando presentes…</p>}
+    {state.status === 'error' && <div className={styles.state}><p role="alert">Não foi possível carregar os presentes agora.</p><button type="button" className={styles.action} onClick={() => { setState({ status: 'loading' }); setAttempt((value) => value + 1); }}>Tentar novamente</button></div>}
+    {state.status === 'loaded' && <>
+      {groups.length > 0 && <nav className={styles.categories} aria-label="Filtrar presentes por categoria">
+        <button ref={allCategories} type="button" aria-pressed={!selectedGroup} onClick={() => setCategoryId(null)}>Todos<span>{state.gifts.length}</span></button>
+        {groups.map((group) => <button type="button" key={group.category.id} aria-pressed={selectedGroup?.category.id === group.category.id} onClick={() => setCategoryId(group.category.id)}>{group.category.name}<span>{group.gifts.length}</span></button>)}
+      </nav>}
+      <p className={styles.count} role="status">{available.length} {available.length === 1 ? 'presente disponível' : 'presentes disponíveis'}{unavailable.length > 0 ? ` · ${unavailable.length} indisponíveis no momento` : ''}</p>
+      <div className={`${styles.products} ${selectedGroup ? styles.categoryView : ''}`}>
+      {selectedGroup ? <section aria-labelledby="gift-gallery-title"><header className={styles.galleryHeader}><h2 ref={galleryTitle} tabIndex={-1} id="gift-gallery-title">{selectedGroup.category.name}</h2><button type="button" className={styles.backCategories} onClick={() => setCategoryId(null)}>Voltar às categorias</button></header>
+        <ul className={styles.gallery}>{available.map((gift) => <GuestGiftCard key={gift.id} gift={gift} onDetails={setSelectedGift} />)}</ul>
+      </section> : groups.map((group) => {
+        const gifts = group.gifts.filter((gift) => gift.availableQuantity > 0);
+        return gifts.length > 0 && <GiftCategoryShelf key={group.category.id} group={{ ...group, gifts }} onViewAll={() => setCategoryId(group.category.id)} onDetails={setSelectedGift} />;
+      })}
+      </div>
+      {available.length === 0 && <div className={styles.state}><h2>Ainda não há presentes disponíveis aqui.</h2><p>{selectedGroup ? 'Você pode conhecer as outras categorias.' : 'Nossa lista está sendo preparada com carinho.'}</p>{selectedGroup && <button type="button" className={styles.action} onClick={() => setCategoryId(null)}>Ver todas as categorias</button>}</div>}
+      {unavailable.length > 0 && <details className={styles.unavailable}><summary>Indisponíveis no momento <span>{unavailable.length} presentes</span></summary><ul className={styles.gallery}>{unavailable.map((gift) => <GuestGiftCard key={gift.id} gift={gift} onDetails={setSelectedGift} />)}</ul></details>}
+      <p className={styles.previewNotice}>Os valores no cartão são ilustrativos. Pagamentos ainda não estão disponíveis.</p>
+      {selectedGift && <GiftDetailsDialog key={selectedGift.id} gift={selectedGift} onClose={() => setSelectedGift(null)} />}
+    </>}
+  </section>;
+}
