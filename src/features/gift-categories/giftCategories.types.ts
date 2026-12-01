@@ -6,3 +6,7 @@ export interface GiftCategoryRequest {
 export interface GiftCategoryResponse extends GiftCategoryRequest {
   id: string;
 }
+
+export interface GiftCategoryDeletionResponse {
+  giftCount: number;
+}

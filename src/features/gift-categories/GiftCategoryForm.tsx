@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import { Trash2 } from 'lucide-react';
 import type { GiftCategoryRequest, GiftCategoryResponse } from './giftCategories.types';
 import styles from './GiftCategories.module.css';
 
@@ -7,17 +8,21 @@ interface GiftCategoryFormProps {
   category?: GiftCategoryResponse;
   pending: boolean;
   deleting: boolean;
+  checkingDeletion: boolean;
+  giftCount: number | null;
+  onPrepareDelete: () => void;
+  onCancelDelete: () => void;
   onDelete: () => void;
   onSubmit: (request: GiftCategoryRequest) => void;
   onCancel: () => void;
   onError: (message: string) => void;
 }
 
-export function GiftCategoryForm({ category, pending, deleting, onDelete, onSubmit, onCancel, onError }: GiftCategoryFormProps) {
+export function GiftCategoryForm({ category, pending, deleting, checkingDeletion, giftCount, onPrepareDelete, onCancelDelete, onDelete, onSubmit, onCancel, onError }: GiftCategoryFormProps) {
   const [name, setName] = useState(category?.name ?? '');
   const [displayOrder, setDisplayOrder] = useState(String(category?.displayOrder ?? 0));
   const heading = useRef<HTMLHeadingElement>(null);
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const confirmDelete = giftCount !== null;
   const deleteTrigger = useRef<HTMLButtonElement>(null);
   const keepCategory = useRef<HTMLButtonElement>(null);
 
@@ -51,13 +56,16 @@ export function GiftCategoryForm({ category, pending, deleting, onDelete, onSubm
         <label className={styles.field} htmlFor="category-name"><span>Nome da categoria</span><input id="category-name" name="categoryName" value={name} onChange={(event) => setName(event.target.value)} maxLength={80} required /></label>
         <label className={styles.field} htmlFor="category-order"><span>Ordem de exibição</span><input id="category-order" name="categoryOrder" type="number" inputMode="numeric" min={0} max={2147483647} step={1} value={displayOrder} onChange={(event) => setDisplayOrder(event.target.value)} aria-describedby="category-order-hint" required /><small id="category-order-hint">Números menores aparecem primeiro na lista de presentes.</small></label>
       </fieldset>
-      {!confirmDelete && <div className={styles.actions}><button type="button" className={styles.secondary} disabled={pending} onClick={onCancel}>Cancelar</button><button type="submit" className={styles.primary} disabled={pending}>{pending ? 'Salvando…' : category ? 'Salvar alterações' : 'Cadastrar categoria'}</button></div>}
-      {category && <div className={styles.deleteArea}>
-        {!confirmDelete ? <button ref={deleteTrigger} type="button" className={styles.danger} disabled={pending} onClick={() => { onError(''); setConfirmDelete(true); }}>Excluir categoria</button> : <div role="group" aria-labelledby="delete-category-heading">
+      {!confirmDelete && <div className={styles.formFooter}>
+        {category && <button ref={deleteTrigger} type="button" className={styles.deleteTrigger} disabled={pending} onClick={onPrepareDelete}><Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />{checkingDeletion ? 'Verificando presentes…' : 'Excluir categoria'}</button>}
+        <div className={styles.actions}><button type="button" className={styles.secondary} disabled={pending} onClick={onCancel}>Cancelar</button><button type="submit" className={styles.primary} disabled={pending}>{pending && !checkingDeletion ? 'Salvando…' : category ? 'Salvar alterações' : 'Cadastrar categoria'}</button></div>
+      </div>}
+      {category && giftCount !== null && <div className={styles.deleteArea}>
+        <div role="group" aria-labelledby="delete-category-heading">
           <h4 id="delete-category-heading">Excluir {category.name}?</h4>
-          <p>Esta ação não pode ser desfeita. Se houver presentes vinculados, será preciso movê-los para outra categoria primeiro.</p>
-          <div className={styles.deleteActions}><button ref={keepCategory} type="button" className={styles.secondary} disabled={pending} onClick={() => { setConfirmDelete(false); onError(''); requestAnimationFrame(() => deleteTrigger.current?.focus()); }}>Manter categoria</button><button type="button" className={styles.danger} disabled={pending} onClick={onDelete}>{deleting ? 'Excluindo…' : 'Confirmar exclusão'}</button></div>
-        </div>}
+          {giftCount > 0 ? <><p>Esta categoria tem <strong>{giftCount} {giftCount === 1 ? 'presente cadastrado' : 'presentes cadastrados'}</strong>. Ao continuar, a categoria e todos esses presentes serão excluídos. Esta ação não pode ser desfeita.</p><p>Recomendamos mover os presentes para outra categoria antes de excluir, caso queira mantê-los.</p></> : <p>Esta categoria não possui presentes. Deseja excluí-la? Esta ação não pode ser desfeita.</p>}
+          <div className={styles.deleteActions}><button ref={keepCategory} type="button" className={styles.secondary} disabled={pending} onClick={() => { onCancelDelete(); requestAnimationFrame(() => deleteTrigger.current?.focus()); }}>Manter categoria</button><button type="button" className={styles.danger} disabled={pending} onClick={onDelete}>{deleting ? 'Excluindo…' : giftCount > 0 ? 'Excluir categoria e presentes' : 'Confirmar exclusão'}</button></div>
+        </div>
       </div>}
     </form>
   );

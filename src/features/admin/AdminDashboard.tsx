@@ -37,6 +37,7 @@ export function AdminDashboard({ login, signingOut, onLogout, onAccessDenied }: 
   const [savingGroup, setSavingGroup] = useState(false);
   const [savingGift, setSavingGift] = useState(false);
   const [savingCategory, setSavingCategory] = useState(false);
+  const [giftListVersion, setGiftListVersion] = useState(0);
   const [confirmation, setConfirmation] = useState<string | null>(null);
   const savePending = useRef(false);
 
@@ -158,8 +159,8 @@ export function AdminDashboard({ login, signingOut, onLogout, onAccessDenied }: 
               </div>
             </section>
             <InviteGroups key={event.id} eventId={event.id} onError={setNotification} onAccessDenied={onAccessDenied} onSavingChange={setSavingGroup} />
-            <GiftCategories key={`categories-${event.id}`} eventId={event.id} onError={setNotification} onAccessDenied={onAccessDenied} onSavingChange={setSavingCategory} />
-            <Gifts key={`gifts-${event.id}`} eventId={event.id} onError={setNotification} onAccessDenied={onAccessDenied} onSavingChange={setSavingGift} />
+            <GiftCategories key={`categories-${event.id}`} eventId={event.id} onError={setNotification} onAccessDenied={onAccessDenied} onSavingChange={setSavingCategory} onDeleted={() => setGiftListVersion((value) => value + 1)} />
+            <Gifts key={`gifts-${event.id}-${giftListVersion}`} eventId={event.id} onError={setNotification} onAccessDenied={onAccessDenied} onSavingChange={setSavingGift} />
           </>
         )}
       </main>

@@ -1,5 +1,5 @@
 import { api } from '../../lib/api';
-import type { GiftCategoryRequest, GiftCategoryResponse } from './giftCategories.types';
+import type { GiftCategoryDeletionResponse, GiftCategoryRequest, GiftCategoryResponse } from './giftCategories.types';
 
 function categoriesUrl(eventId: string) {
   return `/api/admin/events/${encodeURIComponent(eventId)}/gift-categories`;
@@ -20,6 +20,11 @@ export async function updateGiftCategory(eventId: string, categoryId: string, re
   return data;
 }
 
-export async function deleteGiftCategory(eventId: string, categoryId: string): Promise<void> {
-  await api.delete(`${categoriesUrl(eventId)}/${encodeURIComponent(categoryId)}`);
+export async function getGiftCategoryDeletionPreview(eventId: string, categoryId: string): Promise<GiftCategoryDeletionResponse> {
+  const { data } = await api.get<GiftCategoryDeletionResponse>(`${categoriesUrl(eventId)}/${encodeURIComponent(categoryId)}/deletion-preview`);
+  return data;
+}
+
+export async function deleteGiftCategory(eventId: string, categoryId: string, expectedGiftCount: number): Promise<void> {
+  await api.delete(`${categoriesUrl(eventId)}/${encodeURIComponent(categoryId)}`, { params: { expectedGiftCount } });
 }

@@ -13,7 +13,11 @@
 .field { display: grid; min-width: 0; align-content: start; gap: .5rem; font-size: .875rem; line-height: 1.5; }
 .field input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 3rem; padding: .75rem 1rem; border: 1px solid #d4d4d4; border-radius: .75rem; background: #fff; color: #171717; font: 1rem var(--font-body); }
 .field small { color: #666; font-size: .8125rem; }
-.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .75rem; margin-top: 2rem; }
+.formFooter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; margin-top: 2rem; }
+.actions { display: flex; flex: 1 1 auto; flex-wrap: wrap; justify-content: flex-end; gap: .75rem; }
+.deleteTrigger { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.875rem; padding: .5rem .625rem; margin-left: -.625rem; border: 0; border-radius: .5rem; background: transparent; color: #9c2f2f; font: inherit; font-size: .875rem; cursor: pointer; }
+.deleteTrigger:hover:not(:disabled) { background: #fbefef; }
+.deleteTrigger:disabled { opacity: .6; cursor: not-allowed; }
 .empty { padding: 2rem 0; }
 .empty h3 { margin-top: 1rem; font-size: 1.75rem; }
 .list { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
