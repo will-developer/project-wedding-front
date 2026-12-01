@@ -8,6 +8,8 @@ import styles from './GuestLandingPage.module.css';
 import { WeddingDaySection } from './WeddingDaySection';
 import { WeddingCountdown } from './WeddingCountdown';
 import { WeddingMenuSection } from './WeddingMenuSection';
+import { WeddingFaq } from './WeddingFaq';
+import { WeddingFooter } from './WeddingFooter';
 
 export function GuestLandingPage({ event, children }: { event: GuestEventResponse | null; children?: ReactNode }) {
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -56,6 +58,8 @@ export function GuestLandingPage({ event, children }: { event: GuestEventRespons
         <WeddingDaySection event={event} />
         <WeddingCountdown key={event.eventDate} eventDate={event.eventDate} />
         <WeddingMenuSection />
+        <WeddingFaq />
+        <WeddingFooter />
       </>}
     </main>
   );
