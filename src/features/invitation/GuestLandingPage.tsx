@@ -10,6 +10,7 @@ import { WeddingCountdown } from './WeddingCountdown';
 import { WeddingMenuSection } from './WeddingMenuSection';
 import { WeddingFaq } from './WeddingFaq';
 import { WeddingFooter } from './WeddingFooter';
+import { WeddingInvitationEntry } from './WeddingInvitationEntry';
 
 export function GuestLandingPage({ event, children }: { event: GuestEventResponse | null; children?: ReactNode }) {
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -29,9 +30,14 @@ export function GuestLandingPage({ event, children }: { event: GuestEventRespons
             <img src={monogram} alt="" width="90" height="110" />
           </a>
           {event && <nav className={styles.navigation} aria-label="Navegação principal">
-            <a href="#dia">O local</a>
-            <a href="#menu">Menu</a>
-            <a href="#programacao">Cronograma</a>
+            <div className={`${styles.navigationGroup} ${styles.navigationLeft}`}>
+              <a href="#programacao">Cronograma</a>
+              <a href="#dia">O local</a>
+            </div>
+            <div className={`${styles.navigationGroup} ${styles.navigationRight}`}>
+              <a href="#menu">Menu</a>
+              <a href="#presenca">Presença</a>
+            </div>
           </nav>}
         </header>
         {event && <div className={styles.heroContent}>
@@ -58,6 +64,7 @@ export function GuestLandingPage({ event, children }: { event: GuestEventRespons
         <WeddingDaySection event={event} />
         <WeddingCountdown key={event.eventDate} eventDate={event.eventDate} />
         <WeddingMenuSection />
+        <WeddingInvitationEntry />
         <WeddingFaq />
         <WeddingFooter />
       </>}

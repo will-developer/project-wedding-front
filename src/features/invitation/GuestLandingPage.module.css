@@ -222,16 +222,21 @@
 .navigation {
   display: flex;
   justify-content: center;
+  flex-wrap: wrap;
+  inline-size: 100%;
+  column-gap: 8px;
 }
+
+.navigationGroup { display: contents; }
 
 .navigation a {
   display: flex;
   align-items: center;
   justify-content: center;
   min-block-size: 44px;
-  padding: 8px 12px;
+  padding: 8px 4px;
   color: #fffdf5;
-  font: 400 14px/1.5 'Poppins', sans-serif;
+  font: 400 clamp(12px, 3.5vw, 14px)/1.5 'Poppins', sans-serif;
   text-decoration: none;
   border-block-end: 1px solid transparent;
 }
@@ -242,14 +247,31 @@
 
 @media (min-width: 900px) {
   .navigation {
-    grid-column: 1;
-    grid-row: 1;
-    justify-content: flex-end;
+    display: contents;
   }
+
+  .navigationGroup {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    grid-row: 1;
+    min-inline-size: 0;
+  }
+
+  .navigationLeft { grid-column: 1; justify-content: flex-end; }
+  .navigationRight { grid-column: 3; justify-content: flex-start; }
 
   .navigation a {
     font: 400 24px/1.2 var(--font-display), serif;
+    white-space: nowrap;
   }
+}
+
+@media (max-width: 699px) {
+  .navigation a[href='#dia'] { order: 0; }
+  .navigation a[href='#programacao'] { order: 1; }
+  .navigation a[href='#menu'] { order: 2; }
+  .navigation a[href='#presenca'] { order: 3; }
 }
 
 @media (max-width: 699px) {
