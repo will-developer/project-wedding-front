@@ -91,7 +91,7 @@
 }
 
 .coupleNames {
-  inline-size: 130.68%;
+  inline-size: 108%;
   max-inline-size: none;
   block-size: auto;
   object-fit: contain;
@@ -217,4 +217,10 @@
   border: 1px solid #fffdf5;
   background: #2c4864;
   color: #fffdf5;
+}
+
+@media (max-width: 699px) {
+  .coupleNames {
+    inline-size: 130.68%;
+  }
 }
