@@ -1,0 +1,121 @@
+.section {
+  position: relative;
+  isolation: isolate;
+  padding: 48px 22px;
+  text-align: center;
+  color: var(--landing-neptune);
+  background: var(--landing-dusty);
+}
+
+.painting {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: center 70%;
+  filter: saturate(0.82);
+}
+
+.card {
+  max-inline-size: 820px;
+  margin-inline: auto;
+  padding: 36px 16px 32px;
+  background: #f9f8f0ee;
+  border: 1px solid #b9c7cd;
+  outline: 1px solid #f9f8f0cc;
+  outline-offset: 8px;
+}
+
+.intro {
+  font: 400 32px/1.4 var(--font-script), cursive;
+  letter-spacing: 0.045em;
+  margin: 0 auto 14px;
+}
+
+.card h2 {
+  font: 400 32px/1.1 var(--font-display), serif;
+  letter-spacing: -0.02em;
+  margin: 0 auto 28px;
+  text-wrap: balance;
+}
+
+.countdown {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-inline-size: 610px;
+  padding: 0;
+  margin: 0 auto;
+}
+
+.countdown > div {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.countdown > div + div::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block: 10px 25px;
+  inline-size: 1px;
+  background: #aa997647;
+}
+
+.countdown dt {
+  font: 400 12px/1.5 'Poppins', sans-serif;
+  margin-block-start: 9px;
+}
+
+.countdown dd {
+  font: 400 clamp(30px, 9vw, 44px)/1 var(--font-display), serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.035em;
+  margin: 0;
+}
+
+.note {
+  font: 400 18px/1.4 var(--font-display), serif;
+  max-inline-size: 260px;
+  margin: 24px auto 0;
+  text-wrap: balance;
+}
+
+@media (min-width: 700px) {
+  .section {
+    padding: 72px 7%;
+  }
+
+  .card {
+    padding: 44px 44px 40px;
+  }
+
+  .intro {
+    font-size: 40px;
+  }
+
+  .card h2 {
+    font-size: 48px;
+  }
+
+  .countdown dd {
+    font-size: 64px;
+  }
+
+  .countdown dt {
+    margin-block-start: 12px;
+  }
+
+  .countdown > div + div::before {
+    inset-block: 12px 31px;
+  }
+
+  .note {
+    max-inline-size: none;
+    font-size: 20px;
+  }
+}

@@ -6,6 +6,7 @@ import monogram from '../../assets/guest-landing/monogram.svg';
 import type { GuestEventResponse } from './invitation.types';
 import styles from './GuestLandingPage.module.css';
 import { WeddingVenueSection } from './WeddingVenueSection';
+import { WeddingCountdown } from './WeddingCountdown';
 
 export function GuestLandingPage({ event, children }: { event: GuestEventResponse | null; children?: ReactNode }) {
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -48,7 +49,10 @@ export function GuestLandingPage({ event, children }: { event: GuestEventRespons
         {!event && !children && <span className={styles.visuallyHidden} role="status">Restaurando seu convite…</span>}
         {children}
       </section>
-      {event && <WeddingVenueSection event={event} />}
+      {event && <>
+        <WeddingVenueSection event={event} />
+        <WeddingCountdown key={event.eventDate} eventDate={event.eventDate} />
+      </>}
     </main>
   );
 }
