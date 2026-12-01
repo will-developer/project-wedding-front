@@ -61,7 +61,6 @@ export function WeddingVenueSection({ event }: { event: GuestEventResponse }) {
 
   return (
     <section className={styles.section} id="dia" aria-labelledby="venue-title">
-      <div className={styles.corners} aria-hidden="true"><span /><span /><span /><span /></div>
       <div className={styles.content}>
         <div className={`${styles.introduction} ${presentation ? '' : styles.withoutPhoto}`}>
           <header className={styles.date}>

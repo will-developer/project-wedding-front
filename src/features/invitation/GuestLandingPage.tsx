@@ -5,7 +5,7 @@ import coupleNames from '../../assets/guest-landing/couple-names.svg';
 import monogram from '../../assets/guest-landing/monogram.svg';
 import type { GuestEventResponse } from './invitation.types';
 import styles from './GuestLandingPage.module.css';
-import { WeddingVenueSection } from './WeddingVenueSection';
+import { WeddingDaySection } from './WeddingDaySection';
 import { WeddingCountdown } from './WeddingCountdown';
 import { WeddingMenuSection } from './WeddingMenuSection';
 
@@ -29,6 +29,7 @@ export function GuestLandingPage({ event, children }: { event: GuestEventRespons
           {event && <nav className={styles.navigation} aria-label="Navegação principal">
             <a href="#dia">O local</a>
             <a href="#menu">Menu</a>
+            <a href="#programacao">Cronograma</a>
           </nav>}
         </header>
         {event && <div className={styles.heroContent}>
@@ -52,7 +53,7 @@ export function GuestLandingPage({ event, children }: { event: GuestEventRespons
         {children}
       </section>
       {event && <>
-        <WeddingVenueSection event={event} />
+        <WeddingDaySection event={event} />
         <WeddingCountdown key={event.eventDate} eventDate={event.eventDate} />
         <WeddingMenuSection />
       </>}
