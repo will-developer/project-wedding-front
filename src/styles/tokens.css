@@ -1,7 +1,8 @@
 :root {
-  --font-body: 'DM Sans';
-  --font-display: 'Cormorant Garamond';
-  --font-script: 'Sloop Script';
+  --font-body: 'DM Sans', sans-serif;
+  --font-display: 'Cormorant Garamond', serif;
+  --font-script: 'Sloop Script', cursive;
+  --font-guest: 'Poppins', sans-serif;
 
   --font-size-body: 1rem;
   --font-size-control: 0.9375rem;
@@ -13,6 +14,40 @@
   --color-paper: #eee7da;
   --color-paper-ink: #59432c;
   --color-focus: #aee9e5;
+  --color-admin-action: #000;
+  --color-admin-surface: #fff;
+  --color-admin-ink: #171717;
+  --color-admin-muted: #666;
+  --color-admin-line: #dedede;
+  --color-admin-control-line: #d4d4d4;
+  --color-wedding-dusty-blue: #8ba2b7;
+  --color-wedding-ink: #344f63;
+  --color-wedding-cream: #fffdf5;
+  --color-wedding-paper: #f9f8f0;
+  --color-wedding-surface: #fffefa;
+  --color-wedding-surface-blue: #edf1f3;
+  --color-wedding-copy: #496276;
+  --color-wedding-muted: #546c7c;
+  --color-wedding-line: #cbd3d5;
+  --color-wedding-action-hover: #9cb1c2;
+
+  /* Shared typography defaults for mobile. */
+  --font-wedding-eyebrow: 2rem;
+  --font-wedding-navigation: 0.625rem;
+  --font-wedding-navigation-emphasized: 0.6875rem;
+  /* Set a multiplier per viewport to resize shared button labels. */
+  --action-font-scale-mobile: 1;
+  --action-font-scale-desktop: 1;
+  --action-font-scale: var(--action-font-scale-mobile);
+  --font-action-wedding: 0.75rem;
+  --font-action-wedding-compact: 0.75rem;
+  --font-action-wedding-gallery: 0.6875rem;
+  --font-action-wedding-detail: 0.75rem;
+  --font-action-wedding-rsvp: 0.8125rem;
+  --font-admin-label: 0.875rem;
+  --font-action-admin: 0.875rem;
+  --font-action-admin-login: 1.3rem;
+  --font-action-admin-compact: 0.8125rem;
 
   --space-1: 0.5rem;
   --space-2: 1rem;
@@ -21,4 +56,14 @@
 
   --content-width: 22.5rem;
   --radius-pill: 999px;
+}
+
+@media (min-width: 700px) {
+  :root {
+    --action-font-scale: var(--action-font-scale-desktop);
+    --font-wedding-navigation: 0.875rem;
+    --font-wedding-navigation-emphasized: var(--font-wedding-navigation);
+    --font-action-wedding: 0.875rem;
+    --font-action-wedding-compact: 0.6875rem;
+  }
 }
