@@ -45,7 +45,7 @@
 .continueEyebrow { max-inline-size: 290px; margin: 0 auto; color: #546c7c; font: 400 28px/1.4 var(--font-script), cursive; letter-spacing: .025em; }
 .continueSection h2 { scroll-margin-block-start: 35px; margin: 15px 0 14px; font: 400 34px/1.1 var(--font-display), serif; letter-spacing: -.02em; }
 .continueSection > p:not(.continueEyebrow) { max-inline-size: 420px; margin: 0 auto; color: #546c7c; font: 400 20px/1.4 var(--font-display), serif; }
-.continueSection .continueAction { display: flex; max-inline-size: 290px; min-block-size: 51px; margin: 24px auto 0; font-size: 12px; cursor: not-allowed; }
+.continueSection .continueAction { display: flex; max-inline-size: 290px; min-block-size: 51px; margin: 24px auto 0; font-size: 12px; text-decoration: none; }
 
 @media (min-width: 700px) {
   .header { min-block-size: 118px; padding-inline: 40px; }

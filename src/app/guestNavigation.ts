@@ -7,7 +7,10 @@ function subscribe(onChange: () => void) {
 }
 
 function getPage() {
-  return window.location.pathname.replace(/\/+$/, '') === '/presentes' ? 'gifts' : 'wedding';
+  const path = window.location.pathname.replace(/\/+$/, '');
+  if (path === '/presentes') return 'gifts';
+  if (path === '/convite') return 'invitation';
+  return 'wedding';
 }
 
 export function useGuestPage() {
