@@ -240,13 +240,13 @@
 }
 
 @media (max-width: 699px) {
+  .header { gap: 9px; }
+  .navigation { gap: 4px clamp(12px, 4vw, 24px); }
   .navigation a[href='#dia'] { order: 0; }
   .navigation a[href='#programacao'] { order: 1; }
   .navigation a[href='#menu'] { order: 2; }
   .navigation .presenceLink { order: 3; }
-}
 
-@media (max-width: 699px) {
   .coupleNames {
     inline-size: 130.68%;
   }
