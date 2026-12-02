@@ -1,51 +1,37 @@
 # wedding-front
 
-Frontend do site do meu casamento: o convidado digita o código do convite, vê o grupo dele,
-opcionalmente escolhe presentes de uma lista (catálogo de produtos e cotas em dinheiro) e
-confirma presença. Consome a API em [`wedding-api`](https://github.com/will-developer/project-wedding-back).
+Criei este site para o meu casamento e compartilho o desenvolvimento como parte do meu aprendizado. A ideia é reunir a programação, a lista de presentes e a confirmação de presença em um só lugar, pensado primeiro para quem acessa pelo celular.
 
-> Projeto pessoal em construção, documentado publicamente como parte do meu aprendizado.
+## O que já está implementado
 
-## Status
+- Site do casamento com localização, cardápio, cronograma, contagem regressiva e perguntas frequentes.
+- Acesso por código de convite e confirmação de presença por pessoa, com revisão antes de enviar e opção de alterar as respostas.
+- Catálogo de presentes por categoria, com galeria e detalhes de cada item. Presentear é opcional.
+- Painel administrativo para gerenciar o evento, os convites, as respostas, os presentes e as categorias.
 
-🚧 Em desenvolvimento inicial. Ainda não há telas reais de convidado.
+A próxima etapa do catálogo é integrar o pagamento por Pix e cartão. Os valores de parcelamento exibidos hoje são ilustrativos. A exibição dos presentes já escolhidos depende da confirmação do pagamento.
 
-- [x] Esqueleto do projeto (Vite, React, TypeScript)
-- [x] Chamada de teste à API do backend (integração local funcionando)
-- [x] Deploy configurado (Cloudflare Workers via Wrangler)
-- [ ] Tela de código de convite
-- [ ] Catálogo de presentes e carrinho
-- [ ] Confirmação de presença (RSVP)
-- [ ] Painel administrativo
+## Tecnologias
 
-## Stack
+React 19, TypeScript, Vite, CSS Modules e Axios. O front consome uma API separada.
 
-- **React 19** + **TypeScript**, via **Vite**
-- **Axios** para chamadas à API
-- Deploy em **Cloudflare Workers** (assets estáticos via Wrangler)
+## Desenvolvimento local
 
-## Rodando localmente
-
-Pré-requisitos: Node.js e o backend ([`wedding-api`](https://github.com/will-developer/project-wedding-back))
-rodando em `http://localhost:8080`.
+Com o Node.js instalado, use uma instância local da API com dados fictícios. Crie um arquivo `.env` a partir de `.env.example` e ajuste a configuração para o seu ambiente local.
 
 ```bash
-npm install
-cp .env.example .env
+npm ci
 npm run dev
 ```
 
-O `.env` define `VITE_API_URL`, a URL do backend que o front vai chamar.
+Use `npm run lint` para verificar o código e `npm run build` para gerar a distribuição.
 
-## Ambientes
+## Organização do código
 
-| Ambiente | Onde roda | Branch |
-|---|---|---|
-| Local | Máquina do desenvolvedor (`npm run dev`) | branches de trabalho |
-| Homologação | Cloudflare Workers | `develop` |
-| Produção | A definir | `main` |
-
-Mais decisões e convenções em [`AGENTS.md`](AGENTS.md).
+- [`src/app/`](src/app) compõe a navegação e o fluxo do convidado.
+- [`src/features/`](src/features) reúne páginas, lógica e estilos por funcionalidade. A home fica em `wedding-home/`, o catálogo em `gift-catalog/` e a confirmação em `invitation/rsvp/`.
+- [`src/components/`](src/components) reúne controles reutilizáveis e a estrutura visual que as páginas do casamento compartilham.
+- [`src/styles/tokens.css`](src/styles/tokens.css) define o azul empoeirado, as fontes e os tamanhos compartilhados. Os tokens `--action-font-scale-mobile` e `--action-font-scale-desktop` ajustam os rótulos dos botões compartilhados em cada faixa de tela.
 
 ## Licença
 
