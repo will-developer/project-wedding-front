@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { navigateGuestLink } from '../../app/guestNavigation';
 import couplePhoto from '../../assets/guest-landing/hero-beach.png';
@@ -15,9 +15,6 @@ import { WeddingInvitationEntry } from './WeddingInvitationEntry';
 
 export function GuestLandingPage({ event, hasResponded = false, children }: { event: GuestEventResponse | null; hasResponded?: boolean; children?: ReactNode }) {
   const titleRef = useRef<HTMLHeadingElement>(null);
-  const normalizedTitle = event?.title.trim().toLocaleLowerCase('pt-BR').replace(/\s+/g, ' ');
-  const useCoupleArtwork = normalizedTitle === 'anna & william' || normalizedTitle === 'anna e william';
-
   useEffect(() => {
     if (event) titleRef.current?.focus({ preventScroll: true });
   }, [event]);
@@ -42,19 +39,8 @@ export function GuestLandingPage({ event, hasResponded = false, children }: { ev
           </nav>}
         </header>
         {event && <div className={styles.heroContent}>
-          <h1
-            ref={titleRef}
-            tabIndex={-1}
-            id="wedding-title"
-            className={useCoupleArtwork ? styles.artworkTitle : undefined}
-          >
-            {useCoupleArtwork ? (
-              <img className={styles.coupleNames} src={coupleNames} alt={event.title} width="700" height="113" />
-            ) : event.title.split('&').map((part, index) => (
-              <Fragment key={index}>
-                {index > 0 && <span>&</span>}{part}
-              </Fragment>
-            ))}
+          <h1 ref={titleRef} tabIndex={-1} id="wedding-title">
+            <img className={styles.coupleNames} src={coupleNames} alt="Anna e William" width="700" height="113" />
           </h1>
           <p>Nosso capítulo favorito começa aqui.</p>
         </div>}
