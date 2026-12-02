@@ -1,3 +1,4 @@
+import { navigateGuestLink } from '../../app/guestNavigation';
 import styles from './WeddingInvitationEntry.module.css';
 
 export function WeddingInvitationEntry() {
@@ -8,7 +9,7 @@ export function WeddingInvitationEntry() {
           <p className={styles.eyebrow}>Agora só falta você.</p>
           <h2 id="invitation-heading">Tem um lugar<br />esperando por você.</h2>
           <p className={styles.message}>Conheça os presentes para o nosso lar e, depois, confirme a presença de cada pessoa do seu convite.</p>
-          <button className={styles.action} type="button" disabled title="Acesso ao convite em breve">Acessar meu convite</button>
+          <a className={styles.action} href="/presentes" onClick={navigateGuestLink}>Acessar meu convite</a>
         </div>
       </div>
     </section>

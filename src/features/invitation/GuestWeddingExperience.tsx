@@ -1,8 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { isAxiosError } from 'axios';
+import { useGuestPage } from '../../app/guestNavigation';
+import { GuestGiftCatalogPage } from '../gift-catalog/GuestGiftCatalogPage';
 import { GuestAccessExperience } from '../session/GuestAccessExperience';
 import { getGuestInvitation } from './invitation.api';
-import type { GuestInvitationResponse } from './invitation.types';
+import type { GuestEventResponse, GuestInvitationResponse } from './invitation.types';
 import { GuestLandingPage } from './GuestLandingPage';
 import styles from './GuestLandingPage.module.css';
 
@@ -14,9 +17,13 @@ type AccessState =
   | { status: 'ready'; invitation: GuestInvitationResponse };
 
 export function GuestWeddingExperience() {
+  const page = useGuestPage();
   const [access, setAccess] = useState<AccessState>({ status: 'checking' });
   const [attempt, setAttempt] = useState(0);
   const invitationRequest = useRef<AbortController | null>(null);
+  const handleCatalogAccessDenied = useCallback((status: 401 | 403) => {
+    setAccess({ status: status === 401 ? 'anonymous' : 'forbidden' });
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -42,17 +49,23 @@ export function GuestWeddingExperience() {
     if (!controller.signal.aborted) setAccess({ status: 'ready', invitation });
   }
 
+  function renderGuestPage(event: GuestEventResponse | null, children?: ReactNode) {
+    if (page === 'gifts') {
+      return <GuestGiftCatalogPage isRestoring={!event && !children} canLoadCatalog={event !== null} onAccessDenied={handleCatalogAccessDenied}>{children}</GuestGiftCatalogPage>;
+    }
+    return <GuestLandingPage event={event}>{children}</GuestLandingPage>;
+  }
+
   if (access.status === 'ready') {
-    return <GuestLandingPage event={access.invitation.event} />;
+    return renderGuestPage(access.invitation.event);
   }
 
   if (access.status === 'checking') {
-    return <GuestLandingPage event={null} />;
+    return renderGuestPage(null);
   }
 
   if (access.status === 'error' || access.status === 'forbidden') {
-    return (
-      <GuestLandingPage event={null}>
+    return renderGuestPage(null,
         <div className={styles.restoreError}>
           <p role="alert">
             {access.status === 'forbidden'
@@ -66,8 +79,7 @@ export function GuestWeddingExperience() {
           {access.status === 'forbidden' && (
             <button type="button" onClick={() => setAccess({ status: 'anonymous' })}>Entrar com meu convite</button>
           )}
-        </div>
-      </GuestLandingPage>
+        </div>,
     );
   }
 
