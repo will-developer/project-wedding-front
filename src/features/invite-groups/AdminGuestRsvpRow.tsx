@@ -22,10 +22,13 @@ export function AdminGuestRsvpRow({ guest, pending, disabled, onSave }: AdminGue
   const [selection, setSelection] = useState('');
   const editButton = useRef<HTMLButtonElement>(null);
   const wasEditing = useRef(false);
-  const select = useRef<HTMLSelectElement>(null);
+  const choices = useRef<HTMLFieldSetElement>(null);
+  const keyboardEditing = useRef(false);
 
   useEffect(() => {
-    if (editing) select.current?.focus();
+    if (editing && keyboardEditing.current) {
+      (choices.current?.querySelector<HTMLInputElement>('input:checked') ?? choices.current?.querySelector<HTMLInputElement>('input'))?.focus();
+    }
     else if (wasEditing.current) editButton.current?.focus();
     wasEditing.current = editing;
   }, [editing]);
@@ -39,19 +42,20 @@ export function AdminGuestRsvpRow({ guest, pending, disabled, onSave }: AdminGue
   return <li className={styles.guestRow} aria-busy={pending}>
     <span className={styles.guestName}>{guest.name}{guest.isChild && <small> · Criança</small>}</span>
     {editing ? <form className={styles.rsvpEditor} onSubmit={(event) => { void submit(event); }}>
-      <label className={styles.hidden} htmlFor={`rsvp-${guest.id}`}>Presença de {guest.name}</label>
-      <select ref={select} id={`rsvp-${guest.id}`} value={selection} disabled={disabled} onChange={(event) => setSelection(event.target.value)}>
-        <option value="" disabled>Escolha a resposta</option>
-        <option value="confirmed">Confirmada</option>
-        <option value="declined">Recusada</option>
-      </select>
+      <fieldset ref={choices} className={styles.rsvpChoices} disabled={disabled}>
+        <legend className={styles.hidden}>Presença de {guest.name}</legend>
+        {(['confirmed', 'declined'] as const).map((status) => <label key={status}>
+          <input type="radio" name={`rsvp-${guest.id}`} value={status} checked={selection === status} onChange={() => setSelection(status)} />
+          <span>{statusLabels[status]}</span>
+        </label>)}
+      </fieldset>
       <div className={styles.rsvpActions}>
-        <button type="button" className={styles.secondary} disabled={pending} onClick={() => setEditing(false)}>Cancelar</button>
+        <button type="button" className={styles.cancelRsvp} disabled={pending} onClick={() => setEditing(false)}>Cancelar</button>
         <button type="submit" className={styles.primary} disabled={disabled || !selection || selection === selectedStatus(guest)}>{pending ? 'Salvando…' : 'Salvar'}</button>
       </div>
     </form> : <div className={styles.rsvpSummary}>
       <span className={styles.status}>{statusLabels[guest.rsvpStatus] ?? 'Não informado'}</span>
-      <button ref={editButton} type="button" className={styles.editRsvp} disabled={disabled} aria-label={`Alterar presença de ${guest.name}`} onClick={() => { setSelection(selectedStatus(guest)); setEditing(true); }}><Pencil size={14} aria-hidden="true" />Alterar</button>
+      <button ref={editButton} type="button" className={styles.editRsvp} disabled={disabled} aria-label={`Alterar presença de ${guest.name}`} onClick={(event) => { keyboardEditing.current = event.currentTarget.matches(':focus-visible'); setSelection(selectedStatus(guest)); setEditing(true); }}><Pencil size={14} aria-hidden="true" />Alterar</button>
     </div>}
   </li>;
 }

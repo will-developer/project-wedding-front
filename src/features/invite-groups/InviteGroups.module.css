@@ -52,10 +52,19 @@
 .rsvpSummary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .editRsvp { display: inline-flex; align-items: center; gap: 0.375rem; min-block-size: 2.75rem; padding: 0.5rem 0.75rem; border: 1px solid #dedede; border-radius: 999px; background: #fff; color: #171717; font-size: 0.8125rem; }
 .editRsvp:hover:not(:disabled) { border-color: #999; background: #f7f7f7; }
-.rsvpEditor { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
-.rsvpEditor select { flex: 1 1 10rem; inline-size: 100%; min-inline-size: 0; min-block-size: 2.875rem; padding: 0.625rem 0.875rem; border: 1px solid #d4d4d4; border-radius: 0.75rem; background: #fff; color: #171717; font-family: var(--font-body); font-size: 0.9375rem; }
-.rsvpActions { display: flex; flex: 1 1 auto; justify-content: end; gap: 0.5rem; }
-@media (min-width: 48rem) { .rsvpEditor { flex: 0 1 auto; } .rsvpEditor select { inline-size: 11rem; flex: 0 1 11rem; } .rsvpActions { flex: none; } }
+.rsvpEditor { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
+.rsvpChoices { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); flex: 1 1 100%; min-inline-size: 0; margin: 0; padding: 4px; gap: 4px; border: 1px solid #e5e5e5; border-radius: 12px; background: #f5f5f5; }
+.rsvpChoices label { position: relative; min-inline-size: 0; cursor: pointer; }
+.rsvpChoices input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; margin: 0; }
+.rsvpChoices label > span { display: flex; align-items: center; justify-content: center; min-block-size: 40px; padding: 8px 14px; border-radius: 8px; color: #666; font-size: 0.8125rem; line-height: 1.5; }
+.rsvpChoices input:checked + span { background: #fff; color: #171717; box-shadow: 0 1px 3px #00000012; }
+.rsvpChoices input:focus-visible + span { outline: 2px solid #344f63; outline-offset: 2px; }
+.rsvpChoices:disabled label { cursor: default; opacity: 0.6; }
+.rsvpActions { display: flex; flex: 1 1 auto; align-items: center; justify-content: end; gap: 0.75rem; }
+.cancelRsvp { min-block-size: 44px; padding: 8px 4px; border: 0; background: transparent; color: #666; font-size: 0.8125rem; }
+.cancelRsvp:hover:not(:disabled) { color: #171717; text-decoration: underline; text-underline-offset: 4px; }
+.rsvpActions .primary { min-block-size: 42px; padding: 9px 20px; font-size: 0.8125rem; }
+@media (min-width: 48rem) { .rsvpEditor { flex: 0 1 auto; } .rsvpChoices { flex: 0 1 236px; inline-size: 236px; } .rsvpActions { flex: none; } }
 .notes { color: #666; font-size: 0.875rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
 .empty { padding-block: 2rem; }
 .empty h3 { margin-block-start: 1rem; font-size: 1.75rem; }
