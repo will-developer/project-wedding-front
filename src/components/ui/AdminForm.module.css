@@ -1,0 +1,56 @@
+.panel {
+  padding: var(--admin-form-padding, 1.5rem);
+  border: 1px solid var(--color-admin-line);
+  border-radius: 1.25rem;
+  background: var(--color-admin-surface);
+}
+
+.fields {
+  display: grid;
+  min-inline-size: 0;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field {
+  display: grid;
+  min-inline-size: 0;
+  gap: 0.5rem;
+  font-size: var(--font-admin-label);
+  line-height: 1.5;
+}
+
+.field :is(input, textarea, select) {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 3rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-admin-control-line);
+  border-radius: 0.75rem;
+  background: var(--color-admin-surface);
+  color: var(--color-admin-ink);
+  font: 1rem / var(--admin-input-line-height, 1.5) var(--font-body);
+}
+
+.field small {
+  color: var(--color-admin-muted);
+  font-size: var(--admin-hint-size, 0.8125rem);
+}
+
+.field textarea { resize: vertical; }
+
+.columns {
+  display: grid;
+  min-inline-size: 0;
+  gap: 1.25rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 0.75rem;
+  margin-block-start: var(--admin-actions-offset, 2rem);
+}

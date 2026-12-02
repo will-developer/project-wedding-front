@@ -157,7 +157,7 @@
   border-radius: 999px;
   background: #fff;
   color: #000;
-  font-size: 1.3rem;
+  font-size: calc(var(--action-font-scale) * var(--font-action-admin-login));
   font-family: var(--font-display);
   font-weight: 600;
   font-synthesis: weight;
