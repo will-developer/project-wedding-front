@@ -13,5 +13,3 @@ export function groupCatalogGifts(gifts: GuestGiftResponse[]): GiftCategoryGroup
     .map((group) => ({ ...group, gifts: group.gifts.sort((a, b) => a.price - b.price
       || a.name.localeCompare(b.name, 'pt-BR') || a.id.localeCompare(b.id)) }));
 }
-
-export const giftCurrency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });

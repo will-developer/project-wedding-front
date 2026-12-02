@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { formatBRL } from '../../lib/formatBRL';
 import { isAxiosError } from 'axios';
 import { Gift, Pencil, Plus } from 'lucide-react';
 import { GiftForm } from './GiftForm';
@@ -19,8 +20,6 @@ interface GiftsProps {
 type GiftsState = { status: 'loading' } | { status: 'error' } | { status: 'loaded'; gifts: GiftResponse[] };
 type FormState = { mode: 'closed' } | { mode: 'create' } | { mode: 'edit'; gift: GiftResponse };
 type CategoriesState = { status: 'loading' } | { status: 'error' } | { status: 'loaded'; categories: GiftCategoryResponse[] };
-const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
-
 function GiftImage({ url }: { url: string | null }) {
   const [failed, setFailed] = useState(false);
   return <div className={styles.image}>{url && !failed && !getGiftImageError(url)
@@ -138,7 +137,7 @@ export function Gifts({ eventId, onError, onAccessDenied, onSavingChange }: Gift
       {state.status === 'loaded' && !state.gifts.length && form.mode === 'closed' && <div className={styles.empty}><Gift size={28} strokeWidth={1.25} aria-hidden="true" /><h3>O primeiro presente</h3><p>Comece com um nome, um valor e a quantidade disponível.</p></div>}
       {state.status === 'loaded' && state.gifts.length > 0 && <ul className={styles.list}>{state.gifts.map((gift) => <li className={styles.gift} key={gift.id} aria-busy={updatingId === gift.id}>
         <GiftImage key={gift.imageUrl} url={gift.imageUrl} />
-        <div className={styles.details}><h3>{gift.name}</h3><p className={styles.availability}>{gift.category.name}</p>{gift.description && <p className={styles.description}>{gift.description}</p>}<strong className={styles.price}>{currency.format(gift.price)}</strong><p className={styles.availability}>{gift.availableQuantity} de {gift.totalQuantity} disponíveis <span className={gift.active ? styles.active : styles.inactive}>· {gift.active ? 'Ativo' : 'Inativo'}</span></p>
+        <div className={styles.details}><h3>{gift.name}</h3><p className={styles.availability}>{gift.category.name}</p>{gift.description && <p className={styles.description}>{gift.description}</p>}<strong className={styles.price}>{formatBRL(gift.price)}</strong><p className={styles.availability}>{gift.availableQuantity} de {gift.totalQuantity} disponíveis <span className={gift.active ? styles.active : styles.inactive}>· {gift.active ? 'Ativo' : 'Inativo'}</span></p>
           <div className={styles.giftActions}>
             <button type="button" className={styles.secondary} disabled={saving || form.mode !== 'closed'} aria-label={`Editar presente ${gift.name}`} onClick={() => openForm({ mode: 'edit', gift })}><Pencil size={15} aria-hidden="true" />Editar</button>
             <button type="button" className={`${styles.secondary} ${styles.toggleStatus}`} disabled={saving || form.mode !== 'closed'} aria-busy={updatingId === gift.id} aria-label={`${gift.active ? 'Desativar' : 'Ativar'} presente ${gift.name}`} onClick={() => { setActivationAnnouncement('Atualizando o status do presente.'); void mutate(() => setGiftActive(eventId, gift.id, !gift.active), `${gift.name}: ${gift.active ? 'desativado' : 'ativado'}.`, gift.id); }}>

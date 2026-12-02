@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 import { GiftPhoto } from './GuestGiftCard';
-import { giftCurrency } from './catalogGroups';
+import { formatBRL } from '../../lib/formatBRL';
 import { getCardPaymentPreview } from './cardPaymentPreview';
 import type { GuestGiftResponse } from './guestGifts.types';
 import styles from './GuestGiftCatalog.module.css';
@@ -36,8 +36,8 @@ export function GiftDetailsDialog({ gift, onClose }: { gift: GuestGiftResponse; 
       <div className={styles.detailContent}><p className={styles.detailCategory}>{gift.category.name}</p><h2 id={titleId}>{gift.name}</h2>
         {gift.description && <p className={styles.description}>{gift.description}</p>}
         <div className={styles.detailPrice}>
-          <div><span>No Pix</span><strong>{giftCurrency.format(gift.price)}</strong><small>à vista</small></div>
-          <div className={styles.detailCardPrice}><span>No cartão</span><strong>{cardPreview.installmentCount}x de {giftCurrency.format(cardPreview.installment)}</strong><small>Total {giftCurrency.format(cardPreview.total)}</small></div>
+          <div><span>No Pix</span><strong>{formatBRL(gift.price)}</strong><small>à vista</small></div>
+          <div className={styles.detailCardPrice}><span>No cartão</span><strong>{cardPreview.installmentCount}x de {formatBRL(cardPreview.installment)}</strong><small>Total {formatBRL(cardPreview.total)}</small></div>
         </div>
         <p className={styles.detailNote}>{gift.availableQuantity === 0 ? 'Este presente está indisponível no momento. ' : ''}Parcelamento ilustrativo. O pagamento ainda não está disponível e nenhuma cobrança será realizada.</p>
         <button type="button" className={styles.action} onClick={onClose}>Voltar aos presentes</button>
