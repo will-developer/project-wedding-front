@@ -220,19 +220,22 @@
   }
 
   .navigationGroup {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: center;
-    gap: 32px;
+    gap: 24px;
     grid-row: 1;
     min-inline-size: 0;
   }
 
-  .navigationLeft { grid-column: 1; justify-content: flex-end; }
-  .navigationRight { grid-column: 3; justify-content: flex-start; }
+  .navigationLeft { grid-column: 1; }
+  .navigationRight { grid-column: 3; }
 
   .navigation a {
+    padding-inline: 0;
     font: 400 24px/1.2 var(--font-display);
     white-space: nowrap;
+    text-shadow: 0 1px 8px #191d2040;
   }
 }
 
