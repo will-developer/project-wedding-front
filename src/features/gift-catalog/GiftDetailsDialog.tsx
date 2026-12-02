@@ -5,7 +5,7 @@ import { GiftPhoto } from './GuestGiftCard';
 import { formatBRL } from '../../lib/formatBRL';
 import { getCardPaymentPreview } from './cardPaymentPreview';
 import type { GuestGiftResponse } from './guestGifts.types';
-import styles from './GuestGiftCatalog.module.css';
+import styles from './GiftDetailsDialog.module.css';
 
 export function GiftDetailsDialog({ gift, onClose }: { gift: GuestGiftResponse; onClose: () => void }) {
   const titleId = useId();
@@ -18,7 +18,7 @@ export function GiftDetailsDialog({ gift, onClose }: { gift: GuestGiftResponse; 
   }}>
     <button type="button" className={styles.closeDialog} aria-label="Fechar detalhes do presente" onClick={onClose}><X size={22} aria-hidden="true" /></button>
     <div className={styles.detailLayout}>
-      <GiftPhoto key={gift.imageUrl} gift={gift} />
+      <GiftPhoto key={gift.imageUrl} gift={gift} className={styles.detailPhoto} />
       <div className={styles.detailContent}><p className={styles.detailCategory}>{gift.category.name}</p><h2 id={titleId}>{gift.name}</h2>
         {gift.description && <p className={styles.description}>{gift.description}</p>}
         <div className={styles.detailPrice}>
