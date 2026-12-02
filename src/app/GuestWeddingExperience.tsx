@@ -9,7 +9,7 @@ import type { GuestEventResponse, GuestInvitationResponse, GuestResponse } from 
 import { GuestLandingPage } from '../features/wedding-home/GuestLandingPage';
 import { GuestRsvpPage } from '../features/invitation/rsvp/GuestRsvpPage';
 import { hasCompletedRsvp } from '../features/invitation/rsvp/rsvpStatus';
-import styles from '../features/wedding-home/GuestLandingPage.module.css';
+import styles from './GuestWeddingExperience.module.css';
 
 type AccessState =
   | { status: 'checking' }

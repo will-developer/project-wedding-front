@@ -1,20 +1,20 @@
 .section {
   position: relative;
   padding: 28px 20px 48px;
-  color: var(--landing-neptune);
-  background: var(--landing-paper);
+  color: var(--color-wedding-ink);
+  background: var(--color-wedding-paper);
   scroll-margin-block-start: 20px;
 }
 
 .content { max-inline-size: 780px; margin-inline: auto; }
 .heading { text-align: center; margin-block-end: 40px; }
 .heading > p {
-  font: 400 32px/1.4 var(--font-script), cursive;
+  font: 400 var(--font-wedding-eyebrow)/1.4 var(--font-script);
   letter-spacing: 0.045em;
   margin: 0 0 14px;
 }
 .heading h2 {
-  font: 400 clamp(26px, 8.3vw, 40px)/1.1 var(--font-display), serif;
+  font: 400 clamp(26px, 8.3vw, 40px)/1.1 var(--font-display);
   letter-spacing: -0.02em;
   margin: 0;
 }
@@ -36,7 +36,7 @@
   border-inline-start: 1px solid #d9dcd0;
 }
 .timeline time {
-  font: 400 24px/1 var(--font-display), serif;
+  font: 400 24px/1 var(--font-display);
   font-variant-numeric: lining-nums tabular-nums;
   text-align: end;
   padding-block-start: 6px;
@@ -51,13 +51,13 @@
   block-size: 34px;
   border: 1px solid #b5c3c9;
   border-radius: 50%;
-  background: var(--landing-paper);
+  background: var(--color-wedding-paper);
   color: #777b75;
 }
 .symbol svg { inline-size: 17px; block-size: 17px; }
 .copy { padding-block-start: 2px; min-inline-size: 0; }
-.copy h3 { font: 400 26px/1.15 var(--font-display), serif; margin: 0 0 8px; text-wrap: pretty; }
-.copy p { font: 400 18px/1.4 var(--font-display), serif; color: #496276; margin: 0; max-inline-size: 43ch; }
+.copy h3 { font: 400 26px/1.15 var(--font-display); margin: 0 0 8px; text-wrap: pretty; }
+.copy p { font: 400 18px/1.4 var(--font-display); color: var(--color-wedding-copy); margin: 0; max-inline-size: 43ch; }
 
 @media (min-width: 700px) {
   .section { padding: 56px 6% 40px; }

@@ -124,7 +124,7 @@
   font-size: var(--font-size-hint);
   letter-spacing: 0.035em;
   white-space: nowrap;
-  text-shadow: 0 1px 3px #fffdf5;
+  text-shadow: 0 1px 3px var(--color-wedding-cream);
 }
 
 .gesture {

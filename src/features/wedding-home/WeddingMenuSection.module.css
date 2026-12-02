@@ -2,8 +2,8 @@
   position: relative;
   isolation: isolate;
   padding: 56px 22px 58px;
-  background: var(--landing-paper);
-  color: var(--landing-neptune);
+  background: var(--color-wedding-paper);
+  color: var(--color-wedding-ink);
   scroll-margin-block-start: 16px;
 }
 
@@ -16,19 +16,19 @@
 }
 
 .eyebrow {
-  font: 400 32px/1.4 var(--font-script), cursive;
+  font: 400 var(--font-wedding-eyebrow)/1.4 var(--font-script);
   letter-spacing: 0.045em;
   margin: 0 0 14px;
 }
 
 .introduction h2 {
-  font: 400 40px/1.1 var(--font-display), serif;
+  font: 400 40px/1.1 var(--font-display);
   letter-spacing: -0.02em;
   margin: 0;
 }
 
 .description {
-  font: 400 20px/1.4 var(--font-display), serif;
+  font: 400 20px/1.4 var(--font-display);
   margin: 17px 0 0;
 }
 
@@ -53,7 +53,7 @@
 }
 
 .menuTitle {
-  font: 400 76px/1.4 var(--font-script), cursive;
+  font: 400 76px/1.4 var(--font-script);
   letter-spacing: 0.045em;
   margin: 0 0 4px;
 }
@@ -76,7 +76,7 @@
 }
 
 .course h3 {
-  font: 400 28px/1.15 var(--font-display), serif;
+  font: 400 28px/1.15 var(--font-display);
   margin: 0 0 11px;
 }
 
@@ -84,8 +84,8 @@
   list-style: none;
   padding: 0;
   margin: 0;
-  font: 400 18px/1.45 var(--font-display), serif;
-  color: #496276;
+  font: 400 18px/1.45 var(--font-display);
+  color: var(--color-wedding-copy);
 }
 
 .corners { display: none; }

@@ -1,7 +1,7 @@
 .section {
   position: relative;
-  background: var(--landing-dusty);
-  color: var(--landing-neptune);
+  background: var(--color-wedding-dusty-blue);
+  color: var(--color-wedding-ink);
   padding: 58px 22px;
   scroll-margin-block-start: 16px;
 }
@@ -39,10 +39,10 @@
 }
 
 .content { position: relative; max-inline-size: 800px; margin-inline: auto; text-align: center; }
-.eyebrow { font: 400 32px/1.4 var(--font-script), cursive; letter-spacing: 0.045em; margin: 0 0 16px; }
-.content h2 { font: 400 40px/1.1 var(--font-display), serif; margin: 0 auto 24px; letter-spacing: -0.02em; text-wrap: balance; }
-.message { font: 400 18px/1.4 var(--font-display), serif; color: #496276; max-inline-size: 40ch; margin: 0 auto; text-wrap: balance; }
-.action {
+.eyebrow { font: 400 var(--font-wedding-eyebrow)/1.4 var(--font-script); letter-spacing: 0.045em; margin: 0 0 16px; }
+.content h2 { font: 400 40px/1.1 var(--font-display); margin: 0 auto 24px; letter-spacing: -0.02em; text-wrap: balance; }
+.message { font: 400 18px/1.4 var(--font-display); color: var(--color-wedding-copy); max-inline-size: 40ch; margin: 0 auto; text-wrap: balance; }
+.action { composes: weddingPrimary from "../../components/ui/Button.module.css";
   display: flex;
   align-items: center;
   justify-content: center;
@@ -51,15 +51,10 @@
   min-block-size: 51px;
   padding: 14px 18px;
   margin: 28px auto 8px;
-  border: 1px solid var(--landing-dusty);
-  border-radius: 4px;
-  background: var(--landing-dusty);
-  color: #fffdf5;
-  font: 400 12px/1.5 'Poppins', sans-serif;
   text-decoration: none;
 }
-.action:hover { background: #9cb1c2; border-color: #9cb1c2; }
-.action:focus-visible { outline: 2px solid var(--landing-neptune); outline-offset: 5px; }
+.action:hover { background: var(--color-wedding-action-hover); border-color: var(--color-wedding-action-hover); }
+.action:focus-visible { outline: 2px solid var(--color-wedding-ink); outline-offset: 5px; }
 
 @media (min-width: 700px) {
   .section { padding: 80px 7%; }
@@ -67,7 +62,7 @@
   .eyebrow { font-size: 40px; margin-block-end: 20px; }
   .content h2 { font-size: 64px; max-inline-size: 700px; }
   .message { font-size: 24px; }
-  .action { min-block-size: 54px; font-size: 14px; margin-block-start: 32px; }
+  .action { min-block-size: 54px; margin-block-start: 32px; }
 }
 
 @media (max-width: 360px) {
