@@ -8,6 +8,7 @@ import { GuestRsvpRow } from './GuestRsvpRow';
 import { RsvpAnswerList } from './RsvpAnswerList';
 import type { RsvpAnswer } from './RsvpAnswerList';
 import { RsvpReviewDialog } from './RsvpReviewDialog';
+import { persistRsvpDraft, readRsvpDraft, rsvpDraftKey } from './rsvpDraft';
 import styles from './GuestRsvpPage.module.css';
 
 interface GuestRsvpFormProps {
@@ -16,12 +17,13 @@ interface GuestRsvpFormProps {
   onSessionExpired: () => void;
 }
 
-function initialAnswers(guests: GuestResponse[]) {
-  return Object.fromEntries(guests.flatMap((guest) => guest.rsvpStatus === 'confirmed' ? [[guest.id, true]] : guest.rsvpStatus === 'declined' ? [[guest.id, false]] : [])) as Record<string, boolean | undefined>;
+function savedAnswer(guest: GuestResponse) {
+  return guest.rsvpStatus === 'confirmed' ? true : guest.rsvpStatus === 'declined' ? false : undefined;
 }
 
 export function GuestRsvpForm({ invitation, onGuestSaved, onSessionExpired }: GuestRsvpFormProps) {
-  const [draft, setDraft] = useState(() => initialAnswers(invitation.guests));
+  const storageKey = rsvpDraftKey(invitation);
+  const [draft, setDraft] = useState(() => readRsvpDraft(storageKey, invitation.guests.map((guest) => guest.id)));
   const [phase, setPhase] = useState<'editing' | 'review' | 'saving' | 'complete'>('editing');
   const [showMissing, setShowMissing] = useState(false);
   const [error, setError] = useState('');
@@ -34,6 +36,10 @@ export function GuestRsvpForm({ invitation, onGuestSaved, onSessionExpired }: Gu
   const answers: RsvpAnswer[] = invitation.guests.flatMap((guest) => typeof draft[guest.id] === 'boolean' ? [{ guest, attending: draft[guest.id] as boolean }] : []);
   const confirmedAnswers: RsvpAnswer[] = invitation.guests.flatMap((guest) => guest.rsvpStatus === 'confirmed' || guest.rsvpStatus === 'declined' ? [{ guest, attending: guest.rsvpStatus === 'confirmed' }] : []);
   const attendingCount = confirmedAnswers.filter((answer) => answer.attending).length;
+
+  useEffect(() => {
+    persistRsvpDraft(storageKey, closed || phase === 'complete' ? null : draft);
+  }, [storageKey, draft, closed, phase]);
 
   useEffect(() => {
     if (phase === 'complete') resultTitle.current?.focus({ preventScroll: true });
@@ -99,7 +105,7 @@ export function GuestRsvpForm({ invitation, onGuestSaved, onSessionExpired }: Gu
       {closed && <p className={styles.notice} role="status">O prazo para responder a este convite terminou. As respostas salvas continuam abaixo.</p>}
       {!invitation.guests.length && <p className={styles.notice}>Não há pessoas cadastradas neste convite. Fale com os noivos para conferir.</p>}
       <div className={styles.people}>
-        {invitation.guests.map((guest) => <GuestRsvpRow key={guest.id} guest={guest} attending={closed ? initialAnswers([guest])[guest.id] : draft[guest.id]} invalid={!closed && showMissing && draft[guest.id] === undefined} disabled={closed || phase === 'saving'} onChange={(attending) => setDraft((current) => ({ ...current, [guest.id]: attending }))} />)}
+        {invitation.guests.map((guest) => <GuestRsvpRow key={guest.id} guest={guest} attending={closed ? savedAnswer(guest) : draft[guest.id]} invalid={!closed && showMissing && draft[guest.id] === undefined} disabled={closed || phase === 'saving'} onChange={(attending) => setDraft((current) => ({ ...current, [guest.id]: attending }))} />)}
       </div>
       <div className={styles.formEnd}>
         {error && phase === 'editing' && <p role="alert" className={styles.error}>{error}</p>}

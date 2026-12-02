@@ -5,6 +5,7 @@ import { navigateGuestLink } from '../../app/guestNavigation';
 import monogram from '../../assets/guest-landing/monogram.svg';
 import type { GuestInvitationResponse, GuestResponse } from './invitation.types';
 import { GuestRsvpForm } from './GuestRsvpForm';
+import { rsvpDraftKey } from './rsvpDraft';
 import { WeddingFooter } from './WeddingFooter';
 import styles from './GuestRsvpPage.module.css';
 
@@ -37,7 +38,7 @@ export function GuestRsvpPage({ invitation, isRestoring = false, onGuestSaved, o
       </section>
       {isRestoring && <p className={styles.visuallyHidden} role="status">Restaurando seu convite…</p>}
       {children && <div className={styles.feedback}>{children}</div>}
-      {invitation && <GuestRsvpForm invitation={invitation} onGuestSaved={onGuestSaved} onSessionExpired={onSessionExpired} />}
+      {invitation && <GuestRsvpForm key={rsvpDraftKey(invitation)} invitation={invitation} onGuestSaved={onGuestSaved} onSessionExpired={onSessionExpired} />}
     </main>
     <WeddingFooter />
   </div>;
