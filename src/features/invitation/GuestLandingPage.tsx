@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
+import { navigateGuestLink } from '../../app/guestNavigation';
 import couplePhoto from '../../assets/guest-landing/hero-beach.png';
 import coupleNames from '../../assets/guest-landing/couple-names.svg';
 import monogram from '../../assets/guest-landing/monogram.svg';
@@ -12,7 +13,7 @@ import { WeddingFaq } from './WeddingFaq';
 import { WeddingFooter } from './WeddingFooter';
 import { WeddingInvitationEntry } from './WeddingInvitationEntry';
 
-export function GuestLandingPage({ event, children }: { event: GuestEventResponse | null; children?: ReactNode }) {
+export function GuestLandingPage({ event, hasResponded = false, children }: { event: GuestEventResponse | null; hasResponded?: boolean; children?: ReactNode }) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const normalizedTitle = event?.title.trim().toLocaleLowerCase('pt-BR').replace(/\s+/g, ' ');
   const useCoupleArtwork = normalizedTitle === 'anna & william' || normalizedTitle === 'anna e william';
@@ -36,7 +37,7 @@ export function GuestLandingPage({ event, children }: { event: GuestEventRespons
             </div>
             <div className={`${styles.navigationGroup} ${styles.navigationRight}`}>
               <a href="#menu">Menu</a>
-              <a href="#presenca">Presença</a>
+              <a className={styles.presenceLink} href={hasResponded ? '/convite' : '#presenca'} onClick={hasResponded ? navigateGuestLink : undefined}>Presença</a>
             </div>
           </nav>}
         </header>
@@ -64,7 +65,7 @@ export function GuestLandingPage({ event, children }: { event: GuestEventRespons
         <WeddingDaySection event={event} />
         <WeddingCountdown key={event.eventDate} eventDate={event.eventDate} />
         <WeddingMenuSection />
-        <WeddingInvitationEntry />
+        <WeddingInvitationEntry hasResponded={hasResponded} />
         <WeddingFaq />
         <WeddingFooter />
       </>}

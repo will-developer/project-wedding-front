@@ -8,6 +8,7 @@ import { getGuestInvitation } from './invitation.api';
 import type { GuestEventResponse, GuestInvitationResponse, GuestResponse } from './invitation.types';
 import { GuestLandingPage } from './GuestLandingPage';
 import { GuestRsvpPage } from './GuestRsvpPage';
+import { hasCompletedRsvp } from './rsvpStatus';
 import styles from './GuestLandingPage.module.css';
 
 type AccessState =
@@ -64,7 +65,7 @@ export function GuestWeddingExperience() {
     if (page === 'gifts') {
       return <GuestGiftCatalogPage isRestoring={!event && !children} canLoadCatalog={event !== null} onAccessDenied={handleCatalogAccessDenied}>{children}</GuestGiftCatalogPage>;
     }
-    return <GuestLandingPage event={event}>{children}</GuestLandingPage>;
+    return <GuestLandingPage event={event} hasResponded={access.status === 'ready' && hasCompletedRsvp(access.invitation.guests)}>{children}</GuestLandingPage>;
   }
 
   if (access.status === 'ready') {

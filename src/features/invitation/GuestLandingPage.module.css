@@ -271,7 +271,7 @@
   .navigation a[href='#dia'] { order: 0; }
   .navigation a[href='#programacao'] { order: 1; }
   .navigation a[href='#menu'] { order: 2; }
-  .navigation a[href='#presenca'] { order: 3; }
+  .navigation .presenceLink { order: 3; }
 }
 
 @media (max-width: 699px) {

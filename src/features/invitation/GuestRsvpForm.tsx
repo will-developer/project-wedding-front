@@ -9,6 +9,7 @@ import { RsvpAnswerList } from './RsvpAnswerList';
 import type { RsvpAnswer } from './RsvpAnswerList';
 import { RsvpReviewDialog } from './RsvpReviewDialog';
 import { persistRsvpDraft, readRsvpDraft, rsvpDraftKey } from './rsvpDraft';
+import { hasCompletedRsvp } from './rsvpStatus';
 import styles from './GuestRsvpPage.module.css';
 
 interface GuestRsvpFormProps {
@@ -24,7 +25,8 @@ function savedAnswer(guest: GuestResponse) {
 export function GuestRsvpForm({ invitation, onGuestSaved, onSessionExpired }: GuestRsvpFormProps) {
   const storageKey = rsvpDraftKey(invitation);
   const [draft, setDraft] = useState(() => readRsvpDraft(storageKey, invitation.guests.map((guest) => guest.id)));
-  const [phase, setPhase] = useState<'editing' | 'review' | 'saving' | 'complete'>('editing');
+  const [phase, setPhase] = useState<'editing' | 'review' | 'saving' | 'complete'>(() =>
+    hasCompletedRsvp(invitation.guests) && Object.keys(draft).length === 0 ? 'complete' : 'editing');
   const [showMissing, setShowMissing] = useState(false);
   const [error, setError] = useState('');
   const [deadlineRejected, setDeadlineRejected] = useState(false);
@@ -44,6 +46,13 @@ export function GuestRsvpForm({ invitation, onGuestSaved, onSessionExpired }: Gu
   useEffect(() => {
     if (phase === 'complete') resultTitle.current?.focus({ preventScroll: true });
   }, [phase]);
+
+  function editAnswers() {
+    setDraft(Object.fromEntries(confirmedAnswers.map(({ guest, attending }) => [guest.id, attending])));
+    setShowMissing(false);
+    setError('');
+    setPhase('editing');
+  }
 
   function review(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -99,7 +108,7 @@ export function GuestRsvpForm({ invitation, onGuestSaved, onSessionExpired }: Gu
       <h2 ref={resultTitle} id="result-title" tabIndex={-1}>Tudo conferido.</h2>
       <p>{attendingCount === 0 ? 'Recebemos suas respostas. Obrigado por nos avisar.' : `${attendingCount} ${attendingCount === 1 ? 'pessoa vai' : 'pessoas vão'} celebrar com a gente.`}</p>
       <RsvpAnswerList answers={confirmedAnswers} />
-      {!closed && <button type="button" className={styles.primary} onClick={() => setPhase('editing')}>Alterar respostas</button>}
+      {!closed && <button type="button" className={styles.primary} onClick={editAnswers}>Alterar respostas</button>}
       <a href="/" onClick={navigateGuestLink} className={styles.textLink}>Voltar ao site do casamento</a>
     </section> : <form ref={form} noValidate onSubmit={review}>
       {closed && <p className={styles.notice} role="status">O prazo para responder a este convite terminou. As respostas salvas continuam abaixo.</p>}
