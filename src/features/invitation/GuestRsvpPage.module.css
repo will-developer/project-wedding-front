@@ -106,6 +106,23 @@
   .result > p { font-size: 22px; }
 }
 @media (min-width: 1024px) {
+  .dialog { inline-size: 560px; padding: 0; border-color: #b8c8d3; border-radius: 6px; background: var(--rsvp-paper); color: var(--rsvp-ink); }
+  .dialog::before { display: none; }
+  .reviewHeading { position: relative; padding: 30px 36px 27px; background: var(--rsvp-dust); color: #fffdf5; }
+  .reviewHeading::before { content: ''; position: absolute; inset: 8px; border: 1px solid #fffdf55c; border-radius: 2px; pointer-events: none; }
+  .dialog h2 { margin: 0 0 8px; font-size: 36px; text-align: center; }
+  .dialog .reviewCopy { margin: 0; font-size: 20px; line-height: 1.4; text-align: center; }
+  .dialog .close { z-index: 1; inset: 12px 12px auto auto; color: #fffdf5; }
+  .reviewBody { padding-inline: 36px; }
+  .dialog .answerList { margin: 0; padding: 6px 0; border-radius: 0; background: transparent; }
+  .dialog .answerList li { gap: 24px; padding-block: 20px; }
+  .dialog .answerList li > :last-child { max-inline-size: 145px; font-size: 11px; }
+  .dialog .answerList [data-attending='true'] { padding: 6px 10px; border-radius: 4px; background: #edf1f3; color: var(--rsvp-ink); }
+  .reviewActions { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 24px; margin-inline: 36px; padding-block: 22px 28px; border-block-start: 1px solid var(--rsvp-line); }
+  .dialog .primary { inline-size: auto; min-inline-size: 210px; max-inline-size: none; min-block-size: 49px; margin: 0; padding-inline: 20px; background: var(--rsvp-dust); border-color: var(--rsvp-dust); color: #fffdf5; }
+  .dialog .primary:not(:disabled):hover { background: #9cb1c2; border-color: #9cb1c2; }
+  .dialog .textLink { flex: none; min-block-size: 44px; margin: 0; padding: 0; font-size: 12px; text-decoration-color: #a7bac9; }
+  .dialog .saveError { margin-block: 0 18px; padding: 12px 0; border-block-start: 1px solid #d8b7af; border-radius: 0; }
   .header { min-block-size: 134px; padding-inline: 44px; }
   .monogram { inline-size: 104px; block-size: 71px; }
   .monogram img { inline-size: 104px; block-size: 104px; transform: translateY(-18px); }
