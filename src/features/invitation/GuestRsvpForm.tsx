@@ -1,0 +1,116 @@
+import { useEffect, useRef, useState } from 'react';
+import type { FormEvent } from 'react';
+import { isAxiosError } from 'axios';
+import { navigateGuestLink } from '../../app/guestNavigation';
+import { updateGuestRsvp } from './invitation.api';
+import type { GuestInvitationResponse, GuestResponse } from './invitation.types';
+import { GuestRsvpRow } from './GuestRsvpRow';
+import { RsvpAnswerList } from './RsvpAnswerList';
+import type { RsvpAnswer } from './RsvpAnswerList';
+import { RsvpReviewDialog } from './RsvpReviewDialog';
+import styles from './GuestRsvpPage.module.css';
+
+interface GuestRsvpFormProps {
+  invitation: GuestInvitationResponse;
+  onGuestSaved: (guest: GuestResponse) => void;
+  onSessionExpired: () => void;
+}
+
+function initialAnswers(guests: GuestResponse[]) {
+  return Object.fromEntries(guests.flatMap((guest) => guest.rsvpStatus === 'confirmed' ? [[guest.id, true]] : guest.rsvpStatus === 'declined' ? [[guest.id, false]] : [])) as Record<string, boolean | undefined>;
+}
+
+export function GuestRsvpForm({ invitation, onGuestSaved, onSessionExpired }: GuestRsvpFormProps) {
+  const [draft, setDraft] = useState(() => initialAnswers(invitation.guests));
+  const [phase, setPhase] = useState<'editing' | 'review' | 'saving' | 'complete'>('editing');
+  const [showMissing, setShowMissing] = useState(false);
+  const [error, setError] = useState('');
+  const [deadlineRejected, setDeadlineRejected] = useState(false);
+  const saving = useRef(false);
+  const form = useRef<HTMLFormElement>(null);
+  const resultTitle = useRef<HTMLHeadingElement>(null);
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+  const closed = deadlineRejected || today > invitation.event.rsvpDeadline || invitation.guests.some((guest) => guest.rsvpStatus === 'expired');
+  const answers: RsvpAnswer[] = invitation.guests.flatMap((guest) => typeof draft[guest.id] === 'boolean' ? [{ guest, attending: draft[guest.id] as boolean }] : []);
+  const confirmedAnswers: RsvpAnswer[] = invitation.guests.flatMap((guest) => guest.rsvpStatus === 'confirmed' || guest.rsvpStatus === 'declined' ? [{ guest, attending: guest.rsvpStatus === 'confirmed' }] : []);
+  const attendingCount = confirmedAnswers.filter((answer) => answer.attending).length;
+
+  useEffect(() => {
+    if (phase === 'complete') resultTitle.current?.focus({ preventScroll: true });
+  }, [phase]);
+
+  function review(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (closed || !invitation.guests.length) return;
+    if (answers.length !== invitation.guests.length) {
+      setShowMissing(true);
+      const missing = invitation.guests.find((guest) => draft[guest.id] === undefined);
+      const target = Array.from(form.current?.querySelectorAll<HTMLInputElement>('input') ?? []).find((input) => input.name === `guest-${missing?.id}`);
+      target?.focus();
+      return;
+    }
+    setError('');
+    setPhase('review');
+  }
+
+  async function save() {
+    if (saving.current || closed) return;
+    saving.current = true;
+    setError('');
+    setPhase('saving');
+    let saved = 0;
+    try {
+      for (const { guest, attending } of answers) {
+        const response = await updateGuestRsvp(guest.id, attending);
+        onGuestSaved(response);
+        saved += 1;
+      }
+      setPhase('complete');
+    } catch (cause: unknown) {
+      const status = isAxiosError(cause) ? cause.response?.status : undefined;
+      if (status === 401) { onSessionExpired(); return; }
+      if (status === 409) {
+        setDeadlineRejected(true);
+        setPhase('editing');
+        setError('O prazo para responder ao convite terminou. As respostas já salvas foram mantidas.');
+      } else {
+        setPhase('review');
+        const detail = status === 403 ? 'Não foi possível autorizar o envio. Tente novamente.' : status === 404 ? 'Uma pessoa deste convite não está mais disponível. Recarregue a página para atualizar a lista.' : 'Não foi possível salvar todas as respostas. Confira sua conexão e tente novamente.';
+        setError(`${saved ? `${saved === 1 ? 'Uma resposta foi salva' : `${saved} respostas foram salvas`}. ` : ''}${detail} Você pode repetir o envio sem duplicar as confirmações.`);
+      }
+    } finally {
+      saving.current = false;
+    }
+  }
+
+  return <section className={styles.invitation} id="respostas" aria-labelledby="group-title">
+    <div className={styles.invitationHeading}>
+      <p>Este convite é para</p><h2 id="group-title">{invitation.groupName}</h2>
+      <p>{invitation.guests.length} {invitation.guests.length === 1 ? 'pessoa' : 'pessoas'}</p>
+    </div>
+    {phase === 'complete' ? <section className={styles.result} aria-labelledby="result-title">
+      <span className={styles.resultMark} aria-hidden="true">✓</span>
+      <h2 ref={resultTitle} id="result-title" tabIndex={-1}>Tudo conferido.</h2>
+      <p>{attendingCount === 0 ? 'Recebemos suas respostas. Obrigado por nos avisar.' : `${attendingCount} ${attendingCount === 1 ? 'pessoa vai' : 'pessoas vão'} celebrar com a gente.`}</p>
+      <RsvpAnswerList answers={confirmedAnswers} />
+      {!closed && <button type="button" className={styles.primary} onClick={() => setPhase('editing')}>Alterar respostas</button>}
+      <a href="/" onClick={navigateGuestLink} className={styles.textLink}>Voltar ao site do casamento</a>
+    </section> : <form ref={form} noValidate onSubmit={review}>
+      {closed && <p className={styles.notice} role="status">O prazo para responder a este convite terminou. As respostas salvas continuam abaixo.</p>}
+      {!invitation.guests.length && <p className={styles.notice}>Não há pessoas cadastradas neste convite. Fale com os noivos para conferir.</p>}
+      <div className={styles.people}>
+        {invitation.guests.map((guest) => <GuestRsvpRow key={guest.id} guest={guest} attending={closed ? initialAnswers([guest])[guest.id] : draft[guest.id]} invalid={!closed && showMissing && draft[guest.id] === undefined} disabled={closed || phase === 'saving'} onChange={(attending) => setDraft((current) => ({ ...current, [guest.id]: attending }))} />)}
+      </div>
+      <div className={styles.formEnd}>
+        {error && phase === 'editing' && <p role="alert" className={styles.error}>{error}</p>}
+        {!closed && invitation.guests.length > 0 && <>
+          <p role="status" className={styles.progress}>{answers.length} de {invitation.guests.length} pessoas com resposta escolhida.</p>
+          {showMissing && answers.length !== invitation.guests.length && <p role="alert" className={styles.error}>Falta responder por algumas pessoas. Veja os nomes acima.</p>}
+          <button type="submit" className={styles.primary}>Revisar respostas</button>
+          <p className={styles.fine}>Você poderá conferir tudo antes de concluir.</p>
+        </>}
+      </div>
+    </form>}
+    {(phase === 'review' || phase === 'saving') && <RsvpReviewDialog answers={answers} pending={phase === 'saving'} error={error} onConfirm={() => { void save(); }} onClose={() => { if (!saving.current) setPhase('editing'); }} />}
+  </section>;
+}
