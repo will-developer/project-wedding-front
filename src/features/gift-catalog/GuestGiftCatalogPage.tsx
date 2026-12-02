@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { ArrowLeft, ArrowDown } from 'lucide-react';
 import { navigateGuestLink } from '../../app/guestNavigation';
 import monogram from '../../assets/guest-landing/monogram.svg';
-import { WeddingFooter } from '../invitation/WeddingFooter';
+import { WeddingFooter } from '../../components/wedding/WeddingFooter';
 import { GuestGiftCatalog } from './GuestGiftCatalog';
 import catalogStyles from './GuestGiftCatalog.module.css';
 import styles from './GuestGiftCatalogPage.module.css';

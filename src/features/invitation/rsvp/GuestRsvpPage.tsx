@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { navigateGuestLink } from '../../app/guestNavigation';
-import monogram from '../../assets/guest-landing/monogram.svg';
-import type { GuestInvitationResponse, GuestResponse } from './invitation.types';
+import { navigateGuestLink } from '../../../app/guestNavigation';
+import monogram from '../../../assets/guest-landing/monogram.svg';
+import type { GuestInvitationResponse, GuestResponse } from '../invitation.types';
 import { GuestRsvpForm } from './GuestRsvpForm';
 import { rsvpDraftKey } from './rsvpDraft';
-import { WeddingFooter } from './WeddingFooter';
+import { WeddingFooter } from '../../../components/wedding/WeddingFooter';
 import styles from './GuestRsvpPage.module.css';
 
 interface GuestRsvpPageProps {

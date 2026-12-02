@@ -1,4 +1,4 @@
-import type { GuestInvitationResponse } from './invitation.types';
+import type { GuestInvitationResponse } from '../invitation.types';
 
 export type RsvpDraft = Record<string, boolean | undefined>;
 

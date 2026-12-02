@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { isAxiosError } from 'axios';
-import { navigateGuestLink } from '../../app/guestNavigation';
-import { updateGuestRsvp } from './invitation.api';
-import type { GuestInvitationResponse, GuestResponse } from './invitation.types';
+import { navigateGuestLink } from '../../../app/guestNavigation';
+import { updateGuestRsvp } from '../invitation.api';
+import type { GuestInvitationResponse, GuestResponse } from '../invitation.types';
 import { GuestRsvpRow } from './GuestRsvpRow';
 import { RsvpAnswerList } from './RsvpAnswerList';
 import type { RsvpAnswer } from './RsvpAnswerList';

@@ -1,4 +1,4 @@
-import type { GuestResponse } from './invitation.types';
+import type { GuestResponse } from '../invitation.types';
 import styles from './GuestRsvpPage.module.css';
 
 export interface RsvpAnswer {

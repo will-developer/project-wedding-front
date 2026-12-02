@@ -4,13 +4,13 @@ import { navigateGuestLink } from '../../app/guestNavigation';
 import couplePhoto from '../../assets/guest-landing/hero-beach.png';
 import coupleNames from '../../assets/guest-landing/couple-names.svg';
 import monogram from '../../assets/guest-landing/monogram.svg';
-import type { GuestEventResponse } from './invitation.types';
+import type { GuestEventResponse } from '../invitation/invitation.types';
 import styles from './GuestLandingPage.module.css';
 import { WeddingDaySection } from './WeddingDaySection';
 import { WeddingCountdown } from './WeddingCountdown';
 import { WeddingMenuSection } from './WeddingMenuSection';
 import { WeddingFaq } from './WeddingFaq';
-import { WeddingFooter } from './WeddingFooter';
+import { WeddingFooter } from '../../components/wedding/WeddingFooter';
 import { WeddingInvitationEntry } from './WeddingInvitationEntry';
 
 export function GuestLandingPage({ event, hasResponded = false, children }: { event: GuestEventResponse | null; hasResponded?: boolean; children?: ReactNode }) {

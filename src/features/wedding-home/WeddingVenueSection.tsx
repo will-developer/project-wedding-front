@@ -1,6 +1,6 @@
 import { MapPin } from 'lucide-react';
 import venuePhoto from '../../assets/guest-landing/localizacao-pousada.png';
-import type { GuestEventResponse } from './invitation.types';
+import type { GuestEventResponse } from '../invitation/invitation.types';
 import styles from './WeddingVenueSection.module.css';
 
 function normalizeVenue(value: string) {

@@ -128,7 +128,7 @@
   .monogram img { inline-size: 104px; block-size: 104px; transform: translateY(-18px); }
   .introduction { inline-size: 76%; }
   .corners { display: block; position: absolute; inset: 20px 16px; pointer-events: none; user-select: none; --corner: 112px; }
-  .corners > span { position: absolute; inline-size: var(--corner); block-size: var(--corner); background: url('../../assets/guest-landing/corner-calla-daisies.png') center / contain no-repeat; filter: contrast(1.18) brightness(.94); }
+  .corners > span { position: absolute; inline-size: var(--corner); block-size: var(--corner); background: url('../../../assets/guest-landing/corner-calla-daisies.png') center / contain no-repeat; filter: contrast(1.18) brightness(.94); }
   .corners > span:nth-child(1) { inset: 0 auto auto 0; }
   .corners > span:nth-child(2) { inset: 0 0 auto auto; transform: scaleX(-1); }
   .corners > span:nth-child(3) { inset: auto auto 0 0; transform: scaleY(-1); }
