@@ -1,4 +1,4 @@
-.day { display: flex; flex-direction: column; position: relative; background: var(--landing-paper); }
+.day { display: flex; flex-direction: column; position: relative; background: var(--color-wedding-paper); }
 .day > section:first-of-type { order: 0; padding-block-end: 0; }
 .day > section:last-of-type:not(:first-of-type) { order: 2; }
 .divider { order: 1; inline-size: calc(100% - 40px); max-inline-size: 1040px; margin: 44px auto 0; }

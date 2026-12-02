@@ -1,0 +1,101 @@
+.invitation { --guest-name-size: 22px; }
+.introduction { position: relative; max-inline-size: 760px; margin-inline: auto; padding-block: 28px 32px; text-align: center; }
+.introduction h1 { margin: 0 0 15px; font: 400 clamp(34px, 9vw, 52px)/1.08 var(--font-display); letter-spacing: -.025em; }
+.introduction h1:focus, .result h2:focus { outline: none; }
+.introduction p { max-inline-size: 460px; margin: 0 auto; font: 400 20px/1.4 var(--font-display); color: var(--color-wedding-muted); }
+.desktopBreak { display: none; }
+.invitation { position: relative; max-inline-size: 760px; margin-inline: auto; border: 1px solid var(--color-wedding-dusty-blue); border-block-start: 0; border-radius: 4px; overflow: hidden; background: var(--color-wedding-surface); scroll-margin-block-start: 20px; }
+.invitationHeading { position: relative; padding: 28px 22px; background: var(--color-wedding-dusty-blue); color: #fff; text-align: center; overflow-wrap: anywhere; }
+.invitationHeading::before { content: ''; position: absolute; inset: 8px; border: 1px solid #fffdf55c; border-radius: 1px; pointer-events: none; }
+.invitationHeading p { margin: 0; font: 400 16px/1.5 var(--font-display); }
+.invitationHeading h2 { margin: 8px 0 10px; font: 400 32px/1.1 var(--font-display); }
+.people { max-inline-size: 540px; margin-inline: auto; padding: 3px 22px 0; }
+.person { min-inline-size: 0; display: flow-root; margin: 0; padding: 26px 0; border: 0; border-block-end: 1px solid #dce3e5; text-align: center; }
+.person legend { float: left; inline-size: 100%; max-inline-size: none; margin: 0 0 17px; padding: 0; }
+.guestName { font: 400 var(--guest-name-size)/1.3 var(--font-display); letter-spacing: 0; overflow-wrap: anywhere; }
+.child { display: inline-flex; align-items: center; justify-content: center; inline-size: 25px; block-size: 25px; margin-inline-start: 5px; vertical-align: middle; position: relative; top: -1px; font: 18px/1 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif; }
+.choices { clear: both; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px; inline-size: 100%; max-inline-size: 350px; margin: 2px auto 0; padding: 4px; background: #f1f4f5; border: 1px solid #cdd9e1; border-radius: 14px; }
+.choices label { position: relative; display: block; min-inline-size: 0; cursor: pointer; }
+.choices input { position: absolute; opacity: 0; inline-size: 1px; block-size: 1px; margin: 0; }
+.choices label > span { display: flex; align-items: center; justify-content: center; min-block-size: 46px; padding: 11px 7px; border-radius: 10px; background: var(--color-wedding-surface); color: var(--color-wedding-copy); box-shadow: 0 1px 2px #344f6310; font: 400 12px/1.5 var(--font-guest); white-space: nowrap; }
+.choices:has(input:checked) label > span { background: transparent; box-shadow: none; }
+.choices:has(input:checked) input:checked + span { background: var(--color-wedding-dusty-blue); color: var(--color-wedding-cream); box-shadow: 0 1px 2px #344f631a; }
+.choices input:focus-visible + span { outline: 2px solid var(--color-wedding-ink); outline-offset: 2px; }
+.choices[data-invalid] { border-color: #ae7d70; }
+.person:disabled .choices label { cursor: default; }
+.formEnd { margin-block-start: 22px; padding: 24px 20px 26px; background: #edf1f366; text-align: center; }
+.progress { margin: 0 0 18px; color: var(--color-wedding-muted); font: 400 11px/1.6 var(--font-guest); }
+.primary { composes: weddingPrimary from "../../../components/ui/Button.module.css"; --wedding-button-font-size: var(--font-action-wedding-rsvp); display: block; inline-size: 100%; max-inline-size: 360px; min-block-size: 51px; margin-inline: auto; padding: 13px 18px; text-decoration: none; }
+.primary:disabled { opacity: .75; cursor: wait; }
+.fine { margin: 12px 0 0; color: var(--color-wedding-muted); font: 400 9px/1.6 var(--font-guest); }
+.error { margin: 12px 0; color: #924d42; font: 400 11px/1.6 var(--font-guest); }
+.notice { margin: 0; padding: 22px; font: 400 13px/1.6 var(--font-guest); text-align: center; }
+.answerList { list-style: none; margin: 22px 0; padding: 3px 18px; background: var(--color-wedding-surface); color: var(--color-wedding-ink); text-align: start; }
+.answerList li { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding-block: 15px; border-block-end: 1px solid var(--color-wedding-line); }
+.answerList li:last-child { border-block-end: 0; }
+.answerList li > :first-child { min-inline-size: 0; }
+.answerList li > :last-child { flex: none; max-inline-size: 95px; font: 400 10px/1.5 var(--font-guest); text-align: end; }
+.result { padding: 32px 22px; background: var(--color-wedding-surface-blue); text-align: center; }
+.resultMark { display: grid; place-items: center; inline-size: 42px; block-size: 42px; margin: 0 auto 18px; border-radius: 50%; background: var(--color-wedding-dusty-blue); color: #243f53; font-size: 24px; }
+.result h2 { margin: 0; font: 400 38px/1.1 var(--font-display); }
+.result > p { max-inline-size: 32ch; margin: 15px auto 24px; font: 400 20px/1.4 var(--font-display); color: var(--color-wedding-muted); }
+.result .answerList { max-inline-size: 450px; margin: 0 auto 22px; padding-block: 0; border-block-start: 3px solid var(--color-wedding-dusty-blue); }
+.textLink { display: block; margin: 18px auto 0; padding: 5px; border: 0; background: transparent; color: inherit; font: 400 11px/1.6 var(--font-guest); text-decoration: underline; text-underline-offset: 4px; text-align: center; }
+.dialog { position: fixed; inline-size: 460px; max-inline-size: calc(100% - 30px); max-block-size: calc(100dvh - 30px); padding: 40px 24px 26px; border: 1px solid #7d96aa; border-radius: 4px; background: var(--color-wedding-dusty-blue); color: #fff; overflow: auto; }
+.dialog::backdrop { background: #263d50a6; }
+.dialog::before { content: ''; position: absolute; inset: 8px; border: 1px solid #fffdf55c; border-radius: 1px; pointer-events: none; }
+.dialog h2 { margin: 0 0 9px; font: 400 36px/1.1 var(--font-display); text-align: center; }
+.reviewCopy { margin: 0 0 20px; font: 400 20px/normal var(--font-display); text-align: center; }
+.dialog .answerList { border-radius: 3px; }
+.dialog .primary { background: var(--color-wedding-surface); border-color: var(--color-wedding-surface); color: var(--color-wedding-ink); }
+.close { position: absolute; inset: 8px 8px auto auto; inline-size: 40px; block-size: 40px; padding: 0; border: 0; background: transparent; color: inherit; font: 28px/1 var(--font-display); }
+.saveError { padding: 12px; border-radius: 3px; background: var(--color-wedding-surface); color: #924d42; font: 400 12px/1.6 var(--font-guest); }
+@media (hover: hover) {
+  .choices label:hover > span { color: var(--color-wedding-ink); background: #e6edf1; }
+  .choices label:hover input:checked + span { color: var(--color-wedding-cream); background: #839eb4; }
+  .primary:not(:disabled):hover { background: var(--color-wedding-action-hover); border-color: var(--color-wedding-action-hover); }
+  .dialog .primary:not(:disabled):hover { background: #eef2f4; border-color: #eef2f4; }
+}
+@media (min-width: 700px) {
+  .invitation { --guest-name-size: 24px; }
+  .introduction { padding-block: 40px; }
+  .introduction p { font-size: 23px; }
+  .desktopBreak { display: block; }
+  .invitationHeading { padding-block: 30px; }
+  .invitationHeading h2 { font-size: 38px; }
+  .people { max-inline-size: 570px; padding-inline: 32px; }
+  .person { padding-block: 29px; }
+  .choices { max-inline-size: 370px; }
+  .choices label > span { min-block-size: 48px; font-size: 13px; }
+  .formEnd { padding-block: 25px 32px; }
+  .result { padding: 38px 30px; }
+  .result h2 { font-size: 42px; }
+  .result > p { font-size: 22px; }
+}
+@media (min-width: 1024px) {
+  .dialog { inline-size: 560px; padding: 0; border-color: #b8c8d3; border-radius: 6px; background: var(--color-wedding-surface); color: var(--color-wedding-ink); }
+  .dialog::before { display: none; }
+  .reviewHeading { position: relative; padding: 30px 36px 27px; background: var(--color-wedding-dusty-blue); color: var(--color-wedding-cream); }
+  .reviewHeading::before { content: ''; position: absolute; inset: 8px; border: 1px solid #fffdf55c; border-radius: 2px; pointer-events: none; }
+  .dialog h2 { margin: 0 0 8px; font-size: 36px; text-align: center; }
+  .dialog .reviewCopy { margin: 0; font-size: 20px; line-height: 1.4; text-align: center; }
+  .dialog .close { z-index: 1; inset: 12px 12px auto auto; color: var(--color-wedding-cream); }
+  .reviewBody { padding-inline: 36px; }
+  .dialog .answerList { margin: 0; padding: 6px 0; border-radius: 0; background: transparent; }
+  .dialog .answerList li { gap: 24px; padding-block: 20px; }
+  .dialog .answerList li > :last-child { max-inline-size: 145px; font-size: 11px; }
+  .dialog .answerList [data-attending='true'] { padding: 6px 10px; border-radius: 4px; background: var(--color-wedding-surface-blue); color: var(--color-wedding-ink); }
+  .reviewActions { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 24px; margin-inline: 36px; padding-block: 22px 28px; border-block-start: 1px solid var(--color-wedding-line); }
+  .dialog .primary { inline-size: auto; min-inline-size: 210px; max-inline-size: none; min-block-size: 49px; margin: 0; padding-inline: 20px; background: var(--color-wedding-dusty-blue); border-color: var(--color-wedding-dusty-blue); color: var(--color-wedding-cream); }
+  .dialog .primary:not(:disabled):hover { background: var(--color-wedding-action-hover); border-color: var(--color-wedding-action-hover); }
+  .dialog .textLink { flex: none; min-block-size: 44px; margin: 0; padding: 0; font-size: 12px; text-decoration-color: #a7bac9; }
+  .dialog .saveError { margin-block: 0 18px; padding: 12px 0; border-block-start: 1px solid #d8b7af; border-radius: 0; }
+  .introduction { inline-size: 76%; }
+}
+@media (max-width: 350px) {
+  .invitation { --guest-name-size: 21px; }
+  .people { padding-inline: 16px; }
+  .choices { padding: 3px; gap: 3px; border-radius: 12px; }
+  .choices label > span { font-size: 11px; padding-inline: 4px; border-radius: 9px; }
+  .introduction p { font-size: 19px; }
+}

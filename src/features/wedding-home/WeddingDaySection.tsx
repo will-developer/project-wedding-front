@@ -1,5 +1,5 @@
 import floralRule from '../../assets/guest-landing/floral-rule.svg';
-import type { GuestEventResponse } from './invitation.types';
+import type { GuestEventResponse } from '../invitation/invitation.types';
 import { WeddingSchedule } from './WeddingSchedule';
 import { WeddingVenueSection } from './WeddingVenueSection';
 import styles from './WeddingDaySection.module.css';

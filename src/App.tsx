@@ -1,4 +1,4 @@
-import { GuestWeddingExperience } from './features/invitation/GuestWeddingExperience';
+import { GuestWeddingExperience } from './app/GuestWeddingExperience';
 import { AdminAccessExperience } from './features/admin/AdminAccessExperience';
 
 function App() {

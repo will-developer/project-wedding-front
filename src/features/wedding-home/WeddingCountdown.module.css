@@ -3,8 +3,8 @@
   isolation: isolate;
   padding: 48px 22px;
   text-align: center;
-  color: var(--landing-neptune);
-  background: var(--landing-dusty);
+  color: var(--color-wedding-ink);
+  background: var(--color-wedding-dusty-blue);
 }
 
 .painting {
@@ -29,13 +29,13 @@
 }
 
 .intro {
-  font: 400 32px/1.4 var(--font-script), cursive;
+  font: 400 var(--font-wedding-eyebrow)/1.4 var(--font-script);
   letter-spacing: 0.045em;
   margin: 0 auto 14px;
 }
 
 .card h2 {
-  font: 400 32px/1.1 var(--font-display), serif;
+  font: 400 32px/1.1 var(--font-display);
   letter-spacing: -0.02em;
   margin: 0 auto 28px;
   text-wrap: balance;
@@ -67,19 +67,19 @@
 }
 
 .countdown dt {
-  font: 400 12px/1.5 'Poppins', sans-serif;
+  font: 400 12px/1.5 var(--font-guest);
   margin-block-start: 9px;
 }
 
 .countdown dd {
-  font: 400 clamp(30px, 9vw, 44px)/1 var(--font-display), serif;
+  font: 400 clamp(30px, 9vw, 44px)/1 var(--font-display);
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: -0.035em;
   margin: 0;
 }
 
 .note {
-  font: 400 18px/1.4 var(--font-display), serif;
+  font: 400 18px/1.4 var(--font-display);
   max-inline-size: 260px;
   margin: 24px auto 0;
   text-wrap: balance;

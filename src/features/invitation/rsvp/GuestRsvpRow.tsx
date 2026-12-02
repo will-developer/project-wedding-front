@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import type { GuestResponse } from './invitation.types';
+import type { GuestResponse } from '../invitation.types';
 import styles from './GuestRsvpPage.module.css';
 
 interface GuestRsvpRowProps {

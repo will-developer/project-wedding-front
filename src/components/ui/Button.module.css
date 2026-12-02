@@ -1,0 +1,76 @@
+.admin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-block-size: var(--button-height, 2.875rem);
+  padding: 0.75rem var(--button-padding-inline, 1.125rem);
+  border: 1px solid var(--color-admin-control-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-admin-surface);
+  color: var(--color-admin-ink);
+  font-size: calc(var(--action-font-scale) * var(--admin-button-font-size, var(--font-action-admin)));
+}
+
+.adminPrimary {
+  composes: admin;
+  border-color: var(--admin-button-fill, var(--color-admin-action));
+  background: var(--admin-button-fill, var(--color-admin-action));
+  color: var(--color-admin-surface);
+}
+
+.adminText {
+  composes: admin;
+  border-color: transparent;
+}
+
+.adminCompact {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-block-size: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-admin-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-admin-surface);
+  color: var(--color-admin-ink);
+  font-size: calc(var(--action-font-scale) * var(--font-action-admin-compact));
+}
+
+.weddingPrimary {
+  border: 1px solid var(--color-wedding-dusty-blue);
+  border-radius: 4px;
+  background: var(--color-wedding-dusty-blue);
+  color: var(--color-wedding-cream);
+  font: 400 calc(var(--action-font-scale) * var(--wedding-button-font-size, var(--font-action-wedding)))/1.5 var(--font-guest);
+  text-align: center;
+}
+
+.catalogAction {
+  composes: weddingPrimary;
+  --wedding-button-font-size: var(--font-action-wedding-compact);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: start;
+  gap: 8px;
+  min-block-size: 46px;
+  inline-size: 100%;
+  padding: 12px 10px;
+}
+
+.catalogAction:hover {
+  background: var(--color-wedding-action-hover);
+  border-color: var(--color-wedding-action-hover);
+}
+
+.catalogAction:active { transform: translateY(1px); }
+
+@media (min-width: 700px) {
+  .catalogAction { min-block-size: 48px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .catalogAction { transition: background 140ms ease; }
+}

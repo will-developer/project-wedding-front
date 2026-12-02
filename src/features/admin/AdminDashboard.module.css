@@ -1,7 +1,7 @@
 .dashboard {
   min-block-size: 100svh;
   background: #fafafa;
-  color: #171717;
+  color: var(--color-admin-ink);
   color-scheme: light;
 }
 
@@ -96,7 +96,7 @@
 
 .locations { margin-block-start: 2.5rem; scroll-margin-block-start: 1.5rem; }
 .locations > h2 { margin: 0 0 1rem; font-family: var(--font-display); font-size: 2rem; font-weight: 400; line-height: 1.2; }
-.location { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem 1rem; padding-block: 1.5rem; border-block-end: 1px solid #dedede; }
+.location { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem 1rem; padding-block: 1.5rem; border-block-end: 1px solid var(--color-admin-line); }
 .location > svg { margin-block-start: 0.2rem; }
 .location h3 { margin: 0 0 0.375rem; font-size: 0.9375rem; font-weight: 400; }
 .location p { margin: 0; color: #666; font-size: 0.9375rem; line-height: 1.6; overflow-wrap: anywhere; }
@@ -128,4 +128,4 @@
   .logout { justify-content: start; border-color: transparent; }
 }
 
-.edit { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-block-size: 2.75rem; padding: 0.75rem 1.125rem; border: 1px solid #d4d4d4; border-radius: 999px; background: #fff; color: #171717; font-size: 0.875rem; }
+.edit { composes: admin from "../../components/ui/Button.module.css"; --button-height: 2.75rem; }

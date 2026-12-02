@@ -1,10 +1,7 @@
 .page {
-  --landing-neptune: #344f63;
-  --landing-dusty: #8ba2b7;
-  --landing-paper: #f9f8f0;
-  font-family: 'Poppins', sans-serif;
-  color: var(--landing-neptune);
-  background: var(--landing-paper);
+  font-family: var(--font-guest);
+  color: var(--color-wedding-ink);
+  background: var(--color-wedding-paper);
   color-scheme: light;
 }
 
@@ -15,7 +12,7 @@
   min-block-size: 38.75rem;
   display: flex;
   flex-direction: column;
-  color: #fffdf5;
+  color: var(--color-wedding-cream);
   background: #464c43;
 }
 
@@ -75,19 +72,13 @@
 }
 
 .heroContent h1 {
-  display: block;
-  inline-size: 5.928em;
-  max-inline-size: 100%;
-  min-block-size: 1.4em;
-  font: 400 clamp(44px, 11.5vw, 70px)/1.4 var(--font-script), cursive;
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-.heroContent h1.artworkTitle {
   display: grid;
   place-items: center;
+  inline-size: 5.928em;
+  max-inline-size: 100%;
   block-size: 1.4em;
+  font-size: clamp(44px, 11.5vw, 70px);
+  margin: 0;
 }
 
 .coupleNames {
@@ -98,24 +89,19 @@
   filter: brightness(0) invert(1);
 }
 
-.heroContent h1 span {
-  font-family: var(--font-display), serif;
-  font-size: 0.65em;
-}
-
 .heroContent h1:focus {
   outline: none;
 }
 
 .heroContent p {
-  font: 400 18px/1.4 var(--font-display), serif;
+  font: 400 18px/1.4 var(--font-display);
   margin: 6px 0 0;
-  color: #f9f8f0;
+  color: var(--color-wedding-paper);
   opacity: 0.85;
 }
 
 .page a:focus-visible {
-  outline: 1px solid #fffdf5;
+  outline: 1px solid var(--color-wedding-cream);
   outline-offset: 5px;
 }
 
@@ -202,23 +188,6 @@
   white-space: nowrap;
 }
 
-.restoreError {
-  inline-size: min(100% - 2.25rem, 30rem);
-  margin: auto auto 3rem;
-  text-align: center;
-  color: #fffdf5;
-  text-shadow: 0 1px 8px #122820;
-}
-
-.restoreError button {
-  min-block-size: 44px;
-  margin: 0.5rem;
-  padding: 0.75rem 1rem;
-  border: 1px solid #fffdf5;
-  background: #2c4864;
-  color: #fffdf5;
-}
-
 .navigation {
   display: flex;
   justify-content: center;
@@ -235,8 +204,8 @@
   justify-content: center;
   min-block-size: 44px;
   padding: 8px 4px;
-  color: #fffdf5;
-  font: 400 clamp(12px, 3.5vw, 14px)/1.5 'Poppins', sans-serif;
+  color: var(--color-wedding-cream);
+  font: 400 clamp(12px, 3.5vw, 14px)/1.5 var(--font-guest);
   text-decoration: none;
   border-block-end: 1px solid transparent;
 }
@@ -251,30 +220,33 @@
   }
 
   .navigationGroup {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: center;
-    gap: 32px;
+    gap: 24px;
     grid-row: 1;
     min-inline-size: 0;
   }
 
-  .navigationLeft { grid-column: 1; justify-content: flex-end; }
-  .navigationRight { grid-column: 3; justify-content: flex-start; }
+  .navigationLeft { grid-column: 1; }
+  .navigationRight { grid-column: 3; }
 
   .navigation a {
-    font: 400 24px/1.2 var(--font-display), serif;
+    padding-inline: 0;
+    font: 400 24px/1.2 var(--font-display);
     white-space: nowrap;
+    text-shadow: 0 1px 8px #191d2040;
   }
 }
 
 @media (max-width: 699px) {
+  .header { gap: 9px; }
+  .navigation { gap: 4px clamp(12px, 4vw, 24px); }
   .navigation a[href='#dia'] { order: 0; }
   .navigation a[href='#programacao'] { order: 1; }
   .navigation a[href='#menu'] { order: 2; }
   .navigation .presenceLink { order: 3; }
-}
 
-@media (max-width: 699px) {
   .coupleNames {
     inline-size: 130.68%;
   }

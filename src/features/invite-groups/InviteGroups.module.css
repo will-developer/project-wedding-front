@@ -5,44 +5,42 @@
 .heading h2 { font-size: 2rem; }
 .heading p, .hint, .empty p { color: #666; font-size: 0.9375rem; line-height: 1.6; }
 .heading p { margin: 0.5rem 0 0; max-inline-size: 45ch; }
-.primary, .secondary, .textButton { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-block-size: 2.875rem; padding: 0.75rem 1.125rem; border: 1px solid #d4d4d4; border-radius: 999px; background: #fff; color: #171717; font-size: 0.875rem; }
-.primary { background: #000; border-color: #000; color: #fff; }
+.primary { composes: adminPrimary from "../../components/ui/Button.module.css"; }
+.secondary { composes: admin from "../../components/ui/Button.module.css"; }
+.textButton { composes: adminText from "../../components/ui/Button.module.css"; }
 .section button:disabled { opacity: 0.6; }
-.form { margin-block: 1.5rem; padding: 1.5rem; border: 1px solid #dedede; border-radius: 1.25rem; background: #fff; }
+.form { composes: panel from "../../components/ui/AdminForm.module.css"; margin-block: 1.5rem; }
 .form h3 { margin-block-end: 1.5rem; font-size: 2rem; }
 .form h3:focus { outline: none; }
-.fields, .guestFields { display: grid; min-inline-size: 0; gap: 1.25rem; margin: 0; padding: 0; border: 0; }
-.field { display: grid; gap: 0.5rem; min-inline-size: 0; font-size: 0.875rem; line-height: 1.5; }
-.field small { color: #666; font-size: inherit; }
-.field input, .field textarea { inline-size: 100%; min-inline-size: 0; min-block-size: 3rem; padding: 0.75rem 1rem; border: 1px solid #d4d4d4; border-radius: 0.75rem; background: #fff; color: #171717; font-family: var(--font-body); font-size: 1rem; line-height: 1.5; }
-.field textarea { resize: vertical; }
+.fields { composes: fields from "../../components/ui/AdminForm.module.css"; }
+.guestFields { composes: fields from "../../components/ui/AdminForm.module.css"; }
+.field { composes: field from "../../components/ui/AdminForm.module.css"; --admin-hint-size: inherit; }
 .hint { margin: 0; }
-.guestFields { padding-block-start: 0.75rem; border-block-start: 1px solid #dedede; }
+.guestFields { padding-block-start: 0.75rem; border-block-start: 1px solid var(--color-admin-line); }
 .guestFields legend { padding: 0 0.75rem 0.25rem 0; font-size: 0.875rem; }
 .guestActions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; }
 .checkbox { display: flex; align-items: center; gap: 0.75rem; min-block-size: 2.75rem; font-size: 0.9375rem; }
 .checkbox input { inline-size: 1.25rem; block-size: 1.25rem; margin: 0; accent-color: #000; }
-.textButton { border-color: transparent; }
 .fields > button { justify-self: start; }
-.actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 0.75rem; margin-block-start: 2rem; }
+.actions { composes: actions from "../../components/ui/AdminForm.module.css"; }
 .list, .people { list-style: none; padding: 0; margin: 0; }
 .list { display: grid; gap: 1rem; }
-.group { padding: 1.5rem; border: 1px solid #dedede; border-radius: 1.25rem; background: #fff; }
+.group { padding: 1.5rem; border: 1px solid var(--color-admin-line); border-radius: 1.25rem; background: #fff; }
 .group h3 { font-size: 1.75rem; }
 .code { display: grid; gap: 0.375rem; }
 .code > span { font-size: 0.75rem; color: #666; }
 .code code { font-family: var(--font-body); font-size: 1.125rem; letter-spacing: 0.15em; }
 .codeActions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
-.copy { display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem; min-block-size: 2.75rem; padding: 0.5rem 0.75rem; border: 1px solid #dedede; border-radius: 999px; background: #fff; color: #171717; font-size: 0.8125rem; }
+.copy { composes: adminCompact from "../../components/ui/Button.module.css"; }
 .searchArea { margin-block: 1.5rem; }
 .searchArea > label { display: block; margin-block-end: 0.5rem; font-size: 0.875rem; }
-.search { display: flex; align-items: center; gap: 0.75rem; min-block-size: 3rem; padding-inline: 1rem 0.25rem; border: 1px solid #d4d4d4; border-radius: 0.75rem; background: #fff; }
+.search { display: flex; align-items: center; gap: 0.75rem; min-block-size: 3rem; padding-inline: 1rem 0.25rem; border: 1px solid var(--color-admin-control-line); border-radius: 0.75rem; background: #fff; }
 .search > svg { flex: none; color: #666; }
-.search input { inline-size: 100%; min-inline-size: 0; padding-block: 0.75rem; border: 0; background: transparent; color: #171717; font-family: var(--font-body); font-size: 1rem; }
+.search input { inline-size: 100%; min-inline-size: 0; padding-block: 0.75rem; border: 0; background: transparent; color: var(--color-admin-ink); font-family: var(--font-body); font-size: 1rem; }
 .search input::-webkit-search-cancel-button { appearance: none; }
-.search:focus-within { outline: 2px solid #171717; outline-offset: 2px; }
+.search:focus-within { outline: 2px solid var(--color-admin-ink); outline-offset: 2px; }
 .section .search input:focus-visible { outline: none; }
-.clearSearch { display: grid; place-items: center; flex: none; min-inline-size: 2.75rem; min-block-size: 2.75rem; border: 0; border-radius: 0.5rem; background: transparent; color: #171717; }
+.clearSearch { display: grid; place-items: center; flex: none; min-inline-size: 2.75rem; min-block-size: 2.75rem; border: 0; border-radius: 0.5rem; background: transparent; color: var(--color-admin-ink); }
 .resultCount { margin: 0.625rem 0 0; color: #666; font-size: 0.8125rem; }
 .people { margin-block-start: 1.25rem; }
 .people li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; padding-block: 0.875rem; border-block-start: 1px solid #eee; font-size: 0.9375rem; line-height: 1.5; overflow-wrap: anywhere; }
@@ -50,23 +48,23 @@
 .people .guestRow { align-items: center; gap: 0.75rem 1.5rem; }
 .guestName { flex: 1 1 12rem; min-inline-size: 0; }
 .rsvpSummary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.editRsvp { display: inline-flex; align-items: center; gap: 0.375rem; min-block-size: 2.75rem; padding: 0.5rem 0.75rem; border: 1px solid #dedede; border-radius: 999px; background: #fff; color: #171717; font-size: 0.8125rem; }
+.editRsvp { composes: adminCompact from "../../components/ui/Button.module.css"; }
 .editRsvp:hover:not(:disabled) { border-color: #999; background: #f7f7f7; }
 .rsvpEditor { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
 .rsvpChoices { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); flex: 1 1 100%; min-inline-size: 0; margin: 0; padding: 4px; gap: 4px; border: 1px solid #e5e5e5; border-radius: 12px; background: #f5f5f5; }
 .rsvpChoices label { position: relative; min-inline-size: 0; cursor: pointer; }
 .rsvpChoices input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; margin: 0; }
 .rsvpChoices label > span { display: flex; align-items: center; justify-content: center; min-block-size: 40px; padding: 8px 14px; border-radius: 8px; color: #666; font-size: 0.8125rem; line-height: 1.5; }
-.rsvpChoices input:checked + span { background: #fff; color: #171717; box-shadow: 0 1px 3px #00000012; }
-.rsvpChoices input:focus-visible + span { outline: 2px solid #344f63; outline-offset: 2px; }
+.rsvpChoices input:checked + span { background: #fff; color: var(--color-admin-ink); box-shadow: 0 1px 3px #00000012; }
+.rsvpChoices input:focus-visible + span { outline: 2px solid var(--color-wedding-ink); outline-offset: 2px; }
 .rsvpChoices:disabled label { cursor: default; opacity: 0.6; }
 .rsvpActions { display: flex; flex: 1 1 auto; align-items: center; justify-content: end; gap: 0.75rem; }
 .cancelRsvp { min-block-size: 44px; padding: 8px 4px; border: 0; background: transparent; color: #666; font-size: 0.8125rem; }
-.cancelRsvp:hover:not(:disabled) { color: #171717; text-decoration: underline; text-underline-offset: 4px; }
-.rsvpActions .primary { min-block-size: 42px; padding: 9px 20px; font-size: 0.8125rem; }
+.cancelRsvp:hover:not(:disabled) { color: var(--color-admin-ink); text-decoration: underline; text-underline-offset: 4px; }
+.rsvpActions .primary { min-block-size: 42px; padding: 9px 20px; --admin-button-font-size: var(--font-action-admin-compact); }
 @media (min-width: 48rem) { .rsvpEditor { flex: 0 1 auto; } .rsvpChoices { flex: 0 1 236px; inline-size: 236px; } .rsvpActions { flex: none; } }
 .notes { color: #666; font-size: 0.875rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
 .empty { padding-block: 2rem; }
 .empty h3 { margin-block-start: 1rem; font-size: 1.75rem; }
 .hidden { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (min-width: 48rem) { .form { padding: 2rem; } }
+@media (min-width: 48rem) { .form { --admin-form-padding: 2rem; } }

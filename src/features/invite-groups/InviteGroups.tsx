@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { useAdminEventList } from '../../lib/useAdminEventList';
 import { isAxiosError } from 'axios';
 import { Plus, Search, Users, X } from 'lucide-react';
 import { InviteGroupForm } from './InviteGroupForm';
@@ -6,7 +7,7 @@ import { InviteCode } from './InviteCode';
 import { AdminGuestRsvpRow } from './AdminGuestRsvpRow';
 import { filterInviteGroups } from './filterInviteGroups';
 import { createInviteGroup, getInviteGroups, updateAdminGuestRsvp } from './inviteGroups.api';
-import type { CreateInviteGroupRequest, InviteGroupResponse } from './inviteGroups.types';
+import type { CreateInviteGroupRequest } from './inviteGroups.types';
 import styles from './InviteGroups.module.css';
 
 interface InviteGroupsProps {
@@ -16,11 +17,15 @@ interface InviteGroupsProps {
   onSavingChange: (pending: boolean) => void;
 }
 
-type GroupsState = { status: 'loading' } | { status: 'error' } | { status: 'loaded'; groups: InviteGroupResponse[] };
-
 export function InviteGroups({ eventId, onError, onAccessDenied, onSavingChange }: InviteGroupsProps) {
-  const [state, setState] = useState<GroupsState>({ status: 'loading' });
-  const [attempt, setAttempt] = useState(0);
+  const { state, updateItems, retry } = useAdminEventList({
+    eventId,
+    load: getInviteGroups,
+    onError,
+    onAccessDenied,
+    errorMessage: 'Não foi possível carregar os grupos de convidados. Tente novamente.',
+    forbiddenMessage: 'Não foi possível acessar os convidados. Confira as permissões e tente novamente.',
+  });
   const [creating, setCreating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [created, setCreated] = useState(false);
@@ -30,20 +35,6 @@ export function InviteGroups({ eventId, onError, onAccessDenied, onSavingChange 
   const searchInput = useRef<HTMLInputElement>(null);
   const pending = useRef(false);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    void getInviteGroups(eventId, controller.signal).then((groups) => {
-      if (!controller.signal.aborted) setState({ status: 'loaded', groups });
-    }, (error: unknown) => {
-      if (controller.signal.aborted) return;
-      const status = isAxiosError(error) ? error.response?.status : undefined;
-      if (status === 401) { onAccessDenied(401); return; }
-      setState({ status: 'error' });
-      onError(status === 403 ? 'Não foi possível acessar os convidados. Confira as permissões e tente novamente.' : 'Não foi possível carregar os grupos de convidados. Tente novamente.');
-    });
-    return () => controller.abort();
-  }, [eventId, attempt, onError, onAccessDenied]);
-
   async function save(request: CreateInviteGroupRequest) {
     if (pending.current || state.status !== 'loaded') return;
     pending.current = true;
@@ -52,7 +43,7 @@ export function InviteGroups({ eventId, onError, onAccessDenied, onSavingChange 
     onError('');
     try {
       const group = await createInviteGroup(eventId, request);
-      setState((current) => current.status === 'loaded' ? { status: 'loaded', groups: [...current.groups, group].sort((a, b) => a.groupName.localeCompare(b.groupName, 'pt-BR')) } : current);
+      updateItems((groups) => [...groups, group].sort((a, b) => a.groupName.localeCompare(b.groupName, 'pt-BR')));
       setCreating(false);
       setCreated(true);
       setQuery('');
@@ -79,10 +70,10 @@ export function InviteGroups({ eventId, onError, onAccessDenied, onSavingChange 
     setRsvpFeedback('');
     try {
       const guest = await updateAdminGuestRsvp(eventId, guestId, attending);
-      setState((current) => current.status === 'loaded' ? {
-        ...current,
-        groups: current.groups.map((group) => ({ ...group, guests: group.guests.map((person) => person.id === guest.id ? guest : person) })),
-      } : current);
+      updateItems((groups) => groups.map((group) => {
+        if (!group.guests.some((person) => person.id === guest.id)) return group;
+        return { ...group, guests: group.guests.map((person) => person.id === guest.id ? guest : person) };
+      }));
       setRsvpFeedback(`Resposta de ${guest.name} atualizada.`);
       return true;
     } catch (error: unknown) {
@@ -100,7 +91,7 @@ export function InviteGroups({ eventId, onError, onAccessDenied, onSavingChange 
     }
   }
 
-  const visibleGroups = state.status === 'loaded' ? filterInviteGroups(state.groups, query) : [];
+  const visibleGroups = state.status === 'loaded' ? filterInviteGroups(state.items, query) : [];
 
   function clearSearch() {
     setQuery('');
@@ -116,19 +107,19 @@ export function InviteGroups({ eventId, onError, onAccessDenied, onSavingChange 
       {created && <p role="status">Grupo criado. O código está disponível abaixo.</p>}
       {rsvpFeedback && <p role="status">{rsvpFeedback}</p>}
       {state.status === 'loading' && <p role="status">Carregando convidados…</p>}
-      {state.status === 'error' && <div><p>Os grupos não estão disponíveis agora.</p><button type="button" className={styles.secondary} onClick={() => { onError(''); setState({ status: 'loading' }); setAttempt((value) => value + 1); }}>Tentar novamente</button></div>}
+      {state.status === 'error' && <div><p>Os grupos não estão disponíveis agora.</p><button type="button" className={styles.secondary} onClick={retry}>Tentar novamente</button></div>}
       {creating && <InviteGroupForm pending={saving || savingGuestId !== null} onSubmit={save} onError={onError} onCancel={() => { setCreating(false); onError(''); }} />}
-      {state.status === 'loaded' && state.groups.length > 0 && <div className={styles.searchArea}>
+      {state.status === 'loaded' && state.items.length > 0 && <div className={styles.searchArea}>
         <label htmlFor="groups-search">Buscar convidados</label>
         <div className={styles.search}>
           <Search size={18} aria-hidden="true" />
           <input ref={searchInput} id="groups-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Grupo, pessoa ou código" />
           {query && <button className={styles.clearSearch} type="button" onClick={clearSearch} aria-label="Limpar busca"><X size={17} aria-hidden="true" /></button>}
         </div>
-        <p className={styles.resultCount} role="status">{visibleGroups.length} de {state.groups.length} {state.groups.length === 1 ? 'grupo' : 'grupos'}</p>
+        <p className={styles.resultCount} role="status">{visibleGroups.length} de {state.items.length} {state.items.length === 1 ? 'grupo' : 'grupos'}</p>
       </div>}
-      {state.status === 'loaded' && !state.groups.length && !creating && <div className={styles.empty}><Users size={28} strokeWidth={1.25} aria-hidden="true" /><h3>Sua lista começa aqui</h3><p>Crie um grupo para uma família, um casal ou uma pessoa.</p></div>}
-      {state.status === 'loaded' && state.groups.length > 0 && !visibleGroups.length && <div className={styles.empty}><h3>Nenhum grupo encontrado</h3><p>Tente outro nome ou código de convite.</p><button type="button" className={styles.secondary} onClick={clearSearch}>Limpar busca</button></div>}
+      {state.status === 'loaded' && !state.items.length && !creating && <div className={styles.empty}><Users size={28} strokeWidth={1.25} aria-hidden="true" /><h3>Sua lista começa aqui</h3><p>Crie um grupo para uma família, um casal ou uma pessoa.</p></div>}
+      {state.status === 'loaded' && state.items.length > 0 && !visibleGroups.length && <div className={styles.empty}><h3>Nenhum grupo encontrado</h3><p>Tente outro nome ou código de convite.</p><button type="button" className={styles.secondary} onClick={clearSearch}>Limpar busca</button></div>}
       {visibleGroups.length > 0 && <ul className={styles.list}>{visibleGroups.map((group) => <li className={styles.group} key={group.id}>
         <div className={styles.groupHeading}><h3>{group.groupName}</h3><InviteCode code={group.inviteCode} groupName={group.groupName} onError={onError} /></div>
         {group.notes && <p className={styles.notes}>{group.notes}</p>}

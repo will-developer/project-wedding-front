@@ -1,0 +1,38 @@
+.action { composes: catalogAction from "../../components/ui/Button.module.css"; }
+.dialog { position: fixed; inline-size: calc(100% - 24px); max-inline-size: 850px; max-block-size: calc(100dvh - 28px); margin: auto; padding: 0; overflow: auto; border: 1px solid #d9dcd6; border-radius: 7px; background: var(--color-wedding-paper); color: var(--color-wedding-ink); overscroll-behavior: contain; }
+.dialog button:focus-visible { outline: 2px solid var(--color-wedding-ink); outline-offset: 4px; }
+.dialog::backdrop { background: #20344280; backdrop-filter: blur(3px); }
+.closeDialog { position: absolute; inset: 10px 10px auto auto; z-index: 1; display: grid; place-items: center; inline-size: 38px; block-size: 38px; padding: 0; border: 1px solid var(--color-wedding-line); border-radius: 50%; background: #fffdf8e8; color: inherit; cursor: pointer; }
+.closeDialog svg { inline-size: 18px; block-size: 18px; stroke-width: 1.4; }
+.detailLayout { display: grid; }
+.detailLayout > .detailPhoto { display: flex; align-items: center; justify-content: center; aspect-ratio: auto; block-size: 210px; padding: 30px 35px 14px; border: 0; border-radius: 0; background: #efefea; }
+.detailLayout > .detailPhoto img { inline-size: 100%; block-size: 100%; padding: 0; }
+.detailContent { min-inline-size: 0; padding: 24px; }
+.detailCategory { margin: 0; color: var(--color-wedding-muted); font: 10px/1.5 var(--font-guest); }
+.detailContent h2 { max-inline-size: 20ch; margin: 10px 0 17px; font: 400 35px/1.05 var(--font-display); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.description { margin: 0; color: var(--color-wedding-muted); font: 400 19px/1.4 var(--font-display); white-space: pre-wrap; overflow-wrap: anywhere; }
+.detailPrice { display: grid; gap: 17px; margin: 24px 0 20px; padding: 20px; border-radius: 3px; background: #eef2f4; }
+.detailPrice > div { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 8px; }
+.detailPrice span { inline-size: 100%; margin-block-end: 6px; color: var(--color-wedding-muted); font: 11px/1.5 var(--font-guest); }
+.detailPrice strong { font: 400 38px/1.1 var(--font-display); }
+.detailPrice small { color: var(--color-wedding-muted); font: 11px/1.6 var(--font-guest); }
+.detailCardPrice { padding-block-start: 16px; border-block-start: 1px solid #c3d1db; }
+.detailCardPrice strong { font-size: 29px; }
+.detailCardPrice small { inline-size: 100%; margin-block-start: 5px; }
+.detailNote { margin: 0 0 24px; font: 12px/1.7 var(--font-guest); }
+
+@media (min-width: 700px) {
+  .dialog { inline-size: 850px; max-inline-size: calc(100% - 24px); max-block-size: 90dvh; }
+  .detailLayout { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+  .detailLayout > .detailPhoto { block-size: auto; min-block-size: 450px; padding: 36px; }
+  .detailLayout > .detailPhoto img { max-block-size: 350px; }
+  .detailContent { padding: 40px 32px 30px; }
+  .detailContent h2 { font-size: 39px; }
+  .description { font-size: 20px; }
+  .detailContent .action { min-block-size: 51px; --wedding-button-font-size: var(--font-action-wedding-detail); }
+}
+
+@media (max-width: 359px) {
+  .detailContent { padding: 22px; }
+  .detailContent h2 { font-size: 31px; }
+}

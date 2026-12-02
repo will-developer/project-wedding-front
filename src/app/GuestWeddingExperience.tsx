@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { isAxiosError } from 'axios';
-import { useGuestPage } from '../../app/guestNavigation';
-import { GuestGiftCatalogPage } from '../gift-catalog/GuestGiftCatalogPage';
-import { GuestAccessExperience } from '../session/GuestAccessExperience';
-import { getGuestInvitation } from './invitation.api';
-import type { GuestEventResponse, GuestInvitationResponse, GuestResponse } from './invitation.types';
-import { GuestLandingPage } from './GuestLandingPage';
-import { GuestRsvpPage } from './GuestRsvpPage';
-import { hasCompletedRsvp } from './rsvpStatus';
-import styles from './GuestLandingPage.module.css';
+import { useGuestPage } from './guestNavigation';
+import { GuestGiftCatalogPage } from '../features/gift-catalog/GuestGiftCatalogPage';
+import { GuestAccessExperience } from '../features/session/GuestAccessExperience';
+import { getGuestInvitation } from '../features/invitation/invitation.api';
+import type { GuestEventResponse, GuestInvitationResponse, GuestResponse } from '../features/invitation/invitation.types';
+import { GuestLandingPage } from '../features/wedding-home/GuestLandingPage';
+import { GuestRsvpPage } from '../features/invitation/rsvp/GuestRsvpPage';
+import { hasCompletedRsvp } from '../features/invitation/rsvp/rsvpStatus';
+import styles from './GuestWeddingExperience.module.css';
 
 type AccessState =
   | { status: 'checking' }
