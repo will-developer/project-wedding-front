@@ -49,7 +49,7 @@ export function Gifts({ eventId, onError, onAccessDenied, onSavingChange }: Gift
     }, (error: unknown) => {
       if (controller.signal.aborted) return;
       const status = isAxiosError(error) ? error.response?.status : undefined;
-      if (status === 401 || status === 403) { onAccessDenied(status); return; }
+      if (status === 401) { onAccessDenied(401); return; }
       setCategoriesState({ status: 'error' });
       onError('Não foi possível carregar as categorias do presente. Atualize a lista para tentar novamente.');
     });
@@ -76,9 +76,9 @@ export function Gifts({ eventId, onError, onAccessDenied, onSavingChange }: Gift
     }, (error: unknown) => {
       if (controller.signal.aborted) return;
       const status = isAxiosError(error) ? error.response?.status : undefined;
-      if (status === 401 || status === 403) { onAccessDenied(status); return; }
+      if (status === 401) { onAccessDenied(401); return; }
       setState({ status: 'error' });
-      onError('Não foi possível carregar os presentes. Tente novamente.');
+      onError(status === 403 ? 'Não foi possível acessar os presentes. Confira as permissões e tente novamente.' : 'Não foi possível carregar os presentes. Tente novamente.');
     });
     return () => controller.abort();
   }, [eventId, attempt, onError, onAccessDenied]);

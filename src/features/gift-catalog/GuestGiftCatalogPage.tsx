@@ -49,7 +49,7 @@ export function GuestGiftCatalogPage({ isRestoring = false, canLoadCatalog = fal
           <p className={styles.continueEyebrow}>Tem um lugar esperando por você</p>
           <h2 id="continue-title">Vamos confirmar quem vem?</h2>
           <p>Responda por cada pessoa do seu convite.<br />Estamos contando os dias para receber vocês.</p>
-          <button type="button" disabled className={`${catalogStyles.action} ${styles.continueAction}`}>Continuar para meu convite</button>
+          <a href="/convite" onClick={navigateGuestLink} className={`${catalogStyles.action} ${styles.continueAction}`}>Continuar para meu convite</a>
         </section>}
       </main>
       <WeddingFooter />

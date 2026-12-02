@@ -40,9 +40,9 @@ export function GiftCategories({ eventId, onError, onAccessDenied, onSavingChang
     }, (error: unknown) => {
       if (controller.signal.aborted) return;
       const status = isAxiosError(error) ? error.response?.status : undefined;
-      if (status === 401 || status === 403) { onAccessDenied(status); return; }
+      if (status === 401) { onAccessDenied(401); return; }
       setState({ status: 'error' });
-      onError('Não foi possível carregar as categorias. Tente novamente.');
+      onError(status === 403 ? 'Não foi possível acessar as categorias. Confira as permissões e tente novamente.' : 'Não foi possível carregar as categorias. Tente novamente.');
     });
     return () => controller.abort();
   }, [eventId, attempt, onError, onAccessDenied]);

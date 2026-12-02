@@ -1,5 +1,5 @@
 import { api } from '../../lib/api';
-import type { CreateInviteGroupRequest, InviteGroupResponse } from './inviteGroups.types';
+import type { CreateInviteGroupRequest, InviteGroupGuest, InviteGroupResponse } from './inviteGroups.types';
 
 function groupsUrl(eventId: string) {
   return `/api/admin/events/${encodeURIComponent(eventId)}/invite-groups`;
@@ -12,5 +12,13 @@ export async function getInviteGroups(eventId: string, signal?: AbortSignal): Pr
 
 export async function createInviteGroup(eventId: string, request: CreateInviteGroupRequest): Promise<InviteGroupResponse> {
   const { data } = await api.post<InviteGroupResponse>(groupsUrl(eventId), request);
+  return data;
+}
+
+export async function updateAdminGuestRsvp(eventId: string, guestId: string, attending: boolean): Promise<InviteGroupGuest> {
+  const { data } = await api.put<InviteGroupGuest>(
+    `/api/admin/events/${encodeURIComponent(eventId)}/guests/${encodeURIComponent(guestId)}/rsvp`,
+    { attending },
+  );
   return data;
 }

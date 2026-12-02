@@ -5,8 +5,10 @@ import { useGuestPage } from '../../app/guestNavigation';
 import { GuestGiftCatalogPage } from '../gift-catalog/GuestGiftCatalogPage';
 import { GuestAccessExperience } from '../session/GuestAccessExperience';
 import { getGuestInvitation } from './invitation.api';
-import type { GuestEventResponse, GuestInvitationResponse } from './invitation.types';
+import type { GuestEventResponse, GuestInvitationResponse, GuestResponse } from './invitation.types';
 import { GuestLandingPage } from './GuestLandingPage';
+import { GuestRsvpPage } from './GuestRsvpPage';
+import { hasCompletedRsvp } from './rsvpStatus';
 import styles from './GuestLandingPage.module.css';
 
 type AccessState =
@@ -24,6 +26,13 @@ export function GuestWeddingExperience() {
   const handleCatalogAccessDenied = useCallback((status: 401 | 403) => {
     setAccess({ status: status === 401 ? 'anonymous' : 'forbidden' });
   }, []);
+  const handleGuestSaved = useCallback((guest: GuestResponse) => {
+    setAccess((current) => current.status === 'ready' ? {
+      ...current,
+      invitation: { ...current.invitation, guests: current.invitation.guests.map((person) => person.id === guest.id ? guest : person) },
+    } : current);
+  }, []);
+  const handleSessionExpired = useCallback(() => setAccess({ status: 'anonymous' }), []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -50,10 +59,13 @@ export function GuestWeddingExperience() {
   }
 
   function renderGuestPage(event: GuestEventResponse | null, children?: ReactNode) {
+    if (page === 'invitation') {
+      return <GuestRsvpPage invitation={access.status === 'ready' ? access.invitation : null} isRestoring={!event && !children} onGuestSaved={handleGuestSaved} onSessionExpired={handleSessionExpired}>{children}</GuestRsvpPage>;
+    }
     if (page === 'gifts') {
       return <GuestGiftCatalogPage isRestoring={!event && !children} canLoadCatalog={event !== null} onAccessDenied={handleCatalogAccessDenied}>{children}</GuestGiftCatalogPage>;
     }
-    return <GuestLandingPage event={event}>{children}</GuestLandingPage>;
+    return <GuestLandingPage event={event} hasResponded={access.status === 'ready' && hasCompletedRsvp(access.invitation.guests)}>{children}</GuestLandingPage>;
   }
 
   if (access.status === 'ready') {
