@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { formatBRL } from '../../lib/formatBRL';
+import { useAdminEventList } from '../../lib/useAdminEventList';
 import { isAxiosError } from 'axios';
 import { Gift, Pencil, Plus } from 'lucide-react';
 import { GiftForm } from './GiftForm';
 import { getGiftCategories } from '../gift-categories/giftCategories.api';
-import type { GiftCategoryResponse } from '../gift-categories/giftCategories.types';
 import { createGift, getGifts, setGiftActive, updateGift } from './gifts.api';
 import type { GiftResponse } from './gifts.types';
 import { getGiftImageError } from './giftValidation';
@@ -17,9 +17,8 @@ interface GiftsProps {
   onSavingChange: (pending: boolean) => void;
 }
 
-type GiftsState = { status: 'loading' } | { status: 'error' } | { status: 'loaded'; gifts: GiftResponse[] };
 type FormState = { mode: 'closed' } | { mode: 'create' } | { mode: 'edit'; gift: GiftResponse };
-type CategoriesState = { status: 'loading' } | { status: 'error' } | { status: 'loaded'; categories: GiftCategoryResponse[] };
+
 function GiftImage({ url }: { url: string | null }) {
   const [failed, setFailed] = useState(false);
   return <div className={styles.image}>{url && !failed && !getGiftImageError(url)
@@ -28,59 +27,35 @@ function GiftImage({ url }: { url: string | null }) {
 }
 
 export function Gifts({ eventId, onError, onAccessDenied, onSavingChange }: GiftsProps) {
-  const [state, setState] = useState<GiftsState>({ status: 'loading' });
-  const [attempt, setAttempt] = useState(0);
+  const { state, updateItems, retry } = useAdminEventList({
+    eventId,
+    load: getGifts,
+    onError,
+    onAccessDenied,
+    errorMessage: 'Não foi possível carregar os presentes. Tente novamente.',
+    forbiddenMessage: 'Não foi possível acessar os presentes. Confira as permissões e tente novamente.',
+  });
   const [form, setForm] = useState<FormState>({ mode: 'closed' });
   const [saving, setSaving] = useState(false);
   const [confirmation, setConfirmation] = useState<string | null>(null);
   const [activationAnnouncement, setActivationAnnouncement] = useState('');
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const pending = useRef(false);
-  const [categoriesState, setCategoriesState] = useState<CategoriesState>({ status: 'loading' });
-  const [categoriesAttempt, setCategoriesAttempt] = useState(0);
-  const formOpen = form.mode !== 'closed';
-
-  useEffect(() => {
-    if (!formOpen) return;
-    const controller = new AbortController();
-    void getGiftCategories(eventId, controller.signal).then((categories) => {
-      if (!controller.signal.aborted) setCategoriesState({ status: 'loaded', categories });
-    }, (error: unknown) => {
-      if (controller.signal.aborted) return;
-      const status = isAxiosError(error) ? error.response?.status : undefined;
-      if (status === 401) { onAccessDenied(401); return; }
-      setCategoriesState({ status: 'error' });
-      onError('Não foi possível carregar as categorias do presente. Atualize a lista para tentar novamente.');
-    });
-    return () => controller.abort();
-  }, [eventId, formOpen, categoriesAttempt, onError, onAccessDenied]);
+  const { state: categoriesState, retry: reloadCategories } = useAdminEventList({
+    eventId,
+    load: getGiftCategories,
+    onError,
+    onAccessDenied,
+    enabled: form.mode !== 'closed',
+    errorMessage: 'Não foi possível carregar as categorias do presente. Atualize a lista para tentar novamente.',
+  });
 
   function openForm(next: FormState) {
-    onError('');
+    reloadCategories();
     setConfirmation(null);
-    setCategoriesState({ status: 'loading' });
     setForm(next);
   }
 
-  function reloadCategories() {
-    onError('');
-    setCategoriesState({ status: 'loading' });
-    setCategoriesAttempt((value) => value + 1);
-  }
-
-  useEffect(() => {
-    const controller = new AbortController();
-    void getGifts(eventId, controller.signal).then((gifts) => {
-      if (!controller.signal.aborted) setState({ status: 'loaded', gifts });
-    }, (error: unknown) => {
-      if (controller.signal.aborted) return;
-      const status = isAxiosError(error) ? error.response?.status : undefined;
-      if (status === 401) { onAccessDenied(401); return; }
-      setState({ status: 'error' });
-      onError(status === 403 ? 'Não foi possível acessar os presentes. Confira as permissões e tente novamente.' : 'Não foi possível carregar os presentes. Tente novamente.');
-    });
-    return () => controller.abort();
-  }, [eventId, attempt, onError, onAccessDenied]);
 
   async function mutate(action: () => Promise<GiftResponse>, message: string, giftId?: string) {
     if (pending.current || state.status !== 'loaded') return;
@@ -91,11 +66,10 @@ export function Gifts({ eventId, onError, onAccessDenied, onSavingChange }: Gift
     onError('');
     try {
       const gift = await action();
-      setState((current) => {
-        if (current.status !== 'loaded') return current;
-        const exists = current.gifts.some((item) => item.id === gift.id);
-        const gifts = exists ? current.gifts.map((item) => item.id === gift.id ? gift : item) : [...current.gifts, gift];
-        return { status: 'loaded', gifts: giftId ? gifts : gifts.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')) };
+      updateItems((items) => {
+        const exists = items.some((item) => item.id === gift.id);
+        const gifts = exists ? items.map((item) => item.id === gift.id ? gift : item) : [...items, gift];
+        return giftId ? gifts : gifts.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
       });
       setForm({ mode: 'closed' });
       if (giftId) setActivationAnnouncement(message);
@@ -131,11 +105,11 @@ export function Gifts({ eventId, onError, onAccessDenied, onSavingChange }: Gift
       {confirmation && <p role="status">{confirmation}</p>}
       <p className={styles.hidden} role="status">{activationAnnouncement}</p>
       {state.status === 'loading' && <p role="status">Carregando presentes…</p>}
-      {state.status === 'error' && <div><p>A lista de presentes não está disponível agora.</p><button type="button" className={styles.secondary} onClick={() => { onError(''); setState({ status: 'loading' }); setAttempt((value) => value + 1); }}>Tentar novamente</button></div>}
-      {form.mode === 'create' && <GiftForm key="create" pending={saving} categories={categoriesState.status === 'loaded' ? categoriesState.categories : []} categoriesStatus={categoriesState.status} onReloadCategories={reloadCategories} onSubmit={(request) => void mutate(() => createGift(eventId, request), 'Presente cadastrado.')} onError={onError} onCancel={cancel} />}
-      {form.mode === 'edit' && <GiftForm key={form.gift.id} gift={form.gift} pending={saving} categories={categoriesState.status === 'loaded' ? categoriesState.categories : []} categoriesStatus={categoriesState.status} onReloadCategories={reloadCategories} onSubmit={(request) => void mutate(() => updateGift(eventId, form.gift.id, request), 'Alterações salvas.')} onError={onError} onCancel={cancel} />}
-      {state.status === 'loaded' && !state.gifts.length && form.mode === 'closed' && <div className={styles.empty}><Gift size={28} strokeWidth={1.25} aria-hidden="true" /><h3>O primeiro presente</h3><p>Comece com um nome, um valor e a quantidade disponível.</p></div>}
-      {state.status === 'loaded' && state.gifts.length > 0 && <ul className={styles.list}>{state.gifts.map((gift) => <li className={styles.gift} key={gift.id} aria-busy={updatingId === gift.id}>
+      {state.status === 'error' && <div><p>A lista de presentes não está disponível agora.</p><button type="button" className={styles.secondary} onClick={retry}>Tentar novamente</button></div>}
+      {form.mode === 'create' && <GiftForm key="create" pending={saving} categories={categoriesState.status === 'loaded' ? categoriesState.items : []} categoriesStatus={categoriesState.status} onReloadCategories={reloadCategories} onSubmit={(request) => void mutate(() => createGift(eventId, request), 'Presente cadastrado.')} onError={onError} onCancel={cancel} />}
+      {form.mode === 'edit' && <GiftForm key={form.gift.id} gift={form.gift} pending={saving} categories={categoriesState.status === 'loaded' ? categoriesState.items : []} categoriesStatus={categoriesState.status} onReloadCategories={reloadCategories} onSubmit={(request) => void mutate(() => updateGift(eventId, form.gift.id, request), 'Alterações salvas.')} onError={onError} onCancel={cancel} />}
+      {state.status === 'loaded' && !state.items.length && form.mode === 'closed' && <div className={styles.empty}><Gift size={28} strokeWidth={1.25} aria-hidden="true" /><h3>O primeiro presente</h3><p>Comece com um nome, um valor e a quantidade disponível.</p></div>}
+      {state.status === 'loaded' && state.items.length > 0 && <ul className={styles.list}>{state.items.map((gift) => <li className={styles.gift} key={gift.id} aria-busy={updatingId === gift.id}>
         <GiftImage key={gift.imageUrl} url={gift.imageUrl} />
         <div className={styles.details}><h3>{gift.name}</h3><p className={styles.availability}>{gift.category.name}</p>{gift.description && <p className={styles.description}>{gift.description}</p>}<strong className={styles.price}>{formatBRL(gift.price)}</strong><p className={styles.availability}>{gift.availableQuantity} de {gift.totalQuantity} disponíveis <span className={gift.active ? styles.active : styles.inactive}>· {gift.active ? 'Ativo' : 'Inativo'}</span></p>
           <div className={styles.giftActions}>

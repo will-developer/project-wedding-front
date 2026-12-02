@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { useAdminEventList } from '../../lib/useAdminEventList';
 import { isAxiosError } from 'axios';
 import { Pencil, Plus, Tags } from 'lucide-react';
 import { GiftCategoryForm } from './GiftCategoryForm';
@@ -14,7 +15,6 @@ interface GiftCategoriesProps {
   onDeleted: () => void;
 }
 
-type CategoriesState = { status: 'loading' } | { status: 'error' } | { status: 'loaded'; categories: GiftCategoryResponse[] };
 type FormState = { mode: 'closed' } | { mode: 'create' } | { mode: 'edit'; category: GiftCategoryResponse };
 
 function sortCategories(categories: GiftCategoryResponse[]) {
@@ -22,8 +22,14 @@ function sortCategories(categories: GiftCategoryResponse[]) {
 }
 
 export function GiftCategories({ eventId, onError, onAccessDenied, onSavingChange, onDeleted }: GiftCategoriesProps) {
-  const [state, setState] = useState<CategoriesState>({ status: 'loading' });
-  const [attempt, setAttempt] = useState(0);
+  const { state, updateItems, retry } = useAdminEventList({
+    eventId,
+    load: getGiftCategories,
+    onError,
+    onAccessDenied,
+    errorMessage: 'Não foi possível carregar as categorias. Tente novamente.',
+    forbiddenMessage: 'Não foi possível acessar as categorias. Confira as permissões e tente novamente.',
+  });
   const [form, setForm] = useState<FormState>({ mode: 'closed' });
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -32,20 +38,6 @@ export function GiftCategories({ eventId, onError, onAccessDenied, onSavingChang
   const [confirmation, setConfirmation] = useState('');
   const pending = useRef(false);
   const trigger = useRef<HTMLButtonElement | null>(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    void getGiftCategories(eventId, controller.signal).then((categories) => {
-      if (!controller.signal.aborted) setState({ status: 'loaded', categories });
-    }, (error: unknown) => {
-      if (controller.signal.aborted) return;
-      const status = isAxiosError(error) ? error.response?.status : undefined;
-      if (status === 401) { onAccessDenied(401); return; }
-      setState({ status: 'error' });
-      onError(status === 403 ? 'Não foi possível acessar as categorias. Confira as permissões e tente novamente.' : 'Não foi possível carregar as categorias. Tente novamente.');
-    });
-    return () => controller.abort();
-  }, [eventId, attempt, onError, onAccessDenied]);
 
   function closeForm() {
     setGiftCount(null);
@@ -65,9 +57,7 @@ export function GiftCategories({ eventId, onError, onAccessDenied, onSavingChang
       const category = form.mode === 'edit'
         ? await updateGiftCategory(eventId, form.category.id, request)
         : await createGiftCategory(eventId, request);
-      setState((current) => current.status === 'loaded' ? {
-        status: 'loaded', categories: sortCategories([...current.categories.filter((item) => item.id !== category.id), category]),
-      } : current);
+      updateItems((items) => sortCategories([...items.filter((item) => item.id !== category.id), category]));
       setConfirmation(form.mode === 'edit' ? 'Alterações salvas.' : 'Categoria cadastrada.');
       closeForm();
     } catch (error: unknown) {
@@ -119,9 +109,7 @@ export function GiftCategories({ eventId, onError, onAccessDenied, onSavingChang
     onError('');
     try {
       await deleteGiftCategory(eventId, categoryId, giftCount);
-      setState((current) => current.status === 'loaded' ? {
-        status: 'loaded', categories: current.categories.filter((item) => item.id !== categoryId),
-      } : current);
+      updateItems((items) => items.filter((item) => item.id !== categoryId));
       setConfirmation(giftCount > 0 ? 'Categoria e presentes excluídos.' : 'Categoria excluída.');
       closeForm();
       onDeleted();
@@ -150,10 +138,10 @@ export function GiftCategories({ eventId, onError, onAccessDenied, onSavingChang
       </header>
       {confirmation && <p role="status">{confirmation}</p>}
       {state.status === 'loading' && <p role="status">Carregando categorias…</p>}
-      {state.status === 'error' && <div><p>As categorias não estão disponíveis agora.</p><button type="button" className={styles.secondary} onClick={() => { onError(''); setState({ status: 'loading' }); setAttempt((value) => value + 1); }}>Tentar novamente</button></div>}
+      {state.status === 'error' && <div><p>As categorias não estão disponíveis agora.</p><button type="button" className={styles.secondary} onClick={retry}>Tentar novamente</button></div>}
       {form.mode !== 'closed' && <GiftCategoryForm key={form.mode === 'edit' ? form.category.id : 'create'} category={form.mode === 'edit' ? form.category : undefined} pending={saving} deleting={deleting} checkingDeletion={checkingDeletion} giftCount={giftCount} onPrepareDelete={() => void prepareDelete()} onCancelDelete={() => { setGiftCount(null); onError(''); }} onDelete={() => void remove()} onSubmit={(request) => void save(request)} onCancel={closeForm} onError={onError} />}
-      {state.status === 'loaded' && !state.categories.length && form.mode === 'closed' && <div className={styles.empty}><Tags size={28} strokeWidth={1.25} aria-hidden="true" /><h3>A primeira categoria</h3><p>Crie categorias como Cozinha, Mesa posta e Cama e banho.</p></div>}
-      {state.status === 'loaded' && state.categories.length > 0 && <ul className={styles.list}>{state.categories.map((category) => <li key={category.id} className={styles.category}>
+      {state.status === 'loaded' && !state.items.length && form.mode === 'closed' && <div className={styles.empty}><Tags size={28} strokeWidth={1.25} aria-hidden="true" /><h3>A primeira categoria</h3><p>Crie categorias como Cozinha, Mesa posta e Cama e banho.</p></div>}
+      {state.status === 'loaded' && state.items.length > 0 && <ul className={styles.list}>{state.items.map((category) => <li key={category.id} className={styles.category}>
         <div className={styles.details}><h3>{category.name}</h3><p>Ordem de exibição: {category.displayOrder}</p></div>
         <button type="button" className={styles.secondary} disabled={saving || form.mode !== 'closed'} aria-label={`Editar categoria ${category.name}`} onClick={(event) => { trigger.current = event.currentTarget; onError(''); setConfirmation(''); setForm({ mode: 'edit', category }); }}><Pencil size={15} aria-hidden="true" />Editar</button>
       </li>)}</ul>}
