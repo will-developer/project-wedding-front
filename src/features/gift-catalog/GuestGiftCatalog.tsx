@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Plus } from 'lucide-react';
 import { isAxiosError } from 'axios';
 import { getGuestGifts } from './guestGifts.api';
 import { groupCatalogGifts } from './catalogGroups';
@@ -62,7 +63,10 @@ export function GuestGiftCatalog({ onAccessDenied }: { onAccessDenied: (status: 
       })}
       </div>
       {available.length === 0 && <div className={styles.state}><h2>Ainda não há presentes disponíveis aqui.</h2><p>{selectedGroup ? 'Você pode conhecer as outras categorias.' : 'Nossa lista está sendo preparada com carinho.'}</p>{selectedGroup && <button type="button" className={styles.action} onClick={() => setCategoryId(null)}>Ver todas as categorias</button>}</div>}
-      {unavailable.length > 0 && <details className={styles.unavailable}><summary>Indisponíveis no momento <span>{unavailable.length} presentes</span></summary><ul className={styles.gallery}>{unavailable.map((gift) => <GuestGiftCard key={gift.id} gift={gift} onDetails={setSelectedGift} />)}</ul></details>}
+      {unavailable.length > 0 && <details className={styles.unavailable}><summary>
+        <span className={styles.unavailableHeading}><span className={styles.unavailableLabel}>Nossa lista de presentes</span><span className={styles.unavailableTitle}>Indisponíveis no momento.</span></span>
+        <span className={styles.unavailableCount}>{unavailable.length} {unavailable.length === 1 ? 'presente' : 'presentes'}</span><Plus className={styles.expand} size={16} aria-hidden="true" />
+      </summary><ul className={styles.gallery}>{unavailable.map((gift) => <GuestGiftCard key={gift.id} gift={gift} onDetails={setSelectedGift} />)}</ul></details>}
       <p className={styles.previewNotice}>Os valores no cartão são ilustrativos. Pagamentos ainda não estão disponíveis.</p>
       {selectedGift && <GiftDetailsDialog key={selectedGift.id} gift={selectedGift} onClose={() => setSelectedGift(null)} />}
     </>}

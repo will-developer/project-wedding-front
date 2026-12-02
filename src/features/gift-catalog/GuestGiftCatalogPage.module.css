@@ -41,12 +41,11 @@
 .feedback { position: relative; max-inline-size: 40rem; margin: 32px auto; }
 .feedback > div { color: var(--landing-neptune); text-shadow: none; margin: 0 auto; }
 .page > footer { border-block-start: 1px solid #cbd3d5; }
-.continueSection { position: relative; inline-size: calc(100% - 40px); max-inline-size: 1180px; margin-inline: auto; padding-block: 40px 44px; text-align: center; }
-.continueEyebrow { max-inline-size: 290px; margin: 0 auto; font: 400 26px/1.4 var(--font-script), cursive; letter-spacing: .025em; }
-.continueSection h2 { scroll-margin-block-start: 35px; margin: 13px 0 14px; font: 400 35px/1.1 var(--font-display), serif; letter-spacing: -.02em; }
-.continueSection > p:not(.continueEyebrow):not(.availability) { margin: 0; color: #546c7c; font: 400 18px/1.4 var(--font-display), serif; }
-.continueSection .continueAction { display: flex; max-inline-size: 320px; min-block-size: 51px; margin: 24px auto 0; font-size: 12px; cursor: not-allowed; }
-.continueSection .availability { margin: 10px 0 0; color: #546c7c; font: 10px/1.7 'Poppins', sans-serif; }
+.continueSection { position: relative; inline-size: calc(100% - 40px); max-inline-size: 1180px; margin: 28px auto 12px; padding: 32px 22px 30px; border: 1px solid #c5d1d9; border-radius: 4px; background: #edf1f3; text-align: center; }
+.continueEyebrow { max-inline-size: 290px; margin: 0 auto; color: #546c7c; font: 400 28px/1.4 var(--font-script), cursive; letter-spacing: .025em; }
+.continueSection h2 { scroll-margin-block-start: 35px; margin: 15px 0 14px; font: 400 34px/1.1 var(--font-display), serif; letter-spacing: -.02em; }
+.continueSection > p:not(.continueEyebrow) { max-inline-size: 420px; margin: 0 auto; color: #546c7c; font: 400 20px/1.4 var(--font-display), serif; }
+.continueSection .continueAction { display: flex; max-inline-size: 290px; min-block-size: 51px; margin: 24px auto 0; font-size: 12px; cursor: not-allowed; }
 
 @media (min-width: 700px) {
   .header { min-block-size: 118px; padding-inline: 40px; }
@@ -59,10 +58,11 @@
   .eyebrow { font-size: 32px; }
   .introduction h1 { font-size: clamp(34px, 4.9vw, 66px); letter-spacing: -.03em; }
   .message { font-size: 22px; line-height: 1.4; }
-  .continueSection { inline-size: 88%; padding-block: 50px; }
-  .continueEyebrow { max-inline-size: none; font-size: 32px; }
-  .continueSection h2 { font-size: 46px; }
-  .continueSection > p:not(.continueEyebrow):not(.availability) { font-size: 22px; }
+  .continueSection { inline-size: 88%; margin-block-start: 42px; padding-block: 38px 36px; }
+  .continueEyebrow { max-inline-size: none; font-size: 34px; }
+  .continueSection h2 { font-size: 44px; }
+  .continueSection > p:not(.continueEyebrow) { max-inline-size: none; font-size: 22px; }
+  .continueSection .continueAction { max-inline-size: 280px; margin-block-start: 28px; font-size: 14px; }
 }
 
 @media (min-width: 1024px) {
@@ -82,7 +82,6 @@
 
 @media (max-width: 359px) {
   .introduction, .continueSection { inline-size: calc(100% - 32px); }
-  .continueSection h2 { font-size: 31px; }
 }
 
 @media (min-width: 1400px) {

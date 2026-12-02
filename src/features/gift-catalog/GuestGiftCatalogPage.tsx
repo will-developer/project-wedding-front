@@ -49,8 +49,7 @@ export function GuestGiftCatalogPage({ isRestoring = false, canLoadCatalog = fal
           <p className={styles.continueEyebrow}>Tem um lugar esperando por você</p>
           <h2 id="continue-title">Vamos confirmar quem vem?</h2>
           <p>Responda por cada pessoa do seu convite.<br />Estamos contando os dias para receber vocês.</p>
-          <button type="button" disabled className={`${catalogStyles.action} ${styles.continueAction}`} aria-describedby="confirmation-availability">Continuar para meu convite</button>
-          <p className={styles.availability} id="confirmation-availability">Confirmação de presença em breve.</p>
+          <button type="button" disabled className={`${catalogStyles.action} ${styles.continueAction}`}>Continuar para meu convite</button>
         </section>}
       </main>
       <WeddingFooter />
