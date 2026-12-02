@@ -37,9 +37,9 @@ export function InviteGroups({ eventId, onError, onAccessDenied, onSavingChange 
     }, (error: unknown) => {
       if (controller.signal.aborted) return;
       const status = isAxiosError(error) ? error.response?.status : undefined;
-      if (status === 401 || status === 403) { onAccessDenied(status); return; }
+      if (status === 401) { onAccessDenied(401); return; }
       setState({ status: 'error' });
-      onError('Não foi possível carregar os grupos de convidados. Tente novamente.');
+      onError(status === 403 ? 'Não foi possível acessar os convidados. Confira as permissões e tente novamente.' : 'Não foi possível carregar os grupos de convidados. Tente novamente.');
     });
     return () => controller.abort();
   }, [eventId, attempt, onError, onAccessDenied]);

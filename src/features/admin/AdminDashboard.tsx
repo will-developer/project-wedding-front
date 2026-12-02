@@ -77,8 +77,8 @@ export function AdminDashboard({ login, signingOut, onLogout, onAccessDenied }: 
       },
       (error: unknown) => {
         if (controller.signal.aborted) return;
-        if (isAxiosError(error) && (error.response?.status === 401 || error.response?.status === 403)) {
-          onAccessDenied(error.response.status);
+        if (isAxiosError(error) && error.response?.status === 401) {
+          onAccessDenied(401);
           return;
         }
         setEventState({ status: 'error' });
