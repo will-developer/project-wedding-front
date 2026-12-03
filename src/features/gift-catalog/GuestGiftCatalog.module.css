@@ -26,11 +26,7 @@
 .productName { margin: 0; align-self: start; font: 400 23px/1.12 var(--font-display); letter-spacing: -.02em; overflow-wrap: anywhere; text-wrap: pretty; }
 .productName button { display: block; inline-size: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; text-align: start; cursor: pointer; }
 .pricing { align-self: start; padding-block-start: 10px; margin-block-end: 15px; }
-.pricing .pixPrice { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 7px; margin: 0 0 7px; font: 400 28px/1.1 var(--font-display); }
-.pixPrice span { color: var(--color-wedding-muted); font: 11px/1.5 var(--font-guest); }
-.installment { margin: 0; font: 11px/1.5 var(--font-guest); text-wrap: pretty; }
-.installment strong { font-weight: 400; }
-.cardTotal { margin: 4px 0 0; color: #617887; font: 10px/1.6 var(--font-guest); }
+.pricing .giftPrice { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 7px; margin: 0 0 7px; font: 400 28px/1.1 var(--font-display); }
 .pricing > span { display: block; margin-block-start: 7px; font-size: 10px; line-height: 1.5; }
 .catalog button:focus-visible, .shelfTrack:focus-visible, .unavailable summary:focus-visible { outline: 2px solid var(--color-wedding-ink); outline-offset: 4px; }
 .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 30px 18px; }
@@ -39,15 +35,13 @@
 .gallery .photo img { padding: 15px; }
 .gallery .productName { font-size: 20px; }
 .gallery .pricing { align-self: stretch; }
-.gallery .pixPrice { font-size: 25px; gap: 4px; }
-.gallery .pixPrice span { font-size: 10px; }
+.gallery .giftPrice { font-size: 25px; gap: 4px; }
 .action { composes: catalogAction from "../../components/ui/Button.module.css"; }
 .gallery .action { margin: 0; --wedding-button-font-size: var(--font-action-wedding-gallery); }
 .galleryHeader { align-items: center; gap: 20px; margin-block-end: 23px; }
 .galleryHeader h2 { font-size: 32px; }
 .galleryHeader h2:focus { outline: none; }
 .backCategories { flex: none; max-inline-size: 110px; min-block-size: 44px; padding: 5px 0; border: 0; border-block-end: 1px solid var(--color-wedding-dusty-blue); background: transparent; color: var(--color-wedding-ink); font: 10px/1.5 var(--font-guest); text-align: end; cursor: pointer; }
-.previewNotice { margin: 26px 0 0; color: #617887; font: 10px/1.7 var(--font-guest); text-align: center; }
 .state { padding: 32px 0; text-align: center; }
 .state p { font: 400 21px/1.5 var(--font-display); }
 .state .action { max-inline-size: 280px; }
@@ -72,13 +66,10 @@
   .photo img { padding: 19px; }
   .productName { font-size: 23px; line-height: 1.15; }
   .pricing { padding-block-start: 13px; margin-block-end: 18px; }
-  .pricing .pixPrice { margin-block-end: 9px; }
-  .pixPrice span { font-size: 10px; }
-  .cardTotal { margin-block-start: 5px; }
+  .pricing .giftPrice { margin-block-end: 9px; }
   .gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 40px 25px; }
   .gallery .productName { min-block-size: 58px; font-size: 25px; }
-  .gallery .pixPrice { font-size: 29px; }
-  .gallery .installment { font-size: 12px; }
+  .gallery .giftPrice { font-size: 29px; }
   .gallery .action { margin-block-start: auto; }
   .unavailableLabel { font-size: 10px; }
   .unavailableTitle { font-size: 32px; }
@@ -100,7 +91,7 @@
   .shelfHeader h2 { font-size: 29px; }
   .productName { font-size: 22px; }
   .gallery .productName { font-size: 19px; }
-  .gallery .pixPrice { font-size: 23px; }
+  .gallery .giftPrice { font-size: 23px; }
   .galleryHeader { flex-wrap: wrap; }
   .unavailableTitle { font-size: 23px; }
   .unavailableCount { font-size: 9px; }
