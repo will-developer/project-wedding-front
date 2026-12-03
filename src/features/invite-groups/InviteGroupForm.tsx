@@ -34,7 +34,7 @@ export function InviteGroupForm({ pending, onSubmit, onCancel, onError }: Invite
 
   return (
     <form className={styles.form} onSubmit={submit} noValidate aria-busy={pending}>
-      <h3 ref={heading} tabIndex={-1}>Novo grupo</h3>
+      <h2 ref={heading} tabIndex={-1}>Novo grupo</h2>
       <fieldset disabled={pending} className={styles.fields}>
         <legend className={styles.hidden}>Dados do grupo</legend>
         <label className={styles.field} htmlFor="group-name"><span>Nome do grupo</span><input id="group-name" type="text" value={groupName} onChange={(event) => setGroupName(event.target.value)} maxLength={160} required placeholder="Ex.: Família Oliveira" /></label>

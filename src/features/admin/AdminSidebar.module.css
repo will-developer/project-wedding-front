@@ -1,0 +1,64 @@
+.sidebar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.25rem 0.75rem;
+  padding: max(1.25rem, env(safe-area-inset-top)) 1.25rem 0.875rem;
+  background: var(--color-admin-action);
+  color: var(--color-admin-surface);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+.brand svg, .navigation svg { flex: none; }
+.brand span { overflow-wrap: anywhere; }
+
+.navigation {
+  flex-wrap: wrap;
+  grid-row: 2;
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.navigation a,
+.logout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-block-size: 2.75rem;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid #333;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-admin-surface);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+.navigation a:hover { background: #292929; }
+.navigation a[aria-current="page"] { background: var(--color-admin-surface); color: var(--color-admin-action); border-color: var(--color-admin-surface); }
+.navigation a[aria-disabled="true"] { opacity: 0.6; cursor: default; }
+.logout:enabled:hover { background: #292929; }
+.logout:disabled { opacity: 0.6; }
+
+.account { display: flex; align-items: center; gap: 0.75rem; }
+.identity { display: none; }
+
+@media (min-width: 64rem) {
+  .sidebar { align-items: stretch; overflow-y: auto; position: sticky; inset-block-start: 0; block-size: 100svh; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; padding: 2rem 1.25rem; }
+  .brand { align-items: flex-start; font-size: 1.875rem; }
+  .navigation { grid-column: 1; grid-row: 2; flex-direction: column; align-self: start; margin-block-start: 2rem; }
+  .navigation a { justify-content: start; }
+  .account { flex-direction: column; align-items: stretch; padding-block-start: 1rem; border-block-start: 1px solid #333; }
+  .identity { display: block; overflow-wrap: anywhere; font-size: 0.8125rem; color: #bfbfbf; padding-inline: 0.5rem; }
+  .logout { justify-content: start; border-color: transparent; }
+}

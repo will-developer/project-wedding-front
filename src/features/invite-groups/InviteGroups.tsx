@@ -1,3 +1,4 @@
+import { AdminSectionHeader } from '../../components/ui/AdminSectionHeader';
 import { useRef, useState } from 'react';
 import { useAdminEventList } from '../../lib/useAdminEventList';
 import { isAxiosError } from 'axios';
@@ -100,10 +101,9 @@ export function InviteGroups({ eventId, onError, onAccessDenied, onSavingChange 
 
   return (
     <section id="convidados" className={styles.section} aria-labelledby="groups-heading">
-      <header className={styles.heading}>
-        <div><h2 id="groups-heading">Grupos de convidados</h2><p>Cada grupo compartilha um código de acesso ao convite.</p></div>
-        {state.status === 'loaded' && !creating && <button type="button" className={styles.primary} disabled={savingGuestId !== null} onClick={() => { onError(''); setCreated(false); setCreating(true); }}><Plus size={16} aria-hidden="true" />Criar grupo</button>}
-      </header>
+      <AdminSectionHeader id="groups-heading" title="Grupos de convidados"
+        description="Cada grupo compartilha um código de acesso ao convite."
+        action={state.status === 'loaded' && !creating && <button type="button" className={styles.primary} disabled={savingGuestId !== null} onClick={() => { onError(''); setCreated(false); setCreating(true); }}><Plus size={16} aria-hidden="true" />Criar grupo</button>} />
       {created && <p role="status">Grupo criado. O código está disponível abaixo.</p>}
       {rsvpFeedback && <p role="status">{rsvpFeedback}</p>}
       {state.status === 'loading' && <p role="status">Carregando convidados…</p>}
@@ -118,10 +118,10 @@ export function InviteGroups({ eventId, onError, onAccessDenied, onSavingChange 
         </div>
         <p className={styles.resultCount} role="status">{visibleGroups.length} de {state.items.length} {state.items.length === 1 ? 'grupo' : 'grupos'}</p>
       </div>}
-      {state.status === 'loaded' && !state.items.length && !creating && <div className={styles.empty}><Users size={28} strokeWidth={1.25} aria-hidden="true" /><h3>Sua lista começa aqui</h3><p>Crie um grupo para uma família, um casal ou uma pessoa.</p></div>}
-      {state.status === 'loaded' && state.items.length > 0 && !visibleGroups.length && <div className={styles.empty}><h3>Nenhum grupo encontrado</h3><p>Tente outro nome ou código de convite.</p><button type="button" className={styles.secondary} onClick={clearSearch}>Limpar busca</button></div>}
+      {state.status === 'loaded' && !state.items.length && !creating && <div className={styles.empty}><Users size={28} strokeWidth={1.25} aria-hidden="true" /><h2>Sua lista começa aqui</h2><p>Crie um grupo para uma família, um casal ou uma pessoa.</p></div>}
+      {state.status === 'loaded' && state.items.length > 0 && !visibleGroups.length && <div className={styles.empty}><h2>Nenhum grupo encontrado</h2><p>Tente outro nome ou código de convite.</p><button type="button" className={styles.secondary} onClick={clearSearch}>Limpar busca</button></div>}
       {visibleGroups.length > 0 && <ul className={styles.list}>{visibleGroups.map((group) => <li className={styles.group} key={group.id}>
-        <div className={styles.groupHeading}><h3>{group.groupName}</h3><InviteCode code={group.inviteCode} groupName={group.groupName} onError={onError} /></div>
+        <div className={styles.groupHeading}><h2>{group.groupName}</h2><InviteCode code={group.inviteCode} groupName={group.groupName} onError={onError} /></div>
         {group.notes && <p className={styles.notes}>{group.notes}</p>}
         <ul className={styles.people}>{group.guests.map((guest) => <AdminGuestRsvpRow key={guest.id} guest={guest} pending={savingGuestId === guest.id} disabled={saving || savingGuestId !== null} onSave={saveRsvp} />)}</ul>
       </li>)}</ul>}

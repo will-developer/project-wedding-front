@@ -62,7 +62,7 @@ export function GiftForm(props: GiftFormProps) {
 
   return (
     <form className={styles.form} onSubmit={submit} noValidate aria-busy={pending}>
-      <h3 ref={heading} tabIndex={-1}>{gift ? 'Editar presente' : 'Novo presente'}</h3>
+      <h2 ref={heading} tabIndex={-1}>{gift ? 'Editar presente' : 'Novo presente'}</h2>
       <fieldset className={styles.fields} disabled={pending}>
         <legend className={styles.hidden}>Dados do presente</legend>
         <label className={styles.field} htmlFor="gift-name"><span>Nome do presente</span><input id="gift-name" name="giftName" value={name} onChange={(event) => setName(event.target.value)} maxLength={160} required /></label>

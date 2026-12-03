@@ -1,28 +1,25 @@
-.section { margin-block-start: 3rem; scroll-margin-block-start: 1.5rem; }
-.heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-block-end: 1.5rem; }
-.heading h2, .form h3, .empty h3, .gift h3 { margin: 0; font-family: var(--font-display); font-weight: 400; line-height: 1.15; overflow-wrap: anywhere; }
-.heading h2, .form h3 { font-size: 2rem; }
-.heading p, .empty p { color: #666; font-size: 0.9375rem; line-height: 1.6; }
-.heading p { max-inline-size: 45ch; margin: 0.5rem 0 0; }
+.form h2, .empty h2, .gift h2 { margin: 0; font-family: var(--font-display); font-weight: 400; line-height: 1.15; overflow-wrap: anywhere; }
+.form h2 { font-size: 2rem; }
+.empty p { color: #666; font-size: 0.9375rem; line-height: 1.6; }
 .primary { composes: adminPrimary from "../../components/ui/Button.module.css"; }
 .secondary { composes: admin from "../../components/ui/Button.module.css"; }
 .section button:disabled { opacity: 0.6; }
 .form { composes: panel from "../../components/ui/AdminForm.module.css"; margin-block: 1.5rem; }
-.form h3 { margin-block-end: 1.5rem; }
-.form h3:focus { outline: none; }
+.form h2 { margin-block-end: 1.5rem; }
+.form h2:focus { outline: none; }
 .fields { composes: fields from "../../components/ui/AdminForm.module.css"; }
 .field { composes: field from "../../components/ui/AdminForm.module.css"; }
 .refreshCategories { justify-self: start; min-block-size: 2.75rem; padding: .5rem 0; border: 0; background: transparent; color: #444; font: inherit; font-size: .8125rem; text-decoration: underline; text-underline-offset: .2em; }
 .columns { composes: columns from "../../components/ui/AdminForm.module.css"; }
 .actions { composes: actions from "../../components/ui/AdminForm.module.css"; }
 .empty { padding-block: 2rem; }
-.empty h3 { margin-block-start: 1rem; font-size: 1.75rem; }
+.empty h2 { margin-block-start: 1rem; font-size: 1.75rem; }
 .list { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
 .gift { display: grid; grid-template-columns: 4rem minmax(0, 1fr); align-items: start; gap: 1rem; padding: 1.25rem; border: 1px solid var(--color-admin-line); border-radius: 1.25rem; background: #fff; }
 .image { display: grid; place-items: center; inline-size: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 0.75rem; background: #f3f3f3; color: #666; }
 .image img { inline-size: 100%; block-size: 100%; object-fit: cover; }
 .details { min-inline-size: 0; }
-.gift h3 { font-size: 1.75rem; }
+.gift h2 { font-size: 1.75rem; }
 .description { margin: 0.75rem 0; color: #666; font-size: 0.875rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
 .price { display: block; margin-block-start: 0.75rem; font-size: 1.0625rem; font-weight: 400; }
 .availability { margin: 0.5rem 0 0; color: #666; font-size: 0.8125rem; line-height: 1.6; }

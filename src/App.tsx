@@ -2,7 +2,8 @@ import { GuestWeddingExperience } from './app/GuestWeddingExperience';
 import { AdminAccessExperience } from './features/admin/AdminAccessExperience';
 
 function App() {
-  if (window.location.pathname.replace(/\/+$/, '') === '/admin') {
+  const { pathname } = window.location;
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
     return <AdminAccessExperience />;
   }
 

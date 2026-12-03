@@ -50,7 +50,7 @@ export function GiftCategoryForm({ category, pending, deleting, checkingDeletion
 
   return (
     <form className={styles.form} onSubmit={submit} noValidate aria-busy={pending}>
-      <h3 ref={heading} tabIndex={-1}>{category ? 'Editar categoria' : 'Nova categoria'}</h3>
+      <h2 ref={heading} tabIndex={-1}>{category ? 'Editar categoria' : 'Nova categoria'}</h2>
       <fieldset className={styles.fields} disabled={pending || confirmDelete}>
         <legend className={styles.hidden}>Dados da categoria</legend>
         <label className={styles.field} htmlFor="category-name"><span>Nome da categoria</span><input id="category-name" name="categoryName" value={name} onChange={(event) => setName(event.target.value)} maxLength={80} required /></label>
@@ -62,7 +62,7 @@ export function GiftCategoryForm({ category, pending, deleting, checkingDeletion
       </div>}
       {category && giftCount !== null && <div className={styles.deleteArea}>
         <div role="group" aria-labelledby="delete-category-heading">
-          <h4 id="delete-category-heading">Excluir {category.name}?</h4>
+          <h3 id="delete-category-heading">Excluir {category.name}?</h3>
           {giftCount > 0 ? <><p>Esta categoria tem <strong>{giftCount} {giftCount === 1 ? 'presente cadastrado' : 'presentes cadastrados'}</strong>. Ao continuar, a categoria e todos esses presentes serão excluídos. Esta ação não pode ser desfeita.</p><p>Recomendamos mover os presentes para outra categoria antes de excluir, caso queira mantê-los.</p></> : <p>Esta categoria não possui presentes. Deseja excluí-la? Esta ação não pode ser desfeita.</p>}
           <div className={styles.deleteActions}><button ref={keepCategory} type="button" className={styles.secondary} disabled={pending} onClick={() => { onCancelDelete(); requestAnimationFrame(() => deleteTrigger.current?.focus()); }}>Manter categoria</button><button type="button" className={styles.danger} disabled={pending} onClick={onDelete}>{deleting ? 'Excluindo…' : giftCount > 0 ? 'Excluir categoria e presentes' : 'Confirmar exclusão'}</button></div>
         </div>
