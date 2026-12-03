@@ -1,4 +1,6 @@
 import { AdminSectionHeader } from '../../components/ui/AdminSectionHeader';
+import { AdminSearch } from '../../components/ui/AdminSearch';
+import { describeSearchResults, filterBySearch } from '../../lib/filterBySearch';
 import { useRef, useState } from 'react';
 import { useAdminEventList } from '../../lib/useAdminEventList';
 import { isAxiosError } from 'axios';
@@ -36,8 +38,11 @@ export function GiftCategories({ eventId, onError, onAccessDenied, onSavingChang
   const [checkingDeletion, setCheckingDeletion] = useState(false);
   const [giftCount, setGiftCount] = useState<number | null>(null);
   const [confirmation, setConfirmation] = useState('');
+  const [query, setQuery] = useState('');
   const pending = useRef(false);
   const trigger = useRef<HTMLButtonElement | null>(null);
+  const items = state.status === 'loaded' ? state.items : [];
+  const visibleCategories = filterBySearch(items, query, (category) => category.name);
 
   function closeForm() {
     setGiftCount(null);
@@ -139,9 +144,12 @@ export function GiftCategories({ eventId, onError, onAccessDenied, onSavingChang
       {state.status === 'loading' && <p role="status">Carregando categorias…</p>}
       {state.status === 'error' && <div><p>As categorias não estão disponíveis agora.</p><button type="button" className={styles.secondary} onClick={retry}>Tentar novamente</button></div>}
       {form.mode !== 'closed' && <GiftCategoryForm key={form.mode === 'edit' ? form.category.id : 'create'} category={form.mode === 'edit' ? form.category : undefined} pending={saving} deleting={deleting} checkingDeletion={checkingDeletion} giftCount={giftCount} onPrepareDelete={() => void prepareDelete()} onCancelDelete={() => { setGiftCount(null); onError(''); }} onDelete={() => void remove()} onSubmit={(request) => void save(request)} onCancel={closeForm} onError={onError} />}
-      {state.status === 'loaded' && !state.items.length && form.mode === 'closed' && <div className={styles.empty}><Tags size={28} strokeWidth={1.25} aria-hidden="true" /><h2>A primeira categoria</h2><p>Crie categorias como Cozinha, Mesa posta e Cama e banho.</p></div>}
-      {state.status === 'loaded' && state.items.length > 0 && <ul className={styles.list}>{state.items.map((category) => <li key={category.id} className={styles.category}>
-        <div className={styles.details}><h2>{category.name}</h2><p>Ordem de exibição: {category.displayOrder}</p></div>
+      {items.length > 0 && <AdminSearch label="Buscar categorias" placeholder="Nome da categoria" value={query}
+        onChange={setQuery} result={describeSearchResults(visibleCategories.length, items.length, 'categoria', 'categorias')} />}
+      {state.status === 'loaded' && !items.length && form.mode === 'closed' && <div className={styles.empty}><Tags size={28} strokeWidth={1.25} aria-hidden="true" /><h2>A primeira categoria</h2><p>Crie categorias como Cozinha, Mesa posta e Cama e banho.</p></div>}
+      {items.length > 0 && !visibleCategories.length && <div className={styles.empty}><h2>Nenhuma categoria encontrada</h2><p>Busque por outro nome.</p></div>}
+      {visibleCategories.length > 0 && <ul className={styles.list}>{visibleCategories.map((category) => <li key={category.id} className={styles.category}>
+        <div className={styles.details}><h2>{category.name}</h2><p>Ordem de exibição <span>{category.displayOrder}</span></p></div>
         <button type="button" className={styles.secondary} disabled={saving || form.mode !== 'closed'} aria-label={`Editar categoria ${category.name}`} onClick={(event) => { trigger.current = event.currentTarget; onError(''); setConfirmation(''); setForm({ mode: 'edit', category }); }}><Pencil size={15} aria-hidden="true" />Editar</button>
       </li>)}</ul>}
     </section>

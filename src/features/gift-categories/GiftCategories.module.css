@@ -14,13 +14,14 @@
 .deleteTrigger { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.875rem; padding: .5rem .625rem; margin-left: -.625rem; border: 0; border-radius: .5rem; background: transparent; color: #9c2f2f; font: inherit; font-size: .875rem; cursor: pointer; }
 .deleteTrigger:hover:not(:disabled) { background: #fbefef; }
 .deleteTrigger:disabled { opacity: .6; cursor: not-allowed; }
-.empty { padding: 2rem 0; }
+.empty { composes: empty from "../../components/ui/AdminList.module.css"; }
 .empty h2 { margin-top: 1rem; font-size: 1.75rem; }
-.list { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
-.category { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem; border: 1px solid var(--color-admin-line); border-radius: 1.25rem; background: #fff; }
-.category h2 { font-size: 1.5rem; }
+.list { composes: list from "../../components/ui/AdminList.module.css"; }
+.category { composes: row from "../../components/ui/AdminList.module.css"; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 1rem; }
+.category h2 { font-size: clamp(1.5rem, 3vw, 1.75rem); }
 .details { min-width: 0; }
-.details p { margin: .5rem 0 0; color: #666; font-size: .8125rem; line-height: 1.5; }
+.details p { margin: .375rem 0 0; color: var(--color-admin-muted); font-size: .8125rem; line-height: 1.5; }
+.details p span { margin-inline-start: .25rem; color: var(--color-admin-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .category button { flex-shrink: 0; }
 .deleteArea { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--color-admin-line); }
 .deleteArea h3 { margin: 0; font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; }
