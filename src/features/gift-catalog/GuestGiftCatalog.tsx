@@ -67,8 +67,7 @@ export function GuestGiftCatalog({ onAccessDenied }: { onAccessDenied: (status: 
         <span className={styles.unavailableHeading}><span className={styles.unavailableLabel}>Nossa lista de presentes</span><span className={styles.unavailableTitle}>Indisponíveis no momento.</span></span>
         <span className={styles.unavailableCount}>{unavailable.length} {unavailable.length === 1 ? 'presente' : 'presentes'}</span><Plus className={styles.expand} size={16} aria-hidden="true" />
       </summary><ul className={styles.gallery}>{unavailable.map((gift) => <GuestGiftCard key={gift.id} gift={gift} onDetails={setSelectedGift} />)}</ul></details>}
-      <p className={styles.previewNotice}>Os valores no cartão são ilustrativos. Pagamentos ainda não estão disponíveis.</p>
-      {selectedGift && <GiftDetailsDialog key={selectedGift.id} gift={selectedGift} onClose={() => setSelectedGift(null)} />}
+      {selectedGift && <GiftDetailsDialog key={selectedGift.id} gift={selectedGift} onAccessDenied={onAccessDenied} onClose={() => setSelectedGift(null)} />}
     </>}
   </section>;
 }

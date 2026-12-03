@@ -1,33 +1,137 @@
-import { useId } from 'react';
-import { ModalDialog } from '../../components/ui/ModalDialog';
+import { useEffect, useId, useRef, useState } from 'react';
+import { isAxiosError } from 'axios';
 import { X } from 'lucide-react';
-import { GiftPhoto } from './GuestGiftCard';
+import { ModalDialog } from '../../components/ui/ModalDialog';
 import { formatBRL } from '../../lib/formatBRL';
-import { getCardPaymentPreview } from './cardPaymentPreview';
-import type { GuestGiftResponse } from './guestGifts.types';
+import { GiftPhoto } from './GuestGiftCard';
+import { readCheckoutAttempt, writeCheckoutAttempt } from './giftCheckoutAttempt';
+import { getGiftCheckoutQuotes, startGiftCheckout } from './guestGifts.api';
+import type { GiftCheckoutOption, GiftCheckoutQuotes, GiftPaymentMethod, GuestGiftResponse } from './guestGifts.types';
 import styles from './GiftDetailsDialog.module.css';
 
-export function GiftDetailsDialog({ gift, onClose }: { gift: GuestGiftResponse; onClose: () => void }) {
-  const titleId = useId();
-  const cardPreview = getCardPaymentPreview(gift.price);
+type QuotesState = { status: 'loading' | 'error' } | { status: 'loaded'; data: GiftCheckoutQuotes };
 
-  return <ModalDialog className={styles.dialog} aria-labelledby={titleId} onCancel={(event) => { event.preventDefault(); onClose(); }} onClick={(event) => {
-    if (event.target !== event.currentTarget) return;
-    const box = event.currentTarget.getBoundingClientRect();
-    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) onClose();
-  }}>
-    <button type="button" className={styles.closeDialog} aria-label="Fechar detalhes do presente" onClick={onClose}><X size={22} aria-hidden="true" /></button>
-    <div className={styles.detailLayout}>
-      <GiftPhoto key={gift.imageUrl} gift={gift} className={styles.detailPhoto} />
-      <div className={styles.detailContent}><p className={styles.detailCategory}>{gift.category.name}</p><h2 id={titleId}>{gift.name}</h2>
-        {gift.description && <p className={styles.description}>{gift.description}</p>}
-        <div className={styles.detailPrice}>
-          <div><span>No Pix</span><strong>{formatBRL(gift.price)}</strong><small>à vista</small></div>
-          <div className={styles.detailCardPrice}><span>No cartão</span><strong>{cardPreview.installmentCount}x de {formatBRL(cardPreview.installment)}</strong><small>Total {formatBRL(cardPreview.total)}</small></div>
+const methodLabels: Record<GiftPaymentMethod, string> = { PIX: 'Pix', CREDIT_CARD: 'Cartão de crédito' };
+
+interface GiftDetailsDialogProps {
+  gift: GuestGiftResponse;
+  onClose: () => void;
+  onAccessDenied: (status: 401 | 403) => void;
+}
+
+export function GiftDetailsDialog({ gift, onClose, onAccessDenied }: GiftDetailsDialogProps) {
+  const titleId = useId();
+  const [quotes, setQuotes] = useState<QuotesState>({ status: 'loading' });
+  const [quoteRequest, setQuoteRequest] = useState(0);
+  const [method, setMethod] = useState<GiftPaymentMethod | null>(null);
+  const [isOpening, setIsOpening] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const inFlight = useRef(false);
+  const keys = useRef(new Map<GiftCheckoutOption['method'], { total: number; id: string }>());
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void getGiftCheckoutQuotes(gift.id, controller.signal).then((data) => {
+      if (!controller.signal.aborted) setQuotes({ status: 'loaded', data });
+    }, (error: unknown) => {
+      if (controller.signal.aborted) return;
+      const status = isAxiosError(error) ? error.response?.status : undefined;
+      if (status === 401 || status === 403) { onAccessDenied(status); return; }
+      setQuotes({ status: 'error' });
+    });
+    return () => controller.abort();
+  }, [gift.id, onAccessDenied, quoteRequest]);
+
+  const options = quotes.status === 'loaded' ? quotes.data.options.filter((option) =>
+    quotes.data.available || readCheckoutAttempt(gift.id, option) !== null) : [];
+  const selected = options.find((option) => option.method === method) ?? options[0];
+
+  function reloadQuotes() {
+    setQuotes({ status: 'loading' });
+    setQuoteRequest((value) => value + 1);
+  }
+
+  async function openCheckout(quote: GiftCheckoutOption) {
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setIsOpening(true);
+    setCheckoutError(null);
+    try {
+      const previous = keys.current.get(quote.method);
+      const requestId = previous?.total === quote.totalAmount
+        ? previous.id
+        : readCheckoutAttempt(gift.id, quote) ?? crypto.randomUUID();
+      keys.current.set(quote.method, { total: quote.totalAmount, id: requestId });
+      writeCheckoutAttempt(gift.id, quote, requestId);
+      const url = await startGiftCheckout(gift.id, quote, requestId);
+      window.location.assign(url);
+    } catch (error: unknown) {
+      const status = isAxiosError(error) ? error.response?.status : undefined;
+      if (status === 401 || status === 403) { onAccessDenied(status); return; }
+      if (status === 404 || status === 409) {
+        keys.current.delete(quote.method);
+        writeCheckoutAttempt(gift.id, quote, null);
+        setCheckoutError('O valor ou a disponibilidade mudou. Confira os dados do presente.');
+        reloadQuotes();
+      } else {
+        setCheckoutError('Não foi possível abrir o Mercado Pago. Tente novamente com a mesma opção.');
+      }
+    } finally {
+      inFlight.current = false;
+      setIsOpening(false);
+    }
+  }
+
+  return (
+    <ModalDialog className={styles.dialog} aria-labelledby={titleId}
+      onCancel={(event) => { event.preventDefault(); if (!isOpening) onClose(); }}
+      onClick={(event) => {
+        if (isOpening || event.target !== event.currentTarget) return;
+        const box = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) onClose();
+      }}>
+      <button type="button" className={styles.closeDialog} aria-label="Fechar detalhes do presente" disabled={isOpening} onClick={onClose}>
+        <X size={22} aria-hidden="true" />
+      </button>
+      <div className={styles.detailLayout}>
+        <GiftPhoto key={gift.imageUrl} gift={gift} className={styles.detailPhoto} />
+        <div className={styles.detailContent}>
+          <p className={styles.detailCategory}>{gift.category.name}</p>
+          <h2 id={titleId}>{gift.name}</h2>
+          {gift.description && <p className={styles.description}>{gift.description}</p>}
+          {quotes.status === 'loading' && <p className={styles.feedback} role="status">Consultando valores…</p>}
+          {quotes.status === 'error' && <div className={styles.feedback}>
+            <p role="alert">Não foi possível consultar o valor deste presente.</p>
+            <button type="button" className={styles.action} onClick={reloadQuotes}>Tentar novamente</button>
+          </div>}
+          {quotes.status === 'loaded' && !selected && <p className={styles.feedback} role="status">
+            {quotes.data.available ? 'O pagamento está indisponível no momento.' : 'Este presente está indisponível no momento.'}
+          </p>}
+          {selected && <>
+            <fieldset className={styles.methods} disabled={isOpening}>
+              <legend>Forma de pagamento</legend>
+              <div className={styles.methodOptions}>
+                {options.map((option) => <label key={option.method} className={styles.method}>
+                  <input type="radio" name={`${titleId}-payment`} checked={selected.method === option.method}
+                    onChange={() => { setMethod(option.method); setCheckoutError(null); }} />
+                  <span>{methodLabels[option.method]}</span>
+                </label>)}
+              </div>
+            </fieldset>
+            <dl className={styles.detailPrice} aria-live="polite">
+              <div><dt>Valor do presente</dt><dd>{formatBRL(selected.giftAmount)}</dd></div>
+              <div><dt>Taxa de pagamento</dt><dd>{formatBRL(selected.feeAmount)}</dd></div>
+              <div className={styles.total}><dt>{selected.method === 'PIX' ? 'Total no Pix' : 'Total à vista no cartão'}</dt><dd>{formatBRL(selected.totalAmount)}</dd></div>
+            </dl>
+            {selected.method === 'CREDIT_CARD' && <p className={styles.detailNote}>O Mercado Pago mostra as parcelas disponíveis e o total com eventuais juros antes de você pagar.</p>}
+            <button type="button" className={styles.action} disabled={isOpening} aria-busy={isOpening}
+              onClick={() => void openCheckout(selected)}>
+              {isOpening ? 'Abrindo Mercado Pago…' : checkoutError ? 'Tentar novamente' : 'Pagar pelo Mercado Pago'}
+            </button>
+          </>}
+          {checkoutError && <p className={styles.feedback} role="alert">{checkoutError}</p>}
         </div>
-        <p className={styles.detailNote}>{gift.availableQuantity === 0 ? 'Este presente está indisponível no momento. ' : ''}Parcelamento ilustrativo. O pagamento ainda não está disponível e nenhuma cobrança será realizada.</p>
-        <button type="button" className={styles.action} onClick={onClose}>Voltar aos presentes</button>
       </div>
-    </div>
-  </ModalDialog>;
+    </ModalDialog>
+  );
 }

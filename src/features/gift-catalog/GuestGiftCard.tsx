@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Gift } from 'lucide-react';
 import type { GuestGiftResponse } from './guestGifts.types';
 import { formatBRL } from '../../lib/formatBRL';
-import { getCardPaymentPreview } from './cardPaymentPreview';
 import styles from './GuestGiftCatalog.module.css';
 
 export function GiftPhoto({ gift, className = '' }: { gift: GuestGiftResponse; className?: string }) {
@@ -15,16 +14,14 @@ export function GiftPhoto({ gift, className = '' }: { gift: GuestGiftResponse; c
 }
 
 export function GuestGiftCard({ gift, onDetails }: { gift: GuestGiftResponse; onDetails: (gift: GuestGiftResponse) => void }) {
-  const cardPreview = getCardPaymentPreview(gift.price);
+  const available = gift.availableQuantity > 0;
   return <li className={styles.card}>
     <button type="button" className={styles.photoButton} aria-label={`Ver detalhes: ${gift.name}`} onClick={() => onDetails(gift)}><GiftPhoto key={gift.imageUrl} gift={gift} /></button>
     <h3 className={styles.productName}><button type="button" onClick={() => onDetails(gift)}>{gift.name}</button></h3>
     <div className={styles.pricing}>
-      <p className={styles.pixPrice}>{formatBRL(gift.price)} <span>no Pix</span></p>
-      <p className={styles.installment}>ou <strong>{cardPreview.installmentCount}x de {formatBRL(cardPreview.installment)}</strong> no cartão</p>
-      <p className={styles.cardTotal}>Total no cartão: {formatBRL(cardPreview.total)}</p>
-      {gift.availableQuantity === 0 && <span>Indisponível no momento</span>}
+      <p className={styles.giftPrice}>{formatBRL(gift.price)}</p>
+      <span>{available ? 'Taxa conforme a forma de pagamento' : 'Indisponível no momento'}</span>
     </div>
-    <button type="button" className={styles.action} onClick={() => onDetails(gift)} aria-label={`Presentear: ${gift.name}`}>Quero presentear</button>
+    <button type="button" className={styles.action} onClick={() => onDetails(gift)} aria-label={`${available ? 'Presentear' : 'Ver detalhes'}: ${gift.name}`}>{available ? 'Quero presentear' : 'Ver presente'}</button>
   </li>;
 }
