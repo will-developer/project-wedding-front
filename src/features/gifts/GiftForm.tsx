@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { NumericFormat } from 'react-number-format';
 import type { GiftCategoryResponse } from '../gift-categories/giftCategories.types';
 import type { CreateGiftRequest, GiftResponse, UpdateGiftRequest } from './gifts.types';
@@ -10,6 +10,7 @@ interface GiftFormCommonProps {
   pending: boolean;
   categories: GiftCategoryResponse[];
   categoriesStatus: 'loading' | 'error' | 'loaded';
+  categoriesLink: ReactNode;
   onReloadCategories: () => void;
   onCancel: () => void;
   onError: (message: string) => void;
@@ -21,7 +22,7 @@ type GiftFormProps = GiftFormCommonProps & (
 );
 
 export function GiftForm(props: GiftFormProps) {
-  const { gift, pending, categories, categoriesStatus, onReloadCategories, onCancel, onError } = props;
+  const { gift, pending, categories, categoriesStatus, categoriesLink, onReloadCategories, onCancel, onError } = props;
   const [categoryId, setCategoryId] = useState(gift?.category.id ?? '');
   const [name, setName] = useState(gift?.name ?? '');
   const [description, setDescription] = useState(gift?.description ?? '');
@@ -62,7 +63,7 @@ export function GiftForm(props: GiftFormProps) {
 
   return (
     <form className={styles.form} onSubmit={submit} noValidate aria-busy={pending}>
-      <h3 ref={heading} tabIndex={-1}>{gift ? 'Editar presente' : 'Novo presente'}</h3>
+      <h2 ref={heading} tabIndex={-1}>{gift ? 'Editar presente' : 'Novo presente'}</h2>
       <fieldset className={styles.fields} disabled={pending}>
         <legend className={styles.hidden}>Dados do presente</legend>
         <label className={styles.field} htmlFor="gift-name"><span>Nome do presente</span><input id="gift-name" name="giftName" value={name} onChange={(event) => setName(event.target.value)} maxLength={160} required /></label>
@@ -73,7 +74,7 @@ export function GiftForm(props: GiftFormProps) {
             {categoryId && !categories.some((category) => category.id === categoryId) && <option value={categoryId} disabled>{categoriesStatus === 'loaded' ? 'Categoria indisponível — selecione outra' : gift?.category.name ?? 'Categoria selecionada'}</option>}
             {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
           </select>
-          <small id="gift-category-hint" role="status">{categoriesStatus === 'loading' ? 'Buscando as categorias do evento.' : categoriesStatus === 'error' ? 'Não foi possível carregar as categorias. Tente atualizar a lista.' : categories.length === 0 ? <>Cadastre uma categoria em <a href="#categorias">Categorias de presentes</a> para poder salvar.</> : 'Escolha onde este presente aparecerá na lista.'}</small>
+          <small id="gift-category-hint" role="status">{categoriesStatus === 'loading' ? 'Buscando as categorias do evento.' : categoriesStatus === 'error' ? 'Não foi possível carregar as categorias. Tente atualizar a lista.' : categories.length === 0 ? <>Cadastre uma categoria em {categoriesLink} para poder salvar.</> : 'Escolha onde este presente aparecerá na lista.'}</small>
           <button type="button" className={styles.refreshCategories} disabled={categoriesStatus === 'loading'} onClick={onReloadCategories}>Atualizar categorias</button>
         </div>
         <label className={styles.field} htmlFor="gift-description"><span>Descrição <small>(opcional)</small></span><textarea id="gift-description" value={description} onChange={(event) => setDescription(event.target.value)} rows={3} /></label>

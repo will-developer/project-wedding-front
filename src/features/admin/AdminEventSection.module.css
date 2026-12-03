@@ -1,0 +1,11 @@
+.action { composes: admin from "../../components/ui/Button.module.css"; --button-height: 2.75rem; }
+
+.empty {
+  padding: clamp(1.5rem, 4vw, 3.25rem);
+  border: 1px solid var(--color-wedding-line);
+  border-radius: 1.125rem;
+  background: var(--color-wedding-surface-blue);
+  color: var(--color-wedding-ink);
+}
+.empty h2 { margin: 1rem 0 0.75rem; font: 400 2rem/1.15 var(--font-display); }
+.empty p { color: var(--color-admin-muted); line-height: 1.6; }

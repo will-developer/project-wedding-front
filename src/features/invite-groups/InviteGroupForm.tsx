@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import type { CreateInviteGroupRequest } from './inviteGroups.types';
+import { InviteGroupDetailsFields } from './InviteGroupDetailsFields';
+import type { CreateInviteGroupRequest, InviteGroupDetails } from './inviteGroups.types';
 import styles from './InviteGroups.module.css';
 
 interface InviteGroupFormProps {
@@ -12,8 +13,7 @@ interface InviteGroupFormProps {
 }
 
 export function InviteGroupForm({ pending, onSubmit, onCancel, onError }: InviteGroupFormProps) {
-  const [groupName, setGroupName] = useState('');
-  const [notes, setNotes] = useState('');
+  const [details, setDetails] = useState<InviteGroupDetails>({ groupName: '', notes: null });
   const [guests, setGuests] = useState(() => [{ id: crypto.randomUUID(), name: '', isChild: false }]);
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -29,16 +29,15 @@ export function InviteGroupForm({ pending, onSubmit, onCancel, onError }: Invite
         return;
       }
     }
-    onSubmit({ groupName: groupName.trim(), notes: notes.trim() || null, guests: guests.map(({ name, isChild }) => ({ name: name.trim(), isChild })) });
+    onSubmit({ groupName: details.groupName.trim(), notes: details.notes?.trim() || null, guests: guests.map(({ name, isChild }) => ({ name: name.trim(), isChild })) });
   }
 
   return (
     <form className={styles.form} onSubmit={submit} noValidate aria-busy={pending}>
-      <h3 ref={heading} tabIndex={-1}>Novo grupo</h3>
+      <h2 ref={heading} tabIndex={-1}>Novo grupo</h2>
       <fieldset disabled={pending} className={styles.fields}>
         <legend className={styles.hidden}>Dados do grupo</legend>
-        <label className={styles.field} htmlFor="group-name"><span>Nome do grupo</span><input id="group-name" type="text" value={groupName} onChange={(event) => setGroupName(event.target.value)} maxLength={160} required placeholder="Ex.: Família Oliveira" /></label>
-        <label className={styles.field} htmlFor="group-notes"><span>Observações <small>(opcional)</small></span><textarea id="group-notes" value={notes} onChange={(event) => setNotes(event.target.value)} rows={3} /></label>
+        <InviteGroupDetailsFields value={details} onChange={setDetails} />
         <p className={styles.hint}>Inclua todas as pessoas que receberão o mesmo código de convite.</p>
         {guests.map((guest, index) => (
           <fieldset className={styles.guestFields} key={guest.id}>

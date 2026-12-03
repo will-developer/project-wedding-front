@@ -1,0 +1,24 @@
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  margin-block-end: 1.75rem;
+}
+
+.copy { min-inline-size: 0; }
+
+.heading h1 {
+  margin: 0;
+  font: 400 clamp(2.375rem, 5vw, 3.75rem)/1.05 var(--font-display);
+  overflow-wrap: anywhere;
+}
+
+.heading p {
+  max-inline-size: 54ch;
+  margin: 0.625rem 0 0;
+  color: var(--color-admin-muted);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}

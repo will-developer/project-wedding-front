@@ -7,6 +7,7 @@ import styles from './EventForm.module.css';
 
 interface EventFormProps {
   event?: EventResponse;
+  scope?: 'event' | 'locations';
   pending: boolean;
   onSubmit: (request: EventRequest, receptionAtCeremonyLocation: boolean) => void;
   onCancel: () => void;
@@ -42,7 +43,7 @@ function EventField({ name, label, value, onChange, type = 'text', maxLength }: 
   );
 }
 
-export function EventForm({ event, pending, onSubmit, onCancel, onError }: EventFormProps) {
+export function EventForm({ event, scope, pending, onSubmit, onCancel, onError }: EventFormProps) {
   const initialDateTime = event ? toEventDateTime(event.eventDate) : '';
   const [draft, setDraft] = useState({
     title: event?.title ?? '',
@@ -100,34 +101,40 @@ export function EventForm({ event, pending, onSubmit, onCancel, onError }: Event
 
   return (
     <form id="evento" className={styles.form} onSubmit={handleSubmit} noValidate aria-busy={pending}>
-      <h2 ref={titleRef} className={styles.formTitle} tabIndex={-1}>Dados do evento</h2>
-      <fieldset disabled={pending} className={styles.fields}>
-        <legend className={styles.hidden}>Informações principais</legend>
-        <EventField name="title" label="Nome do evento" value={draft.title} onChange={(value) => change('title', value)} maxLength={160} />
-        <div className={styles.columns}>
-          <EventField name="eventDate" label="Data do evento" type="date" value={draft.eventDate} onChange={(value) => change('eventDate', value)} />
-          <EventField name="eventTime" label="Horário de Brasília" type="time" value={draft.eventTime} onChange={(value) => change('eventTime', value)} />
-          <EventField name="rsvpDeadline" label="Prazo para confirmar presença" type="date" value={draft.rsvpDeadline} onChange={(value) => change('rsvpDeadline', value)} />
-        </div>
-      </fieldset>
-      <fieldset disabled={pending} className={styles.fields}>
-        <legend>Cerimônia</legend>
-        <EventField name="ceremonyLocation" label="Local da cerimônia" value={draft.ceremonyLocation} onChange={(value) => change('ceremonyLocation', value)} maxLength={200} />
-        <EventField name="ceremonyMapsUrl" label="Link do mapa da cerimônia" type="url" value={draft.ceremonyMapsUrl} onChange={(value) => change('ceremonyMapsUrl', value)} maxLength={2048} />
-      </fieldset>
-      <fieldset disabled={pending} className={styles.fields} id="locais">
-        <legend>Recepção</legend>
-        <label className={styles.checkbox}>
-          <input type="checkbox" checked={sameLocation} onChange={(event) => setSameLocation(event.target.checked)} />
-          A recepção será no mesmo local da cerimônia
-        </label>
-        {!sameLocation && (
-          <>
-            <EventField name="receptionLocation" label="Local da recepção" value={draft.receptionLocation} onChange={(value) => change('receptionLocation', value)} maxLength={200} />
-            <EventField name="receptionMapsUrl" label="Link do mapa da recepção" type="url" value={draft.receptionMapsUrl} onChange={(value) => change('receptionMapsUrl', value)} maxLength={2048} />
-          </>
-        )}
-      </fieldset>
+      <h2 ref={titleRef} className={styles.formTitle} tabIndex={-1}>{scope === 'locations' ? 'Dados dos locais' : 'Dados do evento'}</h2>
+      {scope !== 'locations' && (
+        <fieldset disabled={pending} className={styles.fields}>
+          <legend className={styles.hidden}>Informações principais</legend>
+          <EventField name="title" label="Nome do evento" value={draft.title} onChange={(value) => change('title', value)} maxLength={160} />
+          <div className={styles.columns}>
+            <EventField name="eventDate" label="Data do evento" type="date" value={draft.eventDate} onChange={(value) => change('eventDate', value)} />
+            <EventField name="eventTime" label="Horário de Brasília" type="time" value={draft.eventTime} onChange={(value) => change('eventTime', value)} />
+            <EventField name="rsvpDeadline" label="Prazo para confirmar presença" type="date" value={draft.rsvpDeadline} onChange={(value) => change('rsvpDeadline', value)} />
+          </div>
+        </fieldset>
+      )}
+      {scope !== 'event' && (
+        <>
+          <fieldset disabled={pending} className={styles.fields}>
+            <legend>Cerimônia</legend>
+            <EventField name="ceremonyLocation" label="Local da cerimônia" value={draft.ceremonyLocation} onChange={(value) => change('ceremonyLocation', value)} maxLength={200} />
+            <EventField name="ceremonyMapsUrl" label="Link do mapa da cerimônia" type="url" value={draft.ceremonyMapsUrl} onChange={(value) => change('ceremonyMapsUrl', value)} maxLength={2048} />
+          </fieldset>
+          <fieldset disabled={pending} className={styles.fields}>
+            <legend>Recepção</legend>
+            <label className={styles.checkbox}>
+              <input type="checkbox" checked={sameLocation} onChange={(event) => setSameLocation(event.target.checked)} />
+              A recepção será no mesmo local da cerimônia
+            </label>
+            {!sameLocation && (
+              <>
+                <EventField name="receptionLocation" label="Local da recepção" value={draft.receptionLocation} onChange={(value) => change('receptionLocation', value)} maxLength={200} />
+                <EventField name="receptionMapsUrl" label="Link do mapa da recepção" type="url" value={draft.receptionMapsUrl} onChange={(value) => change('receptionMapsUrl', value)} maxLength={2048} />
+              </>
+            )}
+          </fieldset>
+        </>
+      )}
       <div className={styles.actions}>
         <button type="button" className={styles.cancel} onClick={onCancel} disabled={pending}>Cancelar</button>
         <button type="submit" className={styles.save} disabled={pending}>{pending ? (event ? 'Salvando…' : 'Criando…') : (event ? 'Salvar alterações' : 'Criar evento')}</button>

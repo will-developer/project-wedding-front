@@ -16,8 +16,11 @@ export interface InviteGroupResponse {
   guests: InviteGroupGuest[];
 }
 
-export interface CreateInviteGroupRequest {
+export interface InviteGroupDetails {
   groupName: string;
   notes: string | null;
+}
+
+export interface CreateInviteGroupRequest extends InviteGroupDetails {
   guests: { name: string; isChild: boolean }[];
 }
