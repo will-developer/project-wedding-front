@@ -25,8 +25,7 @@
 
 .state { padding-block: 1rem; color: var(--color-admin-muted); }
 .retry { min-block-size: 2.75rem; padding: 0.75rem 1.25rem; border: 0; border-radius: 999px; background: var(--color-admin-action); color: var(--color-admin-surface); }
-.dashboard :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-.dashboard .main h1:focus { outline: none; }
+.main h1:focus { outline: none; }
 
 @media (min-width: 48rem) {
   .main { padding: 3rem 2.5rem; }
