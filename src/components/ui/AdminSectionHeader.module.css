@@ -11,7 +11,7 @@
 
 .heading h1 {
   margin: 0;
-  font: 400 clamp(2.75rem, 5vw, 3.75rem)/1.05 var(--font-display);
+  font: 400 clamp(2.375rem, 5vw, 3.75rem)/1.05 var(--font-display);
   overflow-wrap: anywhere;
 }
 

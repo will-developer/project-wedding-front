@@ -122,10 +122,9 @@ export function AdminDashboard({ login, signingOut, onLogout, onAccessDenied }: 
       </>;
     }
 
-    if (!event || section.id === 'event' || section.id === 'locations') {
-      return <AdminEventSection section={section.id === 'locations' ? 'locations' : 'event'}
-        event={event} onEventSaved={(savedEvent) => setEventState({ status: 'loaded', event: savedEvent })}
-        onError={showNotice} onAccessDenied={onAccessDenied} onSavingChange={setSaving} />;
+    if (!event || section.id === 'event') {
+      return <AdminEventSection event={event} onEventSaved={(savedEvent) => setEventState({ status: 'loaded', event: savedEvent })}
+        onError={showNotice} onAccessDenied={onAccessDenied} onSavingChange={setSaving} onNavigate={navigate} />;
     }
 
     const sectionProps = { eventId: event.id, onError: showNotice, onAccessDenied, onSavingChange: setSaving };

@@ -1,40 +1,11 @@
 .action { composes: admin from "../../components/ui/Button.module.css"; --button-height: 2.75rem; }
 
-.event {
-  padding: clamp(1.5rem, 4vw, 3rem);
-  border-radius: 1.25rem 1.25rem 3.5rem 1.25rem;
-  background: var(--color-admin-action);
-  color: var(--color-admin-surface);
+.empty {
+  padding: clamp(1.5rem, 4vw, 3.25rem);
+  border: 1px solid var(--color-wedding-line);
+  border-radius: 1.125rem;
+  background: var(--color-wedding-surface-blue);
+  color: var(--color-wedding-ink);
 }
-
-.caption { margin: 0 0 1rem; color: #c1c1c1; font-size: 0.875rem; }
-.event h2 { margin: 0 0 2rem; font: 400 clamp(2.5rem, 6vw, 4rem)/1.05 var(--font-display); overflow-wrap: anywhere; }
-.dates { display: grid; gap: 1.5rem; margin: 0; }
-.dates dt { color: #bfbfbf; font-size: 0.8125rem; margin-block-end: 0.5rem; }
-.dates dd { margin: 0; font-size: 1rem; line-height: 1.6; }
-.dates small { display: block; color: #bfbfbf; font-size: 0.75rem; }
-
-.locations { display: grid; gap: 0.875rem; margin: 0; padding: 0; list-style: none; }
-.location {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.75rem 1rem;
-  padding: clamp(1.125rem, 3vw, 1.75rem);
-  border: 1px solid var(--color-admin-line);
-  border-radius: 1rem;
-  background: var(--color-admin-surface);
-}
-.location > svg { margin-block-start: 0.2rem; }
-.location h2 { margin: 0 0 0.375rem; font: 400 1.6rem/1.2 var(--font-display); }
-.location p { margin: 0; color: var(--color-admin-muted); font-size: 0.9375rem; line-height: 1.6; overflow-wrap: anywhere; }
-.location a { grid-column: 2; justify-self: start; display: flex; align-items: center; gap: 0.375rem; min-block-size: 2.75rem; font-size: 0.8125rem; text-underline-offset: 4px; }
-
-.empty { padding-block: 2rem; }
 .empty h2 { margin: 1rem 0 0.75rem; font: 400 2rem/1.15 var(--font-display); }
 .empty p { color: var(--color-admin-muted); line-height: 1.6; }
-
-@media (min-width: 48rem) {
-  .dates { grid-template-columns: 1fr 1fr; gap: 2rem; }
-  .location { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
-  .location a { grid-column: 3; }
-}

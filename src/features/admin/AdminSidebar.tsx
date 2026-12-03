@@ -1,10 +1,10 @@
 import type { MouseEvent } from 'react';
-import { CalendarDays, Flower2, Gift, LogOut, MapPin, Tags, Users } from 'lucide-react';
+import { CalendarDays, Flower2, Gift, LogOut, Tags, Users } from 'lucide-react';
 import { adminSections } from './adminNavigation';
 import type { AdminSection } from './adminNavigation';
 import styles from './AdminSidebar.module.css';
 
-const icons = { event: CalendarDays, locations: MapPin, guests: Users, categories: Tags, gifts: Gift };
+const icons = { event: CalendarDays, guests: Users, categories: Tags, gifts: Gift };
 
 interface AdminSidebarProps {
   login: string;
