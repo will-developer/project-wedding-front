@@ -132,7 +132,8 @@ export function AdminDashboard({ login, signingOut, onLogout, onAccessDenied }: 
     switch (section.id) {
       case 'guests': return <InviteGroups {...sectionProps} />;
       case 'categories': return <GiftCategories {...sectionProps} />;
-      case 'gifts': return <Gifts {...sectionProps} />;
+      case 'gifts': return <Gifts {...sectionProps}
+        categoriesLink={<a href="/admin/categorias" onClick={navigate}>Categorias de presentes</a>} />;
     }
   }
 
