@@ -27,11 +27,11 @@ export function OverviewSummary({ data, onFilter }: { data: OverviewData; onFilt
         </button>
       </div>
     </section>
-    <section className={styles.summaryTile} aria-labelledby="overview-attendance">
+    <section className={`${styles.summaryTile} ${styles.metricTile}`} aria-labelledby="overview-attendance">
       <h2 id="overview-attendance"><Users size={18} aria-hidden="true" /> Presença</h2>
       <p className={styles.headline}>
-        <strong>{formatCount.format(attendance.confirmed)}</strong>
-        <span>de {formatCount.format(attendance.invited)} convidados confirmados</span>
+        <strong>{formatCount.format(attendance.confirmed)} / {formatCount.format(attendance.invited)}</strong>
+        <span>Convidados confirmados</span>
       </p>
       <div className={styles.quickLinks}>
         <button type="button" onClick={() => onFilter({ rsvp: 'PENDING' })}>
@@ -40,7 +40,7 @@ export function OverviewSummary({ data, onFilter }: { data: OverviewData; onFilt
         </button>
       </div>
     </section>
-    <section className={styles.summaryTile} aria-labelledby="overview-amount">
+    <section className={`${styles.summaryTile} ${styles.metricTile}`} aria-labelledby="overview-amount">
       <h2 id="overview-amount"><Wallet size={18} aria-hidden="true" /> Valor dos pedidos</h2>
       <p className={styles.headline}><strong className={styles.moneyTotal}>{formatBRL(contributions.paidOrderAmount)}</strong></p>
       <p className={styles.subtle}>{formatCount.format(contributions.paidOrders)} {contributions.paidOrders === 1 ? 'pedido confirmado' : 'pedidos confirmados'}</p>
