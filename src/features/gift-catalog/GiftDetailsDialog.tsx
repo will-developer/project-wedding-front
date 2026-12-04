@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { isAxiosError } from 'axios';
 import { X } from 'lucide-react';
 import { ModalDialog } from '../../components/ui/ModalDialog';
+import { DropdownSelect } from '../../components/ui/DropdownSelect';
 import { formatBRL } from '../../lib/formatBRL';
 import { GiftPhoto } from './GuestGiftCard';
 import { readCheckoutAttempt, writeCheckoutAttempt } from './giftCheckoutAttempt';
@@ -55,6 +56,14 @@ export function GiftDetailsDialog({ gift, guests, onClose, onAccessDenied }: Gif
   }
 
   const storedAttempt = selected ? savedAttempt(selected) : null;
+  const selectedDonor = storedAttempt ? storedAttempt.donorGuestId ?? '' : donorGuestId;
+  const donorOptions: Array<readonly [string, string]> = [
+    ['', 'Em nome da família'],
+    ...guests.map((guest) => [guest.id, guest.name] as const),
+  ];
+  if (selectedDonor && !donorOptions.some(([id]) => id === selectedDonor)) {
+    donorOptions.push([selectedDonor, 'Convidado selecionado']);
+  }
   const interestFreeInstallments = selected?.interestFreeInstallments ?? 0;
 
   function reloadQuotes() {
@@ -134,15 +143,9 @@ export function GiftDetailsDialog({ gift, guests, onClose, onAccessDenied }: Gif
               {interestFreeInstallments > 1 && `Até ${interestFreeInstallments}x sem juros quando disponível. `}
               O Mercado Pago mostra as opções em até 12x, com juros e total quando aplicáveis, antes de você pagar.
             </p>}
-            {guests.length > 0 && <label className={styles.donor}>
-              Quem envia o presente?
-              <select value={storedAttempt ? storedAttempt.donorGuestId ?? '' : donorGuestId}
-                disabled={isOpening || storedAttempt !== null}
-                onChange={(event) => setDonorGuestId(event.target.value)}>
-                <option value="">Em nome da família</option>
-                {guests.map((guest) => <option key={guest.id} value={guest.id}>{guest.name}</option>)}
-              </select>
-            </label>}
+            {guests.length > 0 && <DropdownSelect className={styles.donor} label="Quem envia o presente?"
+              options={donorOptions} value={selectedDonor} disabled={isOpening || storedAttempt !== null}
+              onChange={setDonorGuestId} />}
             <button type="button" className={styles.action} disabled={isOpening} aria-busy={isOpening}
               onClick={() => void openCheckout(selected)}>
               {isOpening ? 'Abrindo Mercado Pago…' : checkoutError ? 'Tentar novamente' : 'Pagar pelo Mercado Pago'}

@@ -1,7 +1,7 @@
 .action { composes: catalogAction from "../../components/ui/Button.module.css"; }
 .dialog { position: fixed; inline-size: calc(100% - 24px); max-inline-size: 850px; max-block-size: calc(100dvh - 28px); margin: auto; padding: 0; overflow: auto; border: 1px solid #d9dcd6; border-radius: 7px; background: var(--color-wedding-paper); color: var(--color-wedding-ink); overscroll-behavior: contain; }
-.dialog button:focus-visible { outline: 2px solid var(--color-wedding-ink); outline-offset: 4px; }
-.dialog button:disabled { opacity: .65; cursor: wait; }
+.dialog :is(.closeDialog, .action):focus-visible { outline: 2px solid var(--color-wedding-ink); outline-offset: 4px; }
+.dialog :is(.closeDialog, .action):disabled { opacity: .65; cursor: wait; }
 .dialog::backdrop { background: #20344280; backdrop-filter: blur(3px); }
 .closeDialog { position: absolute; inset: 10px 10px auto auto; z-index: 1; display: grid; place-items: center; inline-size: 38px; block-size: 38px; padding: 0; border: 1px solid var(--color-wedding-line); border-radius: 50%; background: #fffdf8e8; color: inherit; cursor: pointer; }
 .closeDialog svg { inline-size: 18px; block-size: 18px; stroke-width: 1.4; }
@@ -24,9 +24,18 @@
 .detailPrice .total { font-weight: 600; }
 .detailNote, .feedback { font: 12px/1.65 var(--font-guest); }
 .detailNote { margin: 0 0 16px; }
-.donor { display: grid; gap: 8px; min-inline-size: 0; margin-block-end: 16px; font: 12px/1.5 var(--font-guest); }
-.donor select { inline-size: 100%; min-block-size: 44px; padding: 8px 10px; border: 1px solid var(--color-wedding-line); border-radius: 4px; background: var(--color-wedding-paper); color: inherit; font: inherit; }
-.donor select:focus-visible { outline: 2px solid var(--color-wedding-ink); outline-offset: 2px; }
+.detailContent .donor {
+  --dropdown-border: var(--color-wedding-line);
+  --dropdown-surface: var(--color-wedding-paper);
+  --dropdown-menu-surface: var(--color-wedding-surface);
+  --dropdown-accent: var(--color-wedding-dusty-blue);
+  --dropdown-icon: var(--color-wedding-ink);
+  --dropdown-selected: var(--color-wedding-surface-blue);
+  --dropdown-menu-position: static;
+  --dropdown-menu-gap: .4rem;
+  margin-block-end: 16px;
+  font: 12px/1.5 var(--font-guest);
+}
 .feedback { margin: 16px 0 0; }
 
 @media (min-width: 700px) {
