@@ -5,6 +5,8 @@ import { ModalDialog } from '../../components/ui/ModalDialog';
 import { formatBRL } from '../../lib/formatBRL';
 import { GiftPhoto } from './GuestGiftCard';
 import { readCheckoutAttempt, writeCheckoutAttempt } from './giftCheckoutAttempt';
+import type { GiftCheckoutAttempt } from './giftCheckoutAttempt';
+import type { GuestResponse } from '../invitation/invitation.types';
 import { getGiftCheckoutQuotes, startGiftCheckout } from './guestGifts.api';
 import type { GiftCheckoutOption, GiftCheckoutQuotes, GiftPaymentMethod, GuestGiftResponse } from './guestGifts.types';
 import styles from './GiftDetailsDialog.module.css';
@@ -15,19 +17,21 @@ const methodLabels: Record<GiftPaymentMethod, string> = { PIX: 'Pix', CREDIT_CAR
 
 interface GiftDetailsDialogProps {
   gift: GuestGiftResponse;
+  guests: GuestResponse[];
   onClose: () => void;
   onAccessDenied: (status: 401 | 403) => void;
 }
 
-export function GiftDetailsDialog({ gift, onClose, onAccessDenied }: GiftDetailsDialogProps) {
+export function GiftDetailsDialog({ gift, guests, onClose, onAccessDenied }: GiftDetailsDialogProps) {
   const titleId = useId();
   const [quotes, setQuotes] = useState<QuotesState>({ status: 'loading' });
   const [quoteRequest, setQuoteRequest] = useState(0);
   const [method, setMethod] = useState<GiftPaymentMethod | null>(null);
+  const [donorGuestId, setDonorGuestId] = useState('');
   const [isOpening, setIsOpening] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const inFlight = useRef(false);
-  const keys = useRef(new Map<GiftCheckoutOption['method'], { total: number; id: string }>());
+  const [attempts, setAttempts] = useState<Partial<Record<GiftPaymentMethod, { total: number; attempt: GiftCheckoutAttempt }>>>({});
 
   useEffect(() => {
     const controller = new AbortController();
@@ -45,6 +49,12 @@ export function GiftDetailsDialog({ gift, onClose, onAccessDenied }: GiftDetails
   const options = quotes.status === 'loaded' ? quotes.data.options.filter((option) =>
     quotes.data.available || readCheckoutAttempt(gift.id, option) !== null) : [];
   const selected = options.find((option) => option.method === method) ?? options[0];
+  function savedAttempt(quote: GiftCheckoutOption) {
+    const previous = attempts[quote.method];
+    return previous?.total === quote.totalAmount ? previous.attempt : readCheckoutAttempt(gift.id, quote);
+  }
+
+  const storedAttempt = selected ? savedAttempt(selected) : null;
   const interestFreeInstallments = selected?.interestFreeInstallments ?? 0;
 
   function reloadQuotes() {
@@ -58,19 +68,17 @@ export function GiftDetailsDialog({ gift, onClose, onAccessDenied }: GiftDetails
     setIsOpening(true);
     setCheckoutError(null);
     try {
-      const previous = keys.current.get(quote.method);
-      const requestId = previous?.total === quote.totalAmount
-        ? previous.id
-        : readCheckoutAttempt(gift.id, quote) ?? crypto.randomUUID();
-      keys.current.set(quote.method, { total: quote.totalAmount, id: requestId });
-      writeCheckoutAttempt(gift.id, quote, requestId);
-      const url = await startGiftCheckout(gift.id, quote, requestId);
+      const attempt = savedAttempt(quote)
+        ?? { id: crypto.randomUUID(), donorGuestId: donorGuestId || null };
+      setAttempts((current) => ({ ...current, [quote.method]: { total: quote.totalAmount, attempt } }));
+      writeCheckoutAttempt(gift.id, quote, attempt);
+      const url = await startGiftCheckout(gift.id, quote, attempt);
       window.location.assign(url);
     } catch (error: unknown) {
       const status = isAxiosError(error) ? error.response?.status : undefined;
       if (status === 401 || status === 403) { onAccessDenied(status); return; }
       if (status === 404 || status === 409) {
-        keys.current.delete(quote.method);
+        setAttempts((current) => ({ ...current, [quote.method]: undefined }));
         writeCheckoutAttempt(gift.id, quote, null);
         setCheckoutError('O valor ou a disponibilidade mudou. Confira os dados do presente.');
         reloadQuotes();
@@ -126,6 +134,15 @@ export function GiftDetailsDialog({ gift, onClose, onAccessDenied }: GiftDetails
               {interestFreeInstallments > 1 && `Até ${interestFreeInstallments}x sem juros quando disponível. `}
               O Mercado Pago mostra as opções em até 12x, com juros e total quando aplicáveis, antes de você pagar.
             </p>}
+            {guests.length > 0 && <label className={styles.donor}>
+              Quem envia o presente?
+              <select value={storedAttempt ? storedAttempt.donorGuestId ?? '' : donorGuestId}
+                disabled={isOpening || storedAttempt !== null}
+                onChange={(event) => setDonorGuestId(event.target.value)}>
+                <option value="">Em nome da família</option>
+                {guests.map((guest) => <option key={guest.id} value={guest.id}>{guest.name}</option>)}
+              </select>
+            </label>}
             <button type="button" className={styles.action} disabled={isOpening} aria-busy={isOpening}
               onClick={() => void openCheckout(selected)}>
               {isOpening ? 'Abrindo Mercado Pago…' : checkoutError ? 'Tentar novamente' : 'Pagar pelo Mercado Pago'}

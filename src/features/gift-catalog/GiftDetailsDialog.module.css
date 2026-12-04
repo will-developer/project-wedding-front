@@ -24,6 +24,9 @@
 .detailPrice .total { font-weight: 600; }
 .detailNote, .feedback { font: 12px/1.65 var(--font-guest); }
 .detailNote { margin: 0 0 16px; }
+.donor { display: grid; gap: 8px; min-inline-size: 0; margin-block-end: 16px; font: 12px/1.5 var(--font-guest); }
+.donor select { inline-size: 100%; min-block-size: 44px; padding: 8px 10px; border: 1px solid var(--color-wedding-line); border-radius: 4px; background: var(--color-wedding-paper); color: inherit; font: inherit; }
+.donor select:focus-visible { outline: 2px solid var(--color-wedding-ink); outline-offset: 2px; }
 .feedback { margin: 16px 0 0; }
 
 @media (min-width: 700px) {

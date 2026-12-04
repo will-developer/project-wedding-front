@@ -63,7 +63,9 @@ export function GuestWeddingExperience() {
       return <GuestRsvpPage invitation={access.status === 'ready' ? access.invitation : null} isRestoring={!event && !children} onGuestSaved={handleGuestSaved} onSessionExpired={handleSessionExpired}>{children}</GuestRsvpPage>;
     }
     if (page === 'gifts') {
-      return <GuestGiftCatalogPage isRestoring={!event && !children} canLoadCatalog={event !== null} onAccessDenied={handleCatalogAccessDenied}>{children}</GuestGiftCatalogPage>;
+      return <GuestGiftCatalogPage isRestoring={!event && !children} canLoadCatalog={event !== null}
+        guests={access.status === 'ready' ? access.invitation.guests : []}
+        onAccessDenied={handleCatalogAccessDenied}>{children}</GuestGiftCatalogPage>;
     }
     return <GuestLandingPage event={event} hasResponded={access.status === 'ready' && hasCompletedRsvp(access.invitation.guests)}>{children}</GuestLandingPage>;
   }

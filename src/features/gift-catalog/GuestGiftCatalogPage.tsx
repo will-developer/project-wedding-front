@@ -4,16 +4,18 @@ import type { ReactNode } from 'react';
 import { ArrowDown } from 'lucide-react';
 import { navigateGuestLink } from '../../app/guestNavigation';
 import { GuestGiftCatalog } from './GuestGiftCatalog';
+import type { GuestResponse } from '../invitation/invitation.types';
 import styles from './GuestGiftCatalogPage.module.css';
 
 interface GuestGiftCatalogPageProps {
   isRestoring?: boolean;
   canLoadCatalog?: boolean;
+  guests: GuestResponse[];
   onAccessDenied: (status: 401 | 403) => void;
   children?: ReactNode;
 }
 
-export function GuestGiftCatalogPage({ isRestoring = false, canLoadCatalog = false, onAccessDenied, children }: GuestGiftCatalogPageProps) {
+export function GuestGiftCatalogPage({ isRestoring = false, canLoadCatalog = false, guests, onAccessDenied, children }: GuestGiftCatalogPageProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -39,7 +41,7 @@ export function GuestGiftCatalogPage({ isRestoring = false, canLoadCatalog = fal
         </section>
       }
     >
-      {canLoadCatalog && <GuestGiftCatalog onAccessDenied={onAccessDenied} />}
+      {canLoadCatalog && <GuestGiftCatalog guests={guests} onAccessDenied={onAccessDenied} />}
       {canLoadCatalog && <section className={styles.continueSection} aria-labelledby="continue-title">
         <p className={styles.continueEyebrow}>Tem um lugar esperando por você</p>
         <h2 id="continue-title">Vamos confirmar quem vem?</h2>
