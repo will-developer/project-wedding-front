@@ -1,11 +1,11 @@
 import { useCallback, useId, useState } from 'react';
 import { ArrowLeft, ArrowRight, Gift, Search, Users, X } from 'lucide-react';
 import { ModalDialog } from '../../../components/ui/ModalDialog';
+import { DropdownSelect } from '../../../components/ui/DropdownSelect';
 import { formatBRL } from '../../../lib/formatBRL';
 import { getOverviewFamilies, getOverviewFamily } from './adminOverview.api';
 import type { FamilyFilters, OrderStatus, OverviewData, RsvpStatus } from './adminOverview.types';
 import { useOverviewResource } from './useOverviewResource';
-import { FamilyFilter } from './FamilyFilter';
 import styles from './AdminOverview.module.css';
 
 type AccessDenied = (status: 401 | 403) => void;
@@ -70,8 +70,8 @@ export function FamilyExplorer({ eventId, filters, refresh, overview, onFilter, 
         <input type="search" value={filters.search} maxLength={160} placeholder="Nome da família"
           onChange={(event) => onFilter({ search: event.target.value })} />
       </span></label>
-      <FamilyFilter label="Presente" value={filters.gift} options={giftOptions} onChange={(gift) => onFilter({ gift })} />
-      <FamilyFilter label="Presença de algum membro" value={filters.rsvp} options={rsvpOptions} onChange={(rsvp) => onFilter({ rsvp })} />
+      <DropdownSelect label="Presente" value={filters.gift} options={giftOptions} onChange={(gift) => onFilter({ gift })} />
+      <DropdownSelect label="Presença de algum membro" value={filters.rsvp} options={rsvpOptions} onChange={(rsvp) => onFilter({ rsvp })} />
     </div>
     {overview && overview.contributions.familiesWithPendingOrder > 0 && <div className={styles.quickLinks}>
       <button type="button" onClick={() => onFilter({ gift: 'PENDING' })}>

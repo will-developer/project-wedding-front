@@ -92,22 +92,12 @@
 .familyHeading > span { color: var(--overview-quiet); font-size: .8rem; }
 .filters { display: grid; gap: .75rem; margin-block: 1rem; }
 .filterField { display: grid; align-content: start; gap: .4rem; min-inline-size: 0; font-size: .8rem; font-weight: 600; }
-.filters input, .filterDropdown summary { inline-size: 100%; min-inline-size: 0; min-block-size: 2.75rem; border: 1px solid var(--overview-line); border-radius: .5rem; background: #fbfcfb; color: var(--color-admin-ink); font: inherit; font-weight: 400; }
-.filters input:focus, .filterDropdown[open] summary, .filterDropdown summary:focus-visible {
+.filters input { inline-size: 100%; min-inline-size: 0; min-block-size: 2.75rem; border: 1px solid var(--overview-line); border-radius: .5rem; background: #fbfcfb; color: var(--color-admin-ink); font: inherit; font-weight: 400; }
+.filters input:focus {
   border-color: #66817a;
   outline: none;
   box-shadow: 0 0 0 1px #66817a;
 }
-.filterDropdown { position: relative; min-inline-size: 0; }
-.filterDropdown summary { display: flex; align-items: center; justify-content: space-between; gap: .85rem; padding: .55rem .85rem; cursor: pointer; list-style: none; }
-.filterDropdown summary::-webkit-details-marker { display: none; }
-.filterDropdown summary span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.filterDropdown svg { flex: none; color: #4c665f; }
-.filterDropdown[open] summary svg { transform: rotate(180deg); }
-.filterOptions { position: absolute; z-index: 2; inset: calc(100% + .4rem) 0 auto; display: grid; gap: .15rem; padding: .3rem; border: 1px solid var(--overview-line); border-radius: .6rem; background: white; box-shadow: 0 .45rem 1.25rem #213a3020; }
-.filterOptions button { display: flex; justify-content: space-between; align-items: center; gap: .55rem; min-block-size: 2.5rem; padding: .35rem .6rem; border: 0; border-radius: .3rem; background: transparent; color: inherit; text-align: start; font: inherit; font-weight: 500; cursor: pointer; }
-.filterOptions button:hover, .filterOptions button[aria-pressed="true"] { background: #eaf2ee; }
-.filterOptions button:focus-visible { outline: 1px solid #66817a; outline-offset: -1px; }
 .search { position: relative; }
 .search svg { position: absolute; inset: 50% auto auto .85rem; transform: translateY(-50%); color: var(--overview-quiet); pointer-events: none; }
 .search input { padding-inline: 2.35rem .85rem; }
