@@ -55,6 +55,10 @@
 
   --content-width: 22.5rem;
   --radius-pill: 999px;
+  --field-height: 2.75rem;
+  --field-radius: 0.5rem;
+  --field-padding-inline: 0.875rem;
+  --field-keyboard-surface: #edf1f3;
 }
 
 @media (min-width: 700px) {

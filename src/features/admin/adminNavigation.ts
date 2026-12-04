@@ -3,6 +3,7 @@ import { subscribeToHistory } from '../../app/browserNavigation';
 
 export const adminSections = [
   { id: 'event', path: 'evento', label: 'Seu evento' },
+  { id: 'overview', path: 'visao-geral', label: 'Visão geral' },
   { id: 'guests', path: 'convidados', label: 'Convidados' },
   { id: 'categories', path: 'categorias', label: 'Categorias' },
   { id: 'gifts', path: 'presentes', label: 'Presentes' },

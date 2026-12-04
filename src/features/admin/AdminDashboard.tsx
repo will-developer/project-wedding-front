@@ -11,6 +11,7 @@ import { Gifts } from '../gifts/Gifts';
 import { InviteGroups } from '../invite-groups/InviteGroups';
 import { AdminEventSection } from './AdminEventSection';
 import { AdminSidebar } from './AdminSidebar';
+import { AdminOverview } from './overview/AdminOverview';
 import { adminSections, useAdminSection } from './adminNavigation';
 import type { AdminSection } from './adminNavigation';
 import styles from './AdminDashboard.module.css';
@@ -129,6 +130,7 @@ export function AdminDashboard({ login, signingOut, onLogout, onAccessDenied }: 
 
     const sectionProps = { eventId: event.id, onError: showNotice, onAccessDenied, onSavingChange: setSaving };
     switch (section.id) {
+      case 'overview': return <AdminOverview eventId={event.id} onAccessDenied={onAccessDenied} onNavigate={navigate} />;
       case 'guests': return <InviteGroups {...sectionProps} />;
       case 'categories': return <GiftCategories {...sectionProps} />;
       case 'gifts': return <Gifts {...sectionProps}
@@ -144,7 +146,9 @@ export function AdminDashboard({ login, signingOut, onLogout, onAccessDenied }: 
       }}>Ir para o conteúdo</a>
       <AdminSidebar login={login} section={section.id} hasEvent={event !== null} pending={saving}
         signingOut={signingOut} onNavigate={navigate} onLogout={() => { if (canLeaveSection()) onLogout(); }} />
-      <main ref={main} id="admin-main" tabIndex={-1} className={styles.main} onChangeCapture={markDraft}>
+      <main ref={main} id="admin-main" tabIndex={-1}
+        className={section.id === 'overview' ? `${styles.main} ${styles.wideMain}` : styles.main}
+        onChangeCapture={markDraft}>
         <div key={section.id}>{renderSection()}</div>
       </main>
       {notice?.section === section.id && <Toast message={notice.message} onDismiss={() => setNotice(null)} />}

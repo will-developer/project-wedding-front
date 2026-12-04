@@ -6,12 +6,13 @@ import { groupCatalogGifts } from './catalogGroups';
 import { GiftCategoryShelf } from './GiftCategoryShelf';
 import { GuestGiftCard, ReceivedGiftCard } from './GuestGiftCard';
 import { GiftDetailsDialog } from './GiftDetailsDialog';
+import type { GuestResponse } from '../invitation/invitation.types';
 import type { GuestGiftResponse } from './guestGifts.types';
 import styles from './GuestGiftCatalog.module.css';
 
 type CatalogState = { status: 'loading' } | { status: 'error' } | { status: 'loaded'; gifts: GuestGiftResponse[] };
 
-export function GuestGiftCatalog({ onAccessDenied }: { onAccessDenied: (status: 401 | 403) => void }) {
+export function GuestGiftCatalog({ guests, onAccessDenied }: { guests: GuestResponse[]; onAccessDenied: (status: 401 | 403) => void }) {
   const [state, setState] = useState<CatalogState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const [categoryId, setCategoryId] = useState<string | null>(null);
@@ -80,7 +81,8 @@ export function GuestGiftCatalog({ onAccessDenied }: { onAccessDenied: (status: 
         <span className={styles.unavailableHeading}><span className={styles.unavailableLabel}>Nossa lista de presentes</span><span className={styles.unavailableTitle}>Indisponíveis no momento.</span></span>
         <span className={styles.unavailableCount}>{unavailable.length} {unavailable.length === 1 ? 'presente' : 'presentes'}</span><Plus className={styles.expand} size={16} aria-hidden="true" />
       </summary><ul className={styles.gallery}>{unavailable.map((gift) => <GuestGiftCard key={gift.id} gift={gift} onDetails={setSelectedGift} />)}</ul></details>}
-      {selectedGift && <GiftDetailsDialog key={selectedGift.id} gift={selectedGift} onAccessDenied={onAccessDenied} onClose={() => setSelectedGift(null)} />}
+      {selectedGift && <GiftDetailsDialog key={selectedGift.id} gift={selectedGift} guests={guests}
+        onAccessDenied={onAccessDenied} onClose={() => setSelectedGift(null)} />}
     </>}
   </section>;
 }

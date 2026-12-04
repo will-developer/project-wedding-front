@@ -1,0 +1,77 @@
+.field {
+  display: grid;
+  align-content: start;
+  gap: .4rem;
+  min-inline-size: 0;
+  font-size: .8rem;
+  font-weight: 600;
+}
+
+.dropdown { position: relative; min-inline-size: 0; }
+
+.trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .85rem;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--field-height);
+  padding: .5rem var(--field-padding-inline);
+  border: 1px solid var(--dropdown-border, #d9e1df);
+  border-radius: var(--field-radius);
+  background: var(--dropdown-surface, #fbfcfb);
+  color: inherit;
+  text-align: start;
+  font: inherit;
+  font-weight: 400;
+  list-style: none;
+  cursor: pointer;
+}
+
+.trigger:disabled { opacity: .65; cursor: default; }
+.trigger::-webkit-details-marker { display: none; }
+.trigger span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.field svg { flex: none; color: var(--dropdown-icon, #4c665f); }
+.caret { opacity: .75; }
+
+.trigger:focus, .field .options button:focus { outline: none; }
+.dropdown:not([open]) .trigger:focus-visible span,
+.field .options button:focus-visible span { text-decoration: underline; text-underline-offset: .2em; }
+
+.options {
+  position: var(--dropdown-menu-position, absolute);
+  z-index: 2;
+  inset: calc(100% + .4rem) 0 auto;
+  display: grid;
+  gap: .15rem;
+  max-block-size: 15rem;
+  margin-block-start: var(--dropdown-menu-gap, 0);
+  padding: .3rem;
+  overflow: auto;
+  border: 1px solid var(--dropdown-border, #d9e1df);
+  border-radius: .6rem;
+  background: var(--dropdown-menu-surface, white);
+  box-shadow: 0 .45rem 1.25rem #213a3020;
+}
+
+.field .options button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .55rem;
+  min-inline-size: 0;
+  min-block-size: 2.5rem;
+  padding: .35rem .6rem;
+  border: 0;
+  border-radius: .3rem;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  font: inherit;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.field .options button:hover, .field .options button[aria-pressed="true"] { background: var(--dropdown-selected, #eaf2ee); }
