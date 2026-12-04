@@ -6,6 +6,7 @@ export interface GuestGiftResponse {
   imageUrl: string | null;
   price: number;
   availableQuantity: number;
+  received?: boolean;
 }
 
 export interface GiftCategoryGroup {

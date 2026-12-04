@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Gift } from 'lucide-react';
+import { CircleCheck, Gift } from 'lucide-react';
 import type { GuestGiftResponse } from './guestGifts.types';
 import { formatBRL } from '../../lib/formatBRL';
 import styles from './GuestGiftCatalog.module.css';
@@ -11,6 +11,14 @@ export function GiftPhoto({ gift, className = '' }: { gift: GuestGiftResponse; c
       ? <img src={gift.imageUrl} alt="" width="400" height="400" loading="lazy" decoding="async" referrerPolicy="no-referrer" draggable={false} onError={() => setFailed(true)} />
       : <span className={styles.photoFallback}><Gift size={30} strokeWidth={1} aria-hidden="true" /><span>Imagem em breve</span></span>}
   </span>;
+}
+
+export function ReceivedGiftCard({ gift }: { gift: GuestGiftResponse }) {
+  return <li className={styles.card}>
+    <GiftPhoto gift={gift} />
+    <h3 className={styles.productName}>{gift.name}</h3>
+    <span className={styles.receivedStatus}><CircleCheck size={16} aria-hidden="true" />Já presenteado</span>
+  </li>;
 }
 
 export function GuestGiftCard({ gift, onDetails }: { gift: GuestGiftResponse; onDetails: (gift: GuestGiftResponse) => void }) {
