@@ -80,7 +80,7 @@ export function GiftForm(props: GiftFormProps) {
         <label className={styles.field} htmlFor="gift-description"><span>Descrição <small>(opcional)</small></span><textarea id="gift-description" value={description} onChange={(event) => setDescription(event.target.value)} rows={3} /></label>
         <label className={styles.field} htmlFor="gift-image"><span>Link da imagem <small>(opcional)</small></span><input id="gift-image" name="giftImage" type="url" value={imageUrl} onChange={(event) => setImageUrl(event.target.value)} placeholder="https://" aria-describedby="gift-image-hint" /><small id="gift-image-hint">Use o link direto de uma imagem disponível na internet.</small></label>
         <div className={styles.columns}>
-          <label className={styles.field} htmlFor="gift-price"><span>Preço (R$)</span><NumericFormat
+          <label className={styles.field} htmlFor="gift-price"><span>Valor base do presente (R$)</span><NumericFormat
             id="gift-price" name="giftPrice" inputMode="decimal" value={price}
             valueIsNumericString thousandSeparator="." decimalSeparator="," decimalScale={2}
             fixedDecimalScale allowNegative={false}

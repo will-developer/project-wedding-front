@@ -5,6 +5,7 @@ export interface GuestGiftResponse {
   description: string | null;
   imageUrl: string | null;
   price: number;
+  checkoutOptions?: GiftCheckoutOption[];
   availableQuantity: number;
   received?: boolean;
 }
@@ -18,9 +19,8 @@ export type GiftPaymentMethod = 'PIX' | 'CREDIT_CARD';
 
 export interface GiftCheckoutOption {
   method: GiftPaymentMethod;
-  giftAmount: number;
-  feeAmount: number;
   totalAmount: number;
+  interestFreeInstallments?: number;
 }
 
 export interface GiftCheckoutQuotes {
