@@ -18,6 +18,8 @@ export interface OverviewData {
   };
   contributions: {
     familiesWithGift: number;
+    identifiedDonors: number;
+    paidOrdersWithoutDonor: number;
     familiesWithPendingOrder: number;
     paidOrders: number;
     pendingOrders: number;
@@ -79,6 +81,7 @@ export interface FamilyDetails {
     amount: number;
     createdAt: string;
     gatewayOrderId: string | null;
+    donorName: string | null;
   }[];
   moreOrders: boolean;
 }

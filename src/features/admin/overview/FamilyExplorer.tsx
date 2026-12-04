@@ -135,6 +135,7 @@ export function FamilyOverviewDialog({ eventId, family, onClose, onAccessDenied 
           {result.data.orders.map((order) => <li key={order.itemId}>
             <span><strong>{order.giftName}</strong>
               <small>{orderDate.format(new Date(order.createdAt))}{order.method && ` · ${order.method === 'PIX' ? 'Pix' : 'Cartão'}`}</small>
+              <small>{order.donorName ?? 'Em nome da família'}</small>
               {order.gatewayOrderId && <small className={styles.reference}>{order.gatewayOrderId}</small>}
             </span>
             <span>{formatBRL(order.amount)}<small>{orderLabels[order.status]}</small></span>

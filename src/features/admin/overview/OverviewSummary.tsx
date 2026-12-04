@@ -46,11 +46,13 @@ export function OverviewSummary({ data, onFilter, onFamily, onNavigate }: Overvi
             {attendance.familiesAwaitingReply} famílias com resposta pendente
             <ArrowDownRight size={15} aria-hidden="true" />
           </button>
+          {attendance.partialReplies > 0 && <span>{attendance.partialReplies} com resposta parcial</span>}
         </div>
       </section>
 
       <section className={styles.giving} aria-labelledby="overview-gifts">
         <h2 id="overview-gifts"><Gift size={17} aria-hidden="true" /> Presentes pelo site</h2>
+        <p className={styles.subtle}>{formatCount.format(attendance.families)} famílias convidadas</p>
         <div className={styles.givingRows}>
           <button type="button" onClick={() => onFilter({ gift: 'RECEIVED' })}>
             <span>Famílias que presentearam</span><strong>{formatCount.format(contributions.familiesWithGift)}</strong>
@@ -61,6 +63,18 @@ export function OverviewSummary({ data, onFilter, onFamily, onNavigate }: Overvi
             <ArrowDownRight size={16} aria-hidden="true" />
           </button>
         </div>
+        {contributions.familiesWithPendingOrder > 0 && <button type="button" className={styles.pendingLink}
+          onClick={() => onFilter({ gift: 'PENDING' })}>
+          {formatCount.format(contributions.familiesWithPendingOrder)} aguardando o primeiro pagamento
+          <ArrowDownRight size={15} aria-hidden="true" />
+        </button>}
+        <dl className={styles.donorStats}>
+          <div><dt>Convidados que presentearam</dt><dd>{formatCount.format(contributions.identifiedDonors)}</dd></div>
+          <div><dt>Sem presente atribuído ao nome</dt><dd>{formatCount.format(attendance.invited - contributions.identifiedDonors)}</dd></div>
+        </dl>
+        {contributions.paidOrdersWithoutDonor > 0 && <p className={styles.subtle}>
+          {formatCount.format(contributions.paidOrdersWithoutDonor)} pedidos confirmados em nome da família.
+        </p>}
         <div className={styles.givingFoot}>
           <strong>{formatBRL(contributions.paidOrderAmount)}</strong><span>Valor das ordens confirmadas</span>
         </div>

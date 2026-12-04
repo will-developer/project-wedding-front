@@ -126,3 +126,7 @@
 }
 
 .overview strong, .overview dd, .overview time { font-variant-numeric: tabular-nums; }
+.donorStats { display: grid; gap: 7px; margin: 12px 0 0; font-size: .8rem; }
+.donorStats > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.donorStats dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums; }
+.pendingLink { display: inline-flex; align-items: center; gap: 6px; margin-block-start: 8px; padding: 6px 0; border: 0; background: transparent; color: var(--overview-dark); font: inherit; font-size: .8rem; text-align: start; cursor: pointer; }
