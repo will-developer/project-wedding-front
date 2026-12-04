@@ -45,6 +45,7 @@ export function GiftDetailsDialog({ gift, onClose, onAccessDenied }: GiftDetails
   const options = quotes.status === 'loaded' ? quotes.data.options.filter((option) =>
     quotes.data.available || readCheckoutAttempt(gift.id, option) !== null) : [];
   const selected = options.find((option) => option.method === method) ?? options[0];
+  const interestFreeInstallments = selected?.interestFreeInstallments ?? 0;
 
   function reloadQuotes() {
     setQuotes({ status: 'loading' });
@@ -119,11 +120,12 @@ export function GiftDetailsDialog({ gift, onClose, onAccessDenied }: GiftDetails
               </div>
             </fieldset>
             <dl className={styles.detailPrice} aria-live="polite">
-              <div><dt>Valor do presente</dt><dd>{formatBRL(selected.giftAmount)}</dd></div>
-              <div><dt>Taxa de pagamento</dt><dd>{formatBRL(selected.feeAmount)}</dd></div>
-              <div className={styles.total}><dt>{selected.method === 'PIX' ? 'Total no Pix' : 'Total à vista no cartão'}</dt><dd>{formatBRL(selected.totalAmount)}</dd></div>
+              <div className={styles.total}><dt>{selected.method === 'PIX' ? 'Total no Pix' : 'Total no cartão'}</dt><dd>{formatBRL(selected.totalAmount)}</dd></div>
             </dl>
-            {selected.method === 'CREDIT_CARD' && <p className={styles.detailNote}>O Mercado Pago mostra as parcelas disponíveis e o total com eventuais juros antes de você pagar.</p>}
+            {selected.method === 'CREDIT_CARD' && <p className={styles.detailNote}>
+              {interestFreeInstallments > 1 && `Até ${interestFreeInstallments}x sem juros quando disponível. `}
+              O Mercado Pago mostra as opções em até 12x, com juros e total quando aplicáveis, antes de você pagar.
+            </p>}
             <button type="button" className={styles.action} disabled={isOpening} aria-busy={isOpening}
               onClick={() => void openCheckout(selected)}>
               {isOpening ? 'Abrindo Mercado Pago…' : checkoutError ? 'Tentar novamente' : 'Pagar pelo Mercado Pago'}

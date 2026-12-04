@@ -4,7 +4,7 @@ import { isAxiosError } from 'axios';
 import { getGuestGifts } from './guestGifts.api';
 import { groupCatalogGifts } from './catalogGroups';
 import { GiftCategoryShelf } from './GiftCategoryShelf';
-import { GuestGiftCard } from './GuestGiftCard';
+import { GuestGiftCard, ReceivedGiftCard } from './GuestGiftCard';
 import { GiftDetailsDialog } from './GiftDetailsDialog';
 import type { GuestGiftResponse } from './guestGifts.types';
 import styles from './GuestGiftCatalog.module.css';
@@ -30,14 +30,23 @@ export function GuestGiftCatalog({ onAccessDenied }: { onAccessDenied: (status: 
       if (status === 401 || status === 403) { onAccessDenied(status); return; }
       setState({ status: 'error' });
     });
-    return () => controller.abort();
+    function refreshAfterReturn(event: PageTransitionEvent) {
+      if (event.persisted) setAttempt((value) => value + 1);
+    }
+    window.addEventListener('pageshow', refreshAfterReturn);
+    return () => {
+      controller.abort();
+      window.removeEventListener('pageshow', refreshAfterReturn);
+    };
   }, [attempt, onAccessDenied]);
 
   const groups = state.status === 'loaded' ? groupCatalogGifts(state.gifts) : [];
   const selectedGroup = groups.find((group) => group.category.id === categoryId);
   const visibleGroups = selectedGroup ? [selectedGroup] : groups;
-  const available = visibleGroups.flatMap((group) => group.gifts.filter((gift) => gift.availableQuantity > 0));
-  const unavailable = visibleGroups.flatMap((group) => group.gifts.filter((gift) => gift.availableQuantity === 0));
+  const visibleGifts = visibleGroups.flatMap((group) => group.gifts);
+  const available = visibleGifts.filter((gift) => gift.availableQuantity > 0);
+  const received = visibleGifts.filter((gift) => gift.received);
+  const unavailable = visibleGifts.filter((gift) => gift.availableQuantity === 0 && !gift.received);
 
   useEffect(() => {
     if (categoryId) galleryTitle.current?.focus({ preventScroll: true });
@@ -62,7 +71,11 @@ export function GuestGiftCatalog({ onAccessDenied }: { onAccessDenied: (status: 
         return gifts.length > 0 && <GiftCategoryShelf key={group.category.id} group={{ ...group, gifts }} onViewAll={() => setCategoryId(group.category.id)} onDetails={setSelectedGift} />;
       })}
       </div>
-      {available.length === 0 && <div className={styles.state}><h2>Ainda não há presentes disponíveis aqui.</h2><p>{selectedGroup ? 'Você pode conhecer as outras categorias.' : 'Nossa lista está sendo preparada com carinho.'}</p>{selectedGroup && <button type="button" className={styles.action} onClick={() => setCategoryId(null)}>Ver todas as categorias</button>}</div>}
+      {available.length === 0 && <div className={styles.state}><h2>Não há presentes disponíveis no momento.</h2>{selectedGroup && <button type="button" className={styles.action} onClick={() => setCategoryId(null)}>Ver todas as categorias</button>}</div>}
+      {received.length > 0 && <details className={styles.unavailable} open><summary>
+        <span className={styles.unavailableHeading}><span className={styles.unavailableLabel}>Carinhos que já chegaram</span><span className={styles.unavailableTitle}>Já fazem parte do nosso lar.</span></span>
+        <span className={styles.unavailableCount}>{received.length} {received.length === 1 ? 'presente' : 'presentes'}</span><Plus className={styles.expand} size={16} aria-hidden="true" />
+      </summary><ul className={`${styles.gallery} ${styles.receivedGallery}`}>{received.map((gift) => <ReceivedGiftCard key={gift.id} gift={gift} />)}</ul></details>}
       {unavailable.length > 0 && <details className={styles.unavailable}><summary>
         <span className={styles.unavailableHeading}><span className={styles.unavailableLabel}>Nossa lista de presentes</span><span className={styles.unavailableTitle}>Indisponíveis no momento.</span></span>
         <span className={styles.unavailableCount}>{unavailable.length} {unavailable.length === 1 ? 'presente' : 'presentes'}</span><Plus className={styles.expand} size={16} aria-hidden="true" />
