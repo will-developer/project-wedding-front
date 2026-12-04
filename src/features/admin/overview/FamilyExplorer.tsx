@@ -85,8 +85,10 @@ export function FamilyExplorer({ eventId, filters, refresh, familiesWithPendingO
             {family.paidOrders ? `${family.receivedUnits} ${family.receivedUnits === 1 ? 'presente' : 'presentes'}`
               : family.pendingOrders ? 'Pagamento pendente' : 'Sem presente confirmado'}
           </span>
-          <span className={styles.familyAmount}>{family.paidOrders > 0 ? formatBRL(family.paidOrderAmount) : '—'}</span>
-          <ArrowRight size={16} aria-hidden="true" />
+          <span className={styles.familyTotal}>
+            <span className={styles.familyAmount}>{family.paidOrders > 0 ? formatBRL(family.paidOrderAmount) : '—'}</span>
+            <ArrowRight size={16} aria-hidden="true" />
+          </span>
         </button>
       </li>)}
     </ul>}

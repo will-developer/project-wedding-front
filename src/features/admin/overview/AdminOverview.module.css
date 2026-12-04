@@ -105,9 +105,9 @@
 [data-status="paid"].familyStatus, [data-status="confirmed"].detailStatus, [data-status="PAID"].detailStatus { background: #e3efe6; color: #285444; }
 [data-status="pending"].familyStatus, [data-status="pending"].detailStatus, [data-status="AWAITING_PAYMENT"].detailStatus { background: #f7eed9; color: #694b19; }
 [data-status="declined"].detailStatus, [data-status="CANCELED"].detailStatus, [data-status="REFUNDED"].detailStatus { background: #f7eae8; color: #783f3d; }
-.familyAmount { color: var(--overview-quiet); font-size: .8rem; white-space: nowrap; text-align: end; }
-.familyRow > svg { grid-column: 2; grid-row: 1; }
-.familyRow > svg, .familyAmount { justify-self: end; }
+.familyTotal { display: contents; }
+.familyAmount { justify-self: end; color: var(--overview-quiet); font-size: .8rem; white-space: nowrap; text-align: end; }
+.familyTotal > svg { grid-column: 2; grid-row: 1; justify-self: end; flex: none; }
 .pagination { display: flex; justify-content: space-between; align-items: center; gap: .35rem; margin-block-start: .85rem; font-size: .8rem; }
 .state { margin: 0; padding: 1rem; border: 1px solid var(--overview-line); border-radius: .65rem; color: var(--overview-quiet); font-size: .9rem; }
 .dialog { --overview-line: #d9e1df; --overview-quiet: #52676a; inline-size: min(calc(100% - 1.5rem), 42rem); max-block-size: 90dvh; margin: auto; padding: 0; overflow: hidden; border: 1px solid var(--overview-line); border-radius: .9rem; background: #f4f7f5; color: var(--color-admin-ink); }
@@ -130,8 +130,8 @@
 
 @media (min-width: 37rem) {
   .filters { grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr)); }
-  .familyRow { grid-template-columns: minmax(0, 1fr) minmax(0, 11rem) minmax(6rem, 15%) 1rem; }
-  .familyRow > svg { grid-column: auto; grid-row: auto; }
+  .familyRow { grid-template-columns: minmax(0, 1fr) minmax(0, 11rem) minmax(0, 1fr); }
+  .familyTotal { display: flex; justify-content: flex-end; align-items: center; gap: .8rem; }
 }
 
 @media (min-width: 49rem) {
