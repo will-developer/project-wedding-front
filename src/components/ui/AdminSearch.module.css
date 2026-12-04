@@ -13,17 +13,17 @@
   display: flex;
   align-items: center;
   gap: 0.625rem;
-  min-block-size: 3rem;
-  padding-inline: 0.875rem 0.25rem;
+  min-block-size: var(--field-height);
+  padding-inline: var(--field-padding-inline) 0.25rem;
   border: 1px solid var(--color-admin-control-line);
-  border-radius: 0.75rem;
+  border-radius: var(--field-radius);
   background: var(--color-admin-surface);
 }
 
 .control input {
   flex: 1;
   min-inline-size: 0;
-  min-block-size: 2.75rem;
+  min-block-size: calc(var(--field-height) - 2px);
   padding: 0;
   border: 0;
   background: transparent;
@@ -31,8 +31,8 @@
   font: inherit;
 }
 
-.toolbar .control input:focus-visible { outline: none; }
-.control:focus-within { border-color: var(--color-admin-ink); box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-admin-ink) 12%, transparent); }
+.control input:focus { outline: none; }
+.control:has(input:focus-visible) { background: var(--field-keyboard-surface); }
 .control input::-webkit-search-cancel-button { appearance: none; }
 .control > svg { flex: none; color: var(--color-admin-muted); }
 
@@ -41,7 +41,7 @@
   place-items: center;
   flex: none;
   min-inline-size: 2.75rem;
-  min-block-size: 2.75rem;
+  min-block-size: calc(var(--field-height) - 2px);
   border: 0;
   border-radius: 0.5rem;
   background: transparent;

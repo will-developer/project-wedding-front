@@ -16,10 +16,10 @@
   gap: .85rem;
   inline-size: 100%;
   min-inline-size: 0;
-  min-block-size: 2.75rem;
-  padding: .55rem .85rem;
+  min-block-size: var(--field-height);
+  padding: .5rem var(--field-padding-inline);
   border: 1px solid var(--dropdown-border, #d9e1df);
-  border-radius: .5rem;
+  border-radius: var(--field-radius);
   background: var(--dropdown-surface, #fbfcfb);
   color: inherit;
   text-align: start;
@@ -33,13 +33,11 @@
 .trigger::-webkit-details-marker { display: none; }
 .trigger span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .field svg { flex: none; color: var(--dropdown-icon, #4c665f); }
-.dropdown[open] .trigger svg { transform: rotate(180deg); }
+.caret { opacity: .75; }
 
-.dropdown[open] .trigger, .trigger:focus-visible {
-  border-color: var(--dropdown-accent, #66817a);
-  outline: none;
-  box-shadow: 0 0 0 1px var(--dropdown-accent, #66817a);
-}
+.trigger:focus, .field .options button:focus { outline: none; }
+.dropdown:not([open]) .trigger:focus-visible span,
+.field .options button:focus-visible span { text-decoration: underline; text-underline-offset: .2em; }
 
 .options {
   position: var(--dropdown-menu-position, absolute);
@@ -77,4 +75,3 @@
 }
 
 .field .options button:hover, .field .options button[aria-pressed="true"] { background: var(--dropdown-selected, #eaf2ee); }
-.field .options button:focus-visible { outline: 1px solid var(--dropdown-accent, #66817a); outline-offset: -1px; }

@@ -34,7 +34,7 @@ export function DropdownSelect<Value extends string>({ label, options, value, on
   return <div className={className ? `${styles.field} ${className}` : styles.field}>
     <span id={`${id}-label`}>{label}</span>
     {disabled ? <button type="button" className={styles.trigger} disabled aria-labelledby={`${id}-label ${id}-value`}>
-      <span id={`${id}-value`}>{visibleValue}</span><ChevronDown size={16} aria-hidden="true" />
+      <span id={`${id}-value`}>{visibleValue}</span>
     </button> : <details ref={details} className={styles.dropdown}
       onBlur={(event) => {
         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
@@ -47,7 +47,7 @@ export function DropdownSelect<Value extends string>({ label, options, value, on
       }}>
       <summary ref={summary} className={styles.trigger} aria-labelledby={`${id}-label ${id}-value`}>
         <span id={`${id}-value`}>{visibleValue}</span>
-        <ChevronDown size={16} aria-hidden="true" />
+        <ChevronDown className={styles.caret} size={14} strokeWidth={1.5} aria-hidden="true" />
       </summary>
       <div className={styles.options} role="group" aria-labelledby={`${id}-label`}>
         {options.map(([key, text]) => <button key={key} type="button" aria-pressed={key === value}
