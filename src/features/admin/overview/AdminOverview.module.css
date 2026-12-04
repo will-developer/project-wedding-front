@@ -84,6 +84,7 @@
 .operationList small, .familyRow small, .dialogList small { display: block; margin-block-start: .2rem; color: var(--overview-quiet); font-size: .75rem; }
 .stockItem > span:last-child, .amount { flex: none; font-size: .77rem; }
 
+.familyHeading { padding-block-end: .85rem; border-block-end: 1px solid var(--overview-line); }
 .familyHeading h2 { margin: 0; font-size: clamp(1.4rem, 3vw, 1.8rem); font-weight: 650; letter-spacing: -.045em; scroll-margin-block-start: 1rem; }
 .familyHeading h2:focus { outline: none; }
 .familyHeading > span { color: var(--overview-quiet); font-size: .8rem; }
