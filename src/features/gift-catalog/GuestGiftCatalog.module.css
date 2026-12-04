@@ -55,6 +55,10 @@
 .expand { flex: none; margin-inline-start: 2px; }
 .unavailable[open] .expand { transform: rotate(45deg); }
 .unavailable .gallery { margin-block-start: 26px; }
+@media (width < 700px) {
+  .gallery:has(.pricing) { row-gap: 0; }
+  .gallery .card:has(.pricing) { display: grid; grid-row: span 4; padding-block-end: 30px; }
+}
 @media (min-width: 700px) {
   .catalog { inline-size: 88%; padding-block-start: 26px; border-block-start: 0; }
   .products { margin-block-start: 32px; }
