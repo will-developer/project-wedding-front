@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Search, X } from 'lucide-react';
 import { ModalDialog } from '../../../components/ui/ModalDialog';
 import { formatBRL } from '../../../lib/formatBRL';
 import { getOverviewFamilies, getOverviewFamily } from './adminOverview.api';
-import type { FamilyFilters, OrderStatus, RsvpStatus } from './adminOverview.types';
+import type { FamilyFilters, OrderStatus, OverviewData, RsvpStatus } from './adminOverview.types';
 import { useOverviewResource } from './useOverviewResource';
 import styles from './AdminOverview.module.css';
 
@@ -18,6 +18,7 @@ interface FamilyExplorerProps {
   eventId: string;
   filters: FamilyFilters;
   refresh: number;
+  overview?: OverviewData;
   onFilter: (filters: Partial<FamilyFilters>) => void;
   onFamily: (id: string, name: string) => void;
   onAccessDenied: AccessDenied;
@@ -33,7 +34,7 @@ const orderDate = new Intl.DateTimeFormat('pt-BR', {
   dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo',
 });
 
-export function FamilyExplorer({ eventId, filters, refresh, onFilter, onFamily, onAccessDenied }: FamilyExplorerProps) {
+export function FamilyExplorer({ eventId, filters, refresh, overview, onFilter, onFamily, onAccessDenied }: FamilyExplorerProps) {
   const [retry, setRetry] = useState(0);
   const load = useCallback((signal: AbortSignal) => getOverviewFamilies(eventId, filters, signal), [eventId, filters]);
   const result = useOverviewResource(load, onAccessDenied, refresh + retry);
@@ -45,6 +46,15 @@ export function FamilyExplorer({ eventId, filters, refresh, onFilter, onFamily, 
       <h2 id="overview-families" tabIndex={-1}>Presentes por família</h2>
       {data && <span>{data.total} {data.total === 1 ? 'família' : 'famílias'}</span>}
     </header>
+    {overview && <div className={styles.donorSummary}>
+      <dl className={styles.donorStats}>
+        <div><dt>Convidados que presentearam</dt><dd>{overview.contributions.identifiedDonors}</dd></div>
+        <div><dt>Sem presente atribuído ao nome</dt><dd>{overview.attendance.invited - overview.contributions.identifiedDonors}</dd></div>
+      </dl>
+      {overview.contributions.paidOrdersWithoutDonor > 0 && <p className={styles.subtle}>
+        {overview.contributions.paidOrdersWithoutDonor} pedidos confirmados sem convidado identificado.
+      </p>}
+    </div>}
     <div className={styles.filters}>
       <label><span>Buscar família</span><span className={styles.search}>
         <Search size={16} aria-hidden="true" />
@@ -70,6 +80,13 @@ export function FamilyExplorer({ eventId, filters, refresh, onFilter, onFamily, 
         </select>
       </label>
     </div>
+    {overview && overview.contributions.familiesWithPendingOrder > 0 && <div className={styles.quickLinks}>
+      <button type="button" onClick={() => onFilter({ gift: 'PENDING' })}>
+        {overview.contributions.familiesWithPendingOrder} {overview.contributions.familiesWithPendingOrder === 1
+          ? 'família aguarda o primeiro pagamento' : 'famílias aguardam o primeiro pagamento'}
+        <ArrowRight size={15} aria-hidden="true" />
+      </button>
+    </div>}
     {result.status === 'loading' && <p className={styles.state} role="status">Carregando famílias…</p>}
     {result.status === 'error' && <div className={styles.state} role="alert">
       Não foi possível carregar as famílias. <button type="button" onClick={() => setRetry((value) => value + 1)}>Tentar novamente</button>

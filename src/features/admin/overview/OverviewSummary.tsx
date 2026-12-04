@@ -1,21 +1,59 @@
 import type { MouseEvent } from 'react';
-import { ArrowDownRight, CircleAlert, Gift, Package, Users } from 'lucide-react';
+import { ArrowDownRight, CircleAlert, Gift, Package, Users, Wallet } from 'lucide-react';
 import { formatBRL } from '../../../lib/formatBRL';
 import type { FamilyFilters, OverviewData } from './adminOverview.types';
 import styles from './AdminOverview.module.css';
 
 const formatCount = new Intl.NumberFormat('pt-BR');
 
-interface OverviewSummaryProps {
-  data: OverviewData;
-  onFilter: (filters: Partial<FamilyFilters>) => void;
-  onFamily: (id: string, name: string) => void;
-  onNavigate: (event: MouseEvent<HTMLAnchorElement>) => void;
+type ApplyFilter = (filters: Partial<FamilyFilters>) => void;
+
+export function OverviewSummary({ data, onFilter }: { data: OverviewData; onFilter: ApplyFilter }) {
+  const { attendance, contributions } = data;
+  const withoutGift = attendance.families - contributions.familiesWithGift;
+  return <div className={styles.summaryGrid}>
+    <section className={`${styles.summaryTile} ${styles.giving}`} aria-labelledby="overview-gifts">
+      <h2 id="overview-gifts"><Gift size={18} aria-hidden="true" /> Famílias e presentes</h2>
+      <p className={styles.headline}>
+        <strong>{formatCount.format(contributions.familiesWithGift)}</strong>
+        <span>de {formatCount.format(attendance.families)} famílias presentearam</span>
+      </p>
+      <div className={styles.quickLinks}>
+        <button type="button" onClick={() => onFilter({ gift: 'RECEIVED' })}>
+          Ver confirmados <ArrowDownRight size={15} aria-hidden="true" />
+        </button>
+        <button type="button" onClick={() => onFilter({ gift: 'WITHOUT_CONFIRMED' })}>
+          {formatCount.format(withoutGift)} sem presente confirmado <ArrowDownRight size={15} aria-hidden="true" />
+        </button>
+      </div>
+    </section>
+    <section className={styles.summaryTile} aria-labelledby="overview-attendance">
+      <h2 id="overview-attendance"><Users size={18} aria-hidden="true" /> Presença</h2>
+      <p className={styles.headline}>
+        <strong>{formatCount.format(attendance.confirmed)}</strong>
+        <span>de {formatCount.format(attendance.invited)} convidados confirmados</span>
+      </p>
+      <div className={styles.quickLinks}>
+        <button type="button" onClick={() => onFilter({ rsvp: 'PENDING' })}>
+          {formatCount.format(attendance.familiesAwaitingReply)} famílias com resposta pendente
+          <ArrowDownRight size={15} aria-hidden="true" />
+        </button>
+      </div>
+    </section>
+    <section className={styles.summaryTile} aria-labelledby="overview-amount">
+      <h2 id="overview-amount"><Wallet size={18} aria-hidden="true" /> Valor dos pedidos</h2>
+      <p className={styles.headline}><strong className={styles.moneyTotal}>{formatBRL(contributions.paidOrderAmount)}</strong></p>
+      <p className={styles.subtle}>{formatCount.format(contributions.paidOrders)} pedidos confirmados</p>
+    </section>
+  </div>;
 }
 
-export function OverviewSummary({ data, onFilter, onFamily, onNavigate }: OverviewSummaryProps) {
+export function OverviewOperations({ data, onFamily, onNavigate }: {
+  data: OverviewData;
+  onFamily: (id: string, name: string) => void;
+  onNavigate: (event: MouseEvent<HTMLAnchorElement>) => void;
+}) {
   const { attendance, contributions, inventory } = data;
-  const withoutGift = attendance.families - contributions.familiesWithGift;
   const rsvp = [
     { label: 'Confirmados', count: attendance.confirmed, className: styles.confirmed },
     { label: 'Pendentes', count: attendance.pending, className: styles.pending },
@@ -23,65 +61,7 @@ export function OverviewSummary({ data, onFilter, onFamily, onNavigate }: Overvi
     { label: 'Expirados', count: attendance.expired, className: styles.expired },
   ];
 
-  return <>
-    <div className={styles.summaryGrid}>
-      <section className={styles.attendance} aria-labelledby="overview-attendance">
-        <h2 id="overview-attendance"><Users size={17} aria-hidden="true" /> Presença</h2>
-        <p className={styles.attendanceTotal}>
-          <strong>{formatCount.format(attendance.confirmed)}</strong>
-          <span>de {formatCount.format(attendance.invited)} convidados confirmados</span>
-        </p>
-        <div className={styles.rsvpBar} aria-hidden="true">
-          {rsvp.filter(({ count }) => count > 0).map(({ label, count, className }) =>
-            <span key={label} className={className} style={{ flexGrow: count }} />)}
-        </div>
-        <dl className={styles.rsvpLegend}>
-          {rsvp.map(({ label, count, className }) => (
-            <div key={label}><dt><span className={className} />{label}</dt><dd>{formatCount.format(count)}</dd></div>
-          ))}
-        </dl>
-        <div className={styles.attendanceFoot}>
-          <span>{attendance.confirmedAdults} adultos · {attendance.confirmedChildren} crianças</span>
-          <button type="button" onClick={() => onFilter({ rsvp: 'PENDING' })}>
-            {attendance.familiesAwaitingReply} famílias com resposta pendente
-            <ArrowDownRight size={15} aria-hidden="true" />
-          </button>
-          {attendance.partialReplies > 0 && <span>{attendance.partialReplies} com resposta parcial</span>}
-        </div>
-      </section>
-
-      <section className={styles.giving} aria-labelledby="overview-gifts">
-        <h2 id="overview-gifts"><Gift size={17} aria-hidden="true" /> Presentes pelo site</h2>
-        <p className={styles.subtle}>{formatCount.format(attendance.families)} famílias convidadas</p>
-        <div className={styles.givingRows}>
-          <button type="button" onClick={() => onFilter({ gift: 'RECEIVED' })}>
-            <span>Famílias que presentearam</span><strong>{formatCount.format(contributions.familiesWithGift)}</strong>
-            <ArrowDownRight size={16} aria-hidden="true" />
-          </button>
-          <button type="button" onClick={() => onFilter({ gift: 'WITHOUT_CONFIRMED' })}>
-            <span>Sem presente confirmado</span><strong>{formatCount.format(withoutGift)}</strong>
-            <ArrowDownRight size={16} aria-hidden="true" />
-          </button>
-        </div>
-        {contributions.familiesWithPendingOrder > 0 && <button type="button" className={styles.pendingLink}
-          onClick={() => onFilter({ gift: 'PENDING' })}>
-          {formatCount.format(contributions.familiesWithPendingOrder)} aguardando o primeiro pagamento
-          <ArrowDownRight size={15} aria-hidden="true" />
-        </button>}
-        <dl className={styles.donorStats}>
-          <div><dt>Convidados que presentearam</dt><dd>{formatCount.format(contributions.identifiedDonors)}</dd></div>
-          <div><dt>Sem presente atribuído ao nome</dt><dd>{formatCount.format(attendance.invited - contributions.identifiedDonors)}</dd></div>
-        </dl>
-        {contributions.paidOrdersWithoutDonor > 0 && <p className={styles.subtle}>
-          {formatCount.format(contributions.paidOrdersWithoutDonor)} pedidos confirmados em nome da família.
-        </p>}
-        <div className={styles.givingFoot}>
-          <strong>{formatBRL(contributions.paidOrderAmount)}</strong><span>Valor das ordens confirmadas</span>
-        </div>
-      </section>
-    </div>
-
-    <div className={styles.operations}>
+  return <aside className={styles.operations} aria-label="Acompanhamento">
       <section className={styles.panel} aria-labelledby="overview-attention">
         <header><h2 id="overview-attention"><CircleAlert size={17} aria-hidden="true" /> Pagamentos</h2></header>
         <dl className={styles.stats}>
@@ -105,6 +85,20 @@ export function OverviewSummary({ data, onFilter, onFamily, onNavigate }: Overvi
         </ul>}
         {data.attention.length === 0 && <p className={styles.subtle}>Nenhum pagamento pendente ou estornado.</p>}
       </section>
+      <section className={styles.panel} aria-labelledby="overview-rsvp">
+        <h2 id="overview-rsvp"><Users size={17} aria-hidden="true" /> Respostas dos convidados</h2>
+        <div className={styles.rsvpBar} aria-hidden="true">
+          {rsvp.filter(({ count }) => count > 0).map(({ label, count, className }) =>
+            <span key={label} className={className} style={{ flexGrow: count }} />)}
+        </div>
+        <dl className={styles.rsvpLegend}>
+          {rsvp.map(({ label, count, className }) => (
+            <div key={label}><dt><span className={className} />{label}</dt><dd>{formatCount.format(count)}</dd></div>
+          ))}
+        </dl>
+        <p className={styles.subtle}>{attendance.confirmedAdults} adultos · {attendance.confirmedChildren} crianças confirmadas</p>
+        {attendance.partialReplies > 0 && <p className={styles.subtle}>{attendance.partialReplies} famílias com resposta parcial</p>}
+      </section>
       <section className={styles.panel} aria-labelledby="overview-stock">
         <header>
           <h2 id="overview-stock"><Package size={17} aria-hidden="true" /> Estoque</h2>
@@ -126,6 +120,5 @@ export function OverviewSummary({ data, onFilter, onFamily, onNavigate }: Overvi
           {inventory.activeGifts ? 'Os presentes ativos têm mais de uma unidade disponível.' : 'Nenhum presente ativo no catálogo.'}
         </p>}
       </section>
-    </div>
-  </>;
+  </aside>;
 }

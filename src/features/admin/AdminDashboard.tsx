@@ -146,7 +146,9 @@ export function AdminDashboard({ login, signingOut, onLogout, onAccessDenied }: 
       }}>Ir para o conteúdo</a>
       <AdminSidebar login={login} section={section.id} hasEvent={event !== null} pending={saving}
         signingOut={signingOut} onNavigate={navigate} onLogout={() => { if (canLeaveSection()) onLogout(); }} />
-      <main ref={main} id="admin-main" tabIndex={-1} className={styles.main} onChangeCapture={markDraft}>
+      <main ref={main} id="admin-main" tabIndex={-1}
+        className={section.id === 'overview' ? `${styles.main} ${styles.wideMain}` : styles.main}
+        onChangeCapture={markDraft}>
         <div key={section.id}>{renderSection()}</div>
       </main>
       {notice?.section === section.id && <Toast message={notice.message} onDismiss={() => setNotice(null)} />}

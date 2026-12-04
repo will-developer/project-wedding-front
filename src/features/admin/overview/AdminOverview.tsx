@@ -6,7 +6,7 @@ import { getOverview } from './adminOverview.api';
 import type { FamilyFilters } from './adminOverview.types';
 import { FamilyExplorer, FamilyOverviewDialog } from './FamilyExplorer';
 import type { SelectedFamily } from './FamilyExplorer';
-import { OverviewSummary } from './OverviewSummary';
+import { OverviewOperations, OverviewSummary } from './OverviewSummary';
 import { useOverviewResource } from './useOverviewResource';
 import styles from './AdminOverview.module.css';
 
@@ -47,11 +47,14 @@ export function AdminOverview({ eventId, onAccessDenied, onNavigate }: AdminOver
       </div>} />
     {result.status === 'loading' && <p className={styles.state} role="status">Carregando o resumo…</p>}
     {result.status === 'error' && <p className={styles.state} role="alert">Não foi possível carregar o resumo. Use Atualizar para tentar novamente.</p>}
-    {result.status === 'ready' && <OverviewSummary data={result.data} onFilter={filterFromSummary}
-      onFamily={openFamily} onNavigate={onNavigate} />}
-    <FamilyExplorer eventId={eventId} filters={filters} refresh={refresh}
-      onFilter={(next) => setFilters((current) => ({ ...current, page: 0, ...next }))}
-      onFamily={openFamily} onAccessDenied={onAccessDenied} />
+    {result.status === 'ready' && <OverviewSummary data={result.data} onFilter={filterFromSummary} />}
+    <div className={result.status === 'ready' ? styles.workspace : undefined}>
+      <FamilyExplorer eventId={eventId} filters={filters} refresh={refresh}
+        overview={result.status === 'ready' ? result.data : undefined}
+        onFilter={(next) => setFilters((current) => ({ ...current, page: 0, ...next }))}
+        onFamily={openFamily} onAccessDenied={onAccessDenied} />
+      {result.status === 'ready' && <OverviewOperations data={result.data} onFamily={openFamily} onNavigate={onNavigate} />}
+    </div>
     {family && <FamilyOverviewDialog eventId={eventId} family={family} onAccessDenied={onAccessDenied}
       onClose={() => setFamily(null)} />}
   </div>;
