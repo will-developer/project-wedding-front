@@ -35,7 +35,7 @@ export function OverviewSummary({ data, onFilter }: { data: OverviewData; onFilt
       </p>
       <div className={styles.quickLinks}>
         <button type="button" onClick={() => onFilter({ rsvp: 'PENDING' })}>
-          {formatCount.format(attendance.familiesAwaitingReply)} famílias com resposta pendente
+          {formatCount.format(attendance.familiesAwaitingReply)} {attendance.familiesAwaitingReply === 1 ? 'família com resposta pendente' : 'famílias com resposta pendente'}
           <ArrowDownRight size={15} aria-hidden="true" />
         </button>
       </div>
@@ -43,7 +43,7 @@ export function OverviewSummary({ data, onFilter }: { data: OverviewData; onFilt
     <section className={styles.summaryTile} aria-labelledby="overview-amount">
       <h2 id="overview-amount"><Wallet size={18} aria-hidden="true" /> Valor dos pedidos</h2>
       <p className={styles.headline}><strong className={styles.moneyTotal}>{formatBRL(contributions.paidOrderAmount)}</strong></p>
-      <p className={styles.subtle}>{formatCount.format(contributions.paidOrders)} pedidos confirmados</p>
+      <p className={styles.subtle}>{formatCount.format(contributions.paidOrders)} {contributions.paidOrders === 1 ? 'pedido confirmado' : 'pedidos confirmados'}</p>
     </section>
   </div>;
 }
@@ -62,6 +62,20 @@ export function OverviewOperations({ data, onFamily, onNavigate }: {
   ];
 
   return <aside className={styles.operations} aria-label="Acompanhamento">
+      <section className={styles.panel} aria-labelledby="overview-rsvp">
+        <h2 id="overview-rsvp"><Users size={17} aria-hidden="true" /> Respostas dos convidados</h2>
+        <div className={styles.rsvpBar} aria-hidden="true">
+          {rsvp.filter(({ count }) => count > 0).map(({ label, count, className }) =>
+            <span key={label} className={className} style={{ flexGrow: count }} />)}
+        </div>
+        <dl className={styles.rsvpLegend}>
+          {rsvp.map(({ label, count, className }) => (
+            <div key={label}><dt><span className={className} />{label}</dt><dd>{formatCount.format(count)}</dd></div>
+          ))}
+        </dl>
+        <p className={styles.subtle}>{attendance.confirmedAdults} {attendance.confirmedAdults === 1 ? 'adulto' : 'adultos'} · {attendance.confirmedChildren} {attendance.confirmedChildren === 1 ? 'criança' : 'crianças'}</p>
+        {attendance.partialReplies > 0 && <p className={styles.subtle}>{attendance.partialReplies} famílias com resposta parcial</p>}
+      </section>
       <section className={styles.panel} aria-labelledby="overview-attention">
         <header><h2 id="overview-attention"><CircleAlert size={17} aria-hidden="true" /> Pagamentos</h2></header>
         <dl className={styles.stats}>
@@ -84,20 +98,6 @@ export function OverviewOperations({ data, onFamily, onNavigate }: {
           </li>)}
         </ul>}
         {data.attention.length === 0 && <p className={styles.subtle}>Nenhum pagamento pendente ou estornado.</p>}
-      </section>
-      <section className={styles.panel} aria-labelledby="overview-rsvp">
-        <h2 id="overview-rsvp"><Users size={17} aria-hidden="true" /> Respostas dos convidados</h2>
-        <div className={styles.rsvpBar} aria-hidden="true">
-          {rsvp.filter(({ count }) => count > 0).map(({ label, count, className }) =>
-            <span key={label} className={className} style={{ flexGrow: count }} />)}
-        </div>
-        <dl className={styles.rsvpLegend}>
-          {rsvp.map(({ label, count, className }) => (
-            <div key={label}><dt><span className={className} />{label}</dt><dd>{formatCount.format(count)}</dd></div>
-          ))}
-        </dl>
-        <p className={styles.subtle}>{attendance.confirmedAdults} adultos · {attendance.confirmedChildren} crianças confirmadas</p>
-        {attendance.partialReplies > 0 && <p className={styles.subtle}>{attendance.partialReplies} famílias com resposta parcial</p>}
       </section>
       <section className={styles.panel} aria-labelledby="overview-stock">
         <header>

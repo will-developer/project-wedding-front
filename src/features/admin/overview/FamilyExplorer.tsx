@@ -1,10 +1,11 @@
 import { useCallback, useId, useState } from 'react';
-import { ArrowLeft, ArrowRight, Search, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Gift, Search, Users, X } from 'lucide-react';
 import { ModalDialog } from '../../../components/ui/ModalDialog';
 import { formatBRL } from '../../../lib/formatBRL';
 import { getOverviewFamilies, getOverviewFamily } from './adminOverview.api';
 import type { FamilyFilters, OrderStatus, OverviewData, RsvpStatus } from './adminOverview.types';
 import { useOverviewResource } from './useOverviewResource';
+import { FamilyFilter } from './FamilyFilter';
 import styles from './AdminOverview.module.css';
 
 type AccessDenied = (status: 401 | 403) => void;
@@ -30,6 +31,14 @@ const orderLabels: Record<OrderStatus, string> = {
 const rsvpLabels: Record<RsvpStatus, string> = {
   pending: 'Pendente', confirmed: 'Confirmado', declined: 'Recusado', expired: 'Expirado',
 };
+const giftOptions = [
+  ['ALL', 'Todos os estados'], ['RECEIVED', 'Confirmado'], ['WITHOUT_CONFIRMED', 'Sem presente confirmado'],
+  ['PENDING', 'Pagamento pendente'], ['NONE', 'Sem pedido confirmado ou pendente'],
+] as const satisfies ReadonlyArray<readonly [FamilyFilters['gift'], string]>;
+const rsvpOptions = [
+  ['ALL', 'Todos os estados'], ['CONFIRMED', 'Confirmada'], ['PENDING', 'Pendente'],
+  ['DECLINED', 'Recusada'], ['EXPIRED', 'Expirada'],
+] as const satisfies ReadonlyArray<readonly [FamilyFilters['rsvp'], string]>;
 const orderDate = new Intl.DateTimeFormat('pt-BR', {
   dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo',
 });
@@ -48,37 +57,21 @@ export function FamilyExplorer({ eventId, filters, refresh, overview, onFilter, 
     </header>
     {overview && <div className={styles.donorSummary}>
       <dl className={styles.donorStats}>
-        <div><dt>Convidados que presentearam</dt><dd>{overview.contributions.identifiedDonors}</dd></div>
-        <div><dt>Sem presente atribuído ao nome</dt><dd>{overview.attendance.invited - overview.contributions.identifiedDonors}</dd></div>
+        <div><dt>Convidados identificados em pedidos pagos</dt><dd>{overview.contributions.identifiedDonors}</dd></div>
+        <div><dt>Pedidos pagos sem identificação individual</dt><dd>{overview.contributions.paidOrdersWithoutDonor}</dd></div>
       </dl>
       {overview.contributions.paidOrdersWithoutDonor > 0 && <p className={styles.subtle}>
-        {overview.contributions.paidOrdersWithoutDonor} pedidos confirmados sem convidado identificado.
+        Presentes em nome da família e pedidos antigos sem nome continuam na contagem familiar.
       </p>}
     </div>}
     <div className={styles.filters}>
-      <label><span>Buscar família</span><span className={styles.search}>
+      <label className={styles.filterField}><span>Buscar família</span><span className={styles.search}>
         <Search size={16} aria-hidden="true" />
         <input type="search" value={filters.search} maxLength={160} placeholder="Nome da família"
           onChange={(event) => onFilter({ search: event.target.value })} />
       </span></label>
-      <label><span>Presente</span>
-        <select value={filters.gift} onChange={(event) => onFilter({ gift: event.target.value as FamilyFilters['gift'] })}>
-          <option value="ALL">Todos os estados</option>
-          <option value="RECEIVED">Confirmado</option>
-          <option value="WITHOUT_CONFIRMED">Sem presente confirmado</option>
-          <option value="PENDING">Pagamento pendente</option>
-          <option value="NONE">Sem pedido confirmado ou pendente</option>
-        </select>
-      </label>
-      <label><span>Presença de algum membro</span>
-        <select value={filters.rsvp} onChange={(event) => onFilter({ rsvp: event.target.value as FamilyFilters['rsvp'] })}>
-          <option value="ALL">Todos os estados</option>
-          <option value="CONFIRMED">Confirmada</option>
-          <option value="PENDING">Pendente</option>
-          <option value="DECLINED">Recusada</option>
-          <option value="EXPIRED">Expirada</option>
-        </select>
-      </label>
+      <FamilyFilter label="Presente" value={filters.gift} options={giftOptions} onChange={(gift) => onFilter({ gift })} />
+      <FamilyFilter label="Presença de algum membro" value={filters.rsvp} options={rsvpOptions} onChange={(rsvp) => onFilter({ rsvp })} />
     </div>
     {overview && overview.contributions.familiesWithPendingOrder > 0 && <div className={styles.quickLinks}>
       <button type="button" onClick={() => onFilter({ gift: 'PENDING' })}>
@@ -97,7 +90,7 @@ export function FamilyExplorer({ eventId, filters, refresh, overview, onFilter, 
         <button className={styles.familyRow} type="button" onClick={() => onFamily(family.id, family.name)}>
           <span className={styles.familyName}><strong>{family.name}</strong>
             <small>{family.confirmed} de {family.members} confirmados</small></span>
-          <span className={family.paidOrders ? styles.receivedBadge : styles.statusBadge}>
+          <span className={styles.familyStatus} data-status={family.paidOrders ? 'paid' : family.pendingOrders ? 'pending' : 'none'}>
             {family.paidOrders ? `${family.receivedUnits} ${family.receivedUnits === 1 ? 'presente' : 'presentes'}`
               : family.pendingOrders ? 'Pagamento pendente' : 'Sem presente confirmado'}
           </span>
@@ -129,36 +122,42 @@ export function FamilyOverviewDialog({ eventId, family, onClose, onAccessDenied 
   return <ModalDialog className={styles.dialog} aria-labelledby={id}
     onCancel={(event) => { event.preventDefault(); onClose(); }}
     onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <header className={styles.dialogHeader}>
+      <h2 id={id}>{family.name}</h2>
+      <button type="button" onClick={onClose} aria-label="Fechar detalhes"><X size={19} aria-hidden="true" /></button>
+    </header>
     <div className={styles.dialogBody}>
-      <header><h2 id={id}>{family.name}</h2>
-        <button type="button" onClick={onClose} aria-label="Fechar detalhes"><X size={18} aria-hidden="true" /></button>
-      </header>
       {result.status === 'loading' && <p role="status">Carregando detalhes…</p>}
       {result.status === 'error' && <p role="alert">
         Não foi possível carregar os detalhes. <button type="button" onClick={() => setRetry((value) => value + 1)}>Tentar novamente</button>
       </p>}
       {result.status === 'ready' && <>
-        <h3>Convidados</h3>
-        {result.data.members.length === 0 && <p>Nenhum membro neste convite.</p>}
-        <ul className={styles.dialogList}>
+        <section className={styles.dialogSection} aria-labelledby={`${id}-guests`}>
+          <h3 id={`${id}-guests`}><Users size={17} aria-hidden="true" /> Convidados <span>{result.data.members.length}</span></h3>
+          {result.data.members.length === 0 ? <p>Nenhum membro neste convite.</p> : <ul className={styles.dialogList}>
           {result.data.members.map((member) => <li key={member.id}>
-            <span>{member.name}{member.child && <small>Criança</small>}</span>
-            <span>{rsvpLabels[member.rsvpStatus]}</span>
+            <span><strong>{member.name}</strong>{member.child && <small>Criança</small>}</span>
+            <span className={styles.detailStatus} data-status={member.rsvpStatus}>{rsvpLabels[member.rsvpStatus]}</span>
           </li>)}
-        </ul>
-        <h3>Pedidos de presente</h3>
-        {result.data.orders.length === 0 && <p>Nenhum pedido registrado para esta família.</p>}
-        <ul className={styles.dialogList}>
+          </ul>}
+        </section>
+        <section className={styles.dialogSection} aria-labelledby={`${id}-orders`}>
+          <h3 id={`${id}-orders`}><Gift size={17} aria-hidden="true" /> Pedidos de presente</h3>
+          {result.data.orders.length === 0 ? <p>Nenhum pedido registrado para esta família.</p> : <ul className={styles.dialogList}>
           {result.data.orders.map((order) => <li key={order.itemId}>
             <span><strong>{order.giftName}</strong>
               <small>{orderDate.format(new Date(order.createdAt))}{order.method && ` · ${order.method === 'PIX' ? 'Pix' : 'Cartão'}`}</small>
-              <small>{order.donorName ?? 'Em nome da família'}</small>
+              <small>{order.donorName ?? 'Sem identificação individual'}</small>
               {order.gatewayOrderId && <small className={styles.reference}>{order.gatewayOrderId}</small>}
             </span>
-            <span>{formatBRL(order.amount)}<small>{orderLabels[order.status]}</small></span>
+            <span className={styles.orderDetail}>
+              <strong>{formatBRL(order.amount)}</strong>
+              <span className={styles.detailStatus} data-status={order.status}>{orderLabels[order.status]}</span>
+            </span>
           </li>)}
-        </ul>
-        {result.data.moreOrders && <p>Exibindo os 30 itens de pedido mais recentes.</p>}
+          </ul>}
+          {result.data.moreOrders && <p>Exibindo os 30 itens de pedido mais recentes.</p>}
+        </section>
       </>}
     </div>
   </ModalDialog>;
