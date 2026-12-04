@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { MouseEventHandler, ReactNode } from 'react';
-import { ArrowRight, ArrowUpRight, CalendarDays, Gift, MapPin, Users } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, CalendarDays, MapPin, Users } from 'lucide-react';
 import weddingPhoto from '../../assets/guest-landing/hero-beach.png';
 import type { EventResponse } from '../event/event.types';
 import { toEventDateTime } from '../event/eventDateTime';
@@ -78,8 +78,8 @@ export function AdminEventOverview({ event, onNavigate, editLocations }: AdminEv
       </section>
 
       <div className={styles.details}>
-        <section id="locais" className={styles.locations} aria-labelledby="event-locations-title">
-          <header className={styles.locationsHeader}>
+        <section id="locais" className={styles.panel} aria-labelledby="event-locations-title">
+          <header className={styles.panelHeader}>
             <h2 id="event-locations-title"><MapPin size={20} strokeWidth={1.5} aria-hidden="true" />Locais</h2>
             {editLocations}
           </header>
@@ -98,22 +98,28 @@ export function AdminEventOverview({ event, onNavigate, editLocations }: AdminEv
             ))}
           </ul>
         </section>
-        <div className={styles.shortcuts}>
-          <a className={styles.detail} href="/admin/convidados" onClick={onNavigate}>
-            <Users className={styles.icon} size={21} strokeWidth={1.5} aria-hidden="true" />
-            <div>
-              <h2>Prazo de confirmação</h2>
-              <p><time dateTime={event.rsvpDeadline}>{deadlineDate.format(new Date(event.rsvpDeadline))}</time></p>
-              <small>{deadlineStatus}</small>
-            </div>
-            <ArrowRight className={styles.arrow} size={18} aria-hidden="true" />
-          </a>
-          <a className={styles.gifts} href="/admin/presentes" onClick={onNavigate}>
-            <Gift size={19} strokeWidth={1.5} aria-hidden="true" />
-            <span>Gerenciar lista de presentes</span>
-            <ArrowRight className={styles.arrow} size={17} aria-hidden="true" />
-          </a>
-        </div>
+        <section className={styles.panel} aria-labelledby="event-guests-gifts-title">
+          <header className={styles.panelHeader}>
+            <h2 id="event-guests-gifts-title"><Users size={20} strokeWidth={1.5} aria-hidden="true" />Convidados e presentes</h2>
+          </header>
+          <div className={styles.shortcuts}>
+            <a className={styles.shortcut} href="/admin/convidados" onClick={onNavigate}>
+              <span>
+                <strong>Prazo de confirmação</strong>
+                <time dateTime={event.rsvpDeadline}>{deadlineDate.format(new Date(event.rsvpDeadline))}</time>
+              </span>
+              <span className={styles.shortcutStatus}>{deadlineStatus}</span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </a>
+            <a className={styles.shortcut} href="/admin/presentes" onClick={onNavigate}>
+              <span>
+                <strong>Lista de presentes</strong>
+                <span>Gerenciar presentes</span>
+              </span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </a>
+          </div>
+        </section>
       </div>
     </div>
   );
