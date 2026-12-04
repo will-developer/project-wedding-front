@@ -2,6 +2,7 @@
   --overview-dark: #233b3e;
   --overview-quiet: #52676a;
   --overview-line: #d9e1df;
+  --overview-grid-gap: 1rem;
   display: grid;
   gap: clamp(1rem, 2.5vw, 1.7rem);
   min-inline-size: 0;
@@ -28,7 +29,7 @@
 .overview button:disabled { opacity: .55; cursor: default; }
 .overview button:focus-visible, .overview a:focus-visible,
 .dialog button:focus-visible { outline: 2px solid #497e78; outline-offset: 3px; }
-.summaryGrid, .workspace, .operations { display: grid; gap: 1rem; min-inline-size: 0; }
+.summaryGrid, .workspace, .operations { display: grid; gap: var(--overview-grid-gap); min-inline-size: 0; }
 .summaryGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
 .workspace { align-items: start; }
 .summaryTile, .panel, .familySection {
@@ -138,12 +139,13 @@
 }
 
 @media (min-width: 49rem) {
-  .summaryGrid { grid-template-columns: minmax(0, 1.25fr) repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .summaryGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--overview-grid-gap); }
   .giving { grid-column: auto; }
 }
 
 @media (min-width: 74rem) {
-  .workspace { grid-template-columns: minmax(0, 1fr) minmax(18rem, 27%); }
+  .workspace { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .workspace > .familySection { grid-column: span 2; }
 }
 
 .overview strong, .overview dd, .overview time { font-variant-numeric: tabular-nums; }

@@ -2,8 +2,9 @@
   --overview-ink: var(--color-wedding-ink);
   --overview-muted: var(--color-wedding-muted);
   --overview-line: var(--color-wedding-line);
+  --event-column-gap: clamp(0.875rem, 2vw, 1.5rem);
   display: grid;
-  gap: clamp(0.875rem, 2vw, 1.5rem);
+  gap: var(--event-column-gap);
 }
 
 .hero {
@@ -70,7 +71,7 @@
 .details {
   display: grid;
   align-items: start;
-  gap: clamp(0.875rem, 2vw, 1.5rem);
+  gap: var(--event-column-gap);
 }
 
 .locations, .detail, .gifts {
@@ -166,12 +167,13 @@
   .detail:hover .arrow, .gifts:hover .arrow { transform: translateX(3px); }
 }
 
-@media (min-width: 44rem) {
-  .details { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
-}
-
 @media (min-width: 48rem) {
-  .hero { grid-template-columns: minmax(0, 1.03fr) minmax(0, 1fr); }
+  .hero, .details {
+    grid-template-columns: minmax(0, 1fr) minmax(0, calc((100% - var(--event-column-gap)) / 2));
+  }
+  .details { align-items: stretch; }
+  .shortcuts { grid-template-rows: 1fr auto; }
+  .detail { align-content: center; }
   .heroCopy { min-block-size: 22rem; gap: 2rem; }
   .photo { min-block-size: 0; }
 }
