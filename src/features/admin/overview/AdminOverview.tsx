@@ -50,7 +50,7 @@ export function AdminOverview({ eventId, onAccessDenied, onNavigate }: AdminOver
     {result.status === 'ready' && <OverviewSummary data={result.data} onFilter={filterFromSummary} />}
     <div className={result.status === 'ready' ? styles.workspace : undefined}>
       <FamilyExplorer eventId={eventId} filters={filters} refresh={refresh}
-        overview={result.status === 'ready' ? result.data : undefined}
+        familiesWithPendingOrder={result.status === 'ready' ? result.data.contributions.familiesWithPendingOrder : 0}
         onFilter={(next) => setFilters((current) => ({ ...current, page: 0, ...next }))}
         onFamily={openFamily} onAccessDenied={onAccessDenied} />
       {result.status === 'ready' && <OverviewOperations data={result.data} onFamily={openFamily} onNavigate={onNavigate} />}

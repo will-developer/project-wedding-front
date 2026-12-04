@@ -84,10 +84,6 @@
 .operationList small, .familyRow small, .dialogList small { display: block; margin-block-start: .2rem; color: var(--overview-quiet); font-size: .75rem; }
 .stockItem > span:last-child, .amount { flex: none; font-size: .77rem; }
 
-.donorSummary { margin-block-start: .9rem; padding: .75rem 0; border-block: 1px solid var(--overview-line); }
-.donorStats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem 1rem; margin: 0; }
-.donorStats div { display: flex; flex-direction: column-reverse; gap: .2rem; font-size: .77rem; color: var(--overview-quiet); }
-.donorStats dd { margin: 0; font-size: 1.18rem; font-weight: 650; color: var(--overview-dark); }
 .familyHeading h2 { margin: 0; font-size: clamp(1.4rem, 3vw, 1.8rem); font-weight: 650; letter-spacing: -.045em; scroll-margin-block-start: 1rem; }
 .familyHeading h2:focus { outline: none; }
 .familyHeading > span { color: var(--overview-quiet); font-size: .8rem; }
