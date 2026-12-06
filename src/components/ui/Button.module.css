@@ -65,12 +65,18 @@
   border-color: var(--color-wedding-action-hover);
 }
 
-.catalogAction:active { transform: translateY(1px); }
-
 @media (min-width: 700px) {
   .catalogAction { min-block-size: 48px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .catalogAction { transition: background 140ms ease; }
+  .admin, .adminCompact { transition: transform 140ms var(--ease-wedding-out), background-color 140ms ease; }
+  :is(.admin, .adminCompact):enabled:active:not(:focus-visible) { transform: scale(.97); }
+  .weddingPrimary {
+    transition: transform 160ms var(--ease-wedding-out), background-color 140ms ease, border-color 140ms ease;
+  }
+  .weddingPrimary:active:not(:disabled):not(:focus-visible) {
+    transform: scale(0.98);
+    transition-duration: 100ms;
+  }
 }
