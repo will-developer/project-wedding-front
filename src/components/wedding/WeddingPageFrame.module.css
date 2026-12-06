@@ -50,6 +50,7 @@
 .catalog a:focus-visible { outline: 2px solid var(--color-wedding-ink); outline-offset: 4px; }
 
 .monogram {
+  composes: interactive from './MonogramMotion.module.css';
   grid-column: 2;
   display: block;
   inline-size: var(--monogram-size, 72px);

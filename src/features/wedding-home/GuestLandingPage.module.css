@@ -50,6 +50,7 @@
 }
 
 .monogram {
+  composes: interactive from '../../components/wedding/MonogramMotion.module.css';
   display: block;
   line-height: 0;
   inline-size: 104px;
@@ -238,8 +239,6 @@
   :global(html):has(.page) { scroll-behavior: smooth; }
   .hero[data-ready='true'] .heroImage { animation: settleCoast 1650ms cubic-bezier(.16,.58,.24,1) backwards; }
   .hero[data-ready='true'] .monogram { animation: crest 740ms var(--ease-wedding-out) backwards; }
-  .monogram { transition: scale 240ms var(--ease-wedding-out); }
-  .monogram:focus-visible { scale: 1.12; }
   .coupleNames[data-loaded] { animation: signature 1320ms cubic-bezier(.32,.05,.21,1) backwards; }
   .heroContent p { animation: caption 720ms var(--ease-wedding-out) 480ms backwards; }
   .navigation a { --menu-start: 170ms; }
@@ -268,7 +267,6 @@
   .navigation a[href='#programacao'] { --menu-start: 235ms; }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .monogram:hover { scale: 1.12; }
   .menuEcho { display: block; position: absolute; inset: 0; transform: translateY(110%); }
   .menuWord, .menuEcho { transition: transform 350ms cubic-bezier(.22,.68,.18,1); }
   .navigation a:hover .menuWord { transform: translateY(-110%); }
