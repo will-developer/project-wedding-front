@@ -1,6 +1,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .interactive {
-    transition: scale 460ms ease-in-out;
+    transition: scale 380ms ease-in-out;
   }
 
   .interactive:focus-visible {
