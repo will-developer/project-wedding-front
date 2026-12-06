@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { isAxiosError } from 'axios';
 import { getGuestGifts } from './guestGifts.api';
@@ -20,6 +20,32 @@ export function GuestGiftCatalog({ guests, onAccessDenied }: { guests: GuestResp
   const galleryTitle = useRef<HTMLHeadingElement>(null);
   const allCategories = useRef<HTMLButtonElement>(null);
   const previousCategory = useRef<string | null>(null);
+  const indicator = useRef<HTMLElement>(null);
+  const indicatorStart = useRef<DOMRect | null>(null);
+
+  function selectCategory(id: string | null) {
+    if (id === categoryId) return;
+    indicatorStart.current = indicator.current?.getBoundingClientRect() ?? null;
+    setCategoryId(id);
+    const filters = allCategories.current?.closest('nav');
+    if (filters && filters.getBoundingClientRect().bottom < 0) {
+      filters.scrollIntoView({ block: 'start' });
+    }
+  }
+
+  useLayoutEffect(() => {
+    const line = indicator.current;
+    const start = indicatorStart.current;
+    indicatorStart.current = null;
+    if (!line || !start || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+    const end = line.getBoundingClientRect();
+    if (!end.width) return;
+    const slide = line.animate([
+      { transform: `translateX(${start.left - end.left}px) scaleX(${start.width / end.width})` },
+      { transform: 'none' },
+    ], { duration: 340, easing: 'cubic-bezier(.22,.75,.24,1)' });
+    return () => slide.cancel();
+  }, [categoryId]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -60,19 +86,24 @@ export function GuestGiftCatalog({ guests, onAccessDenied }: { guests: GuestResp
     {state.status === 'error' && <div className={styles.state}><p role="alert">Não foi possível carregar os presentes agora.</p><button type="button" className={styles.action} onClick={() => { setState({ status: 'loading' }); setAttempt((value) => value + 1); }}>Tentar novamente</button></div>}
     {state.status === 'loaded' && <>
       {groups.length > 0 && <nav className={styles.categories} aria-label="Filtrar presentes por categoria">
-        <button ref={allCategories} type="button" aria-pressed={!selectedGroup} onClick={() => setCategoryId(null)}>Todos<span>{state.gifts.length}</span></button>
-        {groups.map((group) => <button type="button" key={group.category.id} aria-pressed={selectedGroup?.category.id === group.category.id} onClick={() => setCategoryId(group.category.id)}>{group.category.name}<span>{group.gifts.length}</span></button>)}
+        <button ref={allCategories} type="button" aria-pressed={!selectedGroup} onClick={() => selectCategory(null)}>
+          Todos<span>{state.gifts.length}</span>{!selectedGroup && <i ref={indicator} className={styles.indicator} aria-hidden="true" />}
+        </button>
+        {groups.map((group) => <button type="button" key={group.category.id} aria-pressed={selectedGroup?.category.id === group.category.id} onClick={() => selectCategory(group.category.id)}>
+          {group.category.name}<span>{group.gifts.length}</span>
+          {selectedGroup?.category.id === group.category.id && <i ref={indicator} className={styles.indicator} aria-hidden="true" />}
+        </button>)}
       </nav>}
       <p className={styles.count} role="status">{available.length} {available.length === 1 ? 'presente disponível' : 'presentes disponíveis'}{unavailable.length > 0 ? ` · ${unavailable.length} indisponíveis no momento` : ''}</p>
-      <div className={`${styles.products} ${selectedGroup ? styles.categoryView : ''}`}>
-      {selectedGroup ? <section aria-labelledby="gift-gallery-title"><header className={styles.galleryHeader}><h2 ref={galleryTitle} tabIndex={-1} id="gift-gallery-title">{selectedGroup.category.name}</h2><button type="button" className={styles.backCategories} onClick={() => setCategoryId(null)}>Voltar às categorias</button></header>
+      <div key={selectedGroup ? `category-${selectedGroup.category.id}` : 'shelves'} className={`${styles.products} ${selectedGroup ? styles.categoryView : ''}`}>
+      {selectedGroup ? <section aria-labelledby="gift-gallery-title"><header className={styles.galleryHeader}><h2 ref={galleryTitle} tabIndex={-1} id="gift-gallery-title">{selectedGroup.category.name}</h2><button type="button" className={styles.backCategories} onClick={() => selectCategory(null)}>Voltar às categorias</button></header>
         <ul className={styles.gallery}>{available.map((gift) => <GuestGiftCard key={gift.id} gift={gift} onDetails={setSelectedGift} />)}</ul>
       </section> : groups.map((group) => {
         const gifts = group.gifts.filter((gift) => gift.availableQuantity > 0);
-        return gifts.length > 0 && <GiftCategoryShelf key={group.category.id} group={{ ...group, gifts }} onViewAll={() => setCategoryId(group.category.id)} onDetails={setSelectedGift} />;
+        return gifts.length > 0 && <GiftCategoryShelf key={group.category.id} group={{ ...group, gifts }} onViewAll={() => selectCategory(group.category.id)} onDetails={setSelectedGift} />;
       })}
       </div>
-      {available.length === 0 && <div className={styles.state}><h2>Não há presentes disponíveis no momento.</h2>{selectedGroup && <button type="button" className={styles.action} onClick={() => setCategoryId(null)}>Ver todas as categorias</button>}</div>}
+      {available.length === 0 && <div className={styles.state}><h2>Não há presentes disponíveis no momento.</h2>{selectedGroup && <button type="button" className={styles.action} onClick={() => selectCategory(null)}>Ver todas as categorias</button>}</div>}
       {received.length > 0 && <details className={styles.unavailable} open><summary>
         <span className={styles.unavailableHeading}><span className={styles.unavailableLabel}>Carinhos que já chegaram</span><span className={styles.unavailableTitle}>Já fazem parte do nosso lar.</span></span>
         <span className={styles.unavailableCount}>{received.length} {received.length === 1 ? 'presente' : 'presentes'}</span><Plus className={styles.expand} size={16} aria-hidden="true" />

@@ -2,6 +2,22 @@
 .eyebrow { font: 400 28px/1.1 var(--font-script); margin: 0; letter-spacing: 0.025em; }
 .introduction h1 { margin: 0; font: 400 clamp(30px, 8.8vw, 49px)/1.1 var(--font-display); letter-spacing: -0.025em; white-space: nowrap; }
 .introduction h1:focus { outline: none; }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  :global(html):has(.introduction) { scroll-behavior: smooth; }
+  .introduction[data-ready='true'] .eyebrow { animation: writeGreeting 780ms cubic-bezier(.3,.1,.22,1) backwards; }
+  .introduction[data-ready='true'] h1 { animation: openCatalog 760ms var(--ease-wedding-out) 80ms backwards; }
+  .introduction[data-ready='true'] .message { animation: openCatalog 580ms var(--ease-wedding-out) 220ms backwards; }
+  @supports (animation-timeline: view()) {
+    .continueSection:not(:focus-within) {
+      animation: openCatalog linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+@keyframes writeGreeting { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes openCatalog { from { opacity: .12; transform: translateY(22px); } }
 .message { inline-size: 100%; max-inline-size: 660px; margin: 0; font: 400 18px/1.35 var(--font-display); text-wrap: pretty; }
 .continueSection { position: relative; inline-size: calc(100% - 40px); max-inline-size: 1180px; margin: 28px auto 12px; padding: 32px 22px 30px; border: 1px solid #c5d1d9; border-radius: 4px; background: var(--color-wedding-surface-blue); text-align: center; }
 .continueEyebrow { max-inline-size: 290px; margin: 0 auto; color: var(--color-wedding-muted); font: 400 28px/1.4 var(--font-script); letter-spacing: .025em; }

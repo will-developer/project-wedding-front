@@ -19,7 +19,10 @@ export function GiftCategoryShelf({ group, onViewAll, onDetails }: ShelfProps) {
 
   function measure() {
     const node = track.current;
-    if (node) setPosition({ previous: node.scrollLeft > 1, next: node.scrollLeft + node.clientWidth < node.scrollWidth - 1 });
+    if (!node) return;
+    const previous = node.scrollLeft > 1;
+    const next = node.scrollLeft + node.clientWidth < node.scrollWidth - 1;
+    setPosition((current) => current.previous === previous && current.next === next ? current : { previous, next });
   }
 
   useEffect(() => {
