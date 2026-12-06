@@ -52,7 +52,7 @@ export function InviteGroups({ eventId, onError, onAccessDenied, onSavingChange 
       setEditingId(null);
       setExpandedId(group.id);
       if (mode === 'create' || !filterInviteGroups([group], query).length) setQuery('');
-      setFeedback(mode === 'create' ? 'Grupo criado. O código está disponível abaixo.' : 'Dados do grupo atualizados.');
+      setFeedback(mode === 'create' ? 'Grupo criado. Você já pode copiar o código ou exportar o QR Code.' : 'Dados do grupo atualizados.');
       return true;
     } catch (error: unknown) {
       const status = isAxiosError(error) ? error.response?.status : undefined;

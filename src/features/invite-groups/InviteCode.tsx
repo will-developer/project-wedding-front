@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { Check, Copy, QrCode } from 'lucide-react';
+import { exportInviteQr } from './exportInviteQr';
 import styles from './InviteGroups.module.css';
 
 interface InviteCodeProps {
@@ -10,6 +11,7 @@ interface InviteCodeProps {
 
 export function InviteCode({ code, groupName, onError }: InviteCodeProps) {
   const [copied, setCopied] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const copying = useRef(false);
 
   useEffect(() => {
@@ -32,6 +34,17 @@ export function InviteCode({ code, groupName, onError }: InviteCodeProps) {
     }
   }
 
+  async function downloadQr() {
+    setExporting(true);
+    try {
+      await exportInviteQr(code, groupName);
+    } catch {
+      onError('Não foi possível exportar o QR Code do convite. Tente novamente.');
+    } finally {
+      setExporting(false);
+    }
+  }
+
   return (
     <div className={styles.code}>
       <span>Código do convite</span>
@@ -40,6 +53,11 @@ export function InviteCode({ code, groupName, onError }: InviteCodeProps) {
         <button type="button" className={styles.copy} aria-label={`Copiar código do grupo ${groupName}`} onClick={copy}>
           {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
           {copied ? 'Copiado' : 'Copiar'}
+        </button>
+        <button type="button" className={styles.copy} disabled={exporting}
+          aria-label={`Exportar QR Code em SVG do grupo ${groupName}`} onClick={() => void downloadQr()}>
+          <QrCode size={16} aria-hidden="true" />
+          {exporting ? 'Exportando…' : 'Exportar QR em SVG'}
         </button>
       </div>
       <span className={styles.hidden} role="status">{copied ? `Código do grupo ${groupName} copiado.` : ''}</span>
