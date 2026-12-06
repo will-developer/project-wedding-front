@@ -7,6 +7,7 @@
 
 .hero {
   position: relative;
+  overflow: clip;
   isolation: isolate;
   block-size: 100svh;
   min-block-size: 38.75rem;
@@ -24,10 +25,14 @@
   background: linear-gradient(180deg, #191d20a6 0%, #191d2066 18%, #191d201a 42%, #221f1966 100%);
 }
 
-.heroImage {
+.heroArt {
   position: absolute;
   inset: 0;
   z-index: -2;
+  overflow: hidden;
+}
+
+.heroImage {
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
@@ -210,8 +215,80 @@
   border-block-end: 1px solid transparent;
 }
 
-.navigation a:hover {
-  border-block-end-color: #fffdf599;
+.menuLabel, .menuWindow, .menuWord { display: block; position: relative; }
+.menuWindow { overflow: clip; }
+.menuEcho { display: none; }
+.menuLabel::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -3px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+}
+.navigation a:is(:active, :focus-visible) .menuLabel::after {
+  transform: scaleX(1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .navigation a:hover .menuLabel::after { transform: scaleX(1); transform-origin: left; }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  :global(html):has(.page) { scroll-behavior: smooth; }
+  .hero[data-ready='true'] .heroImage { animation: settleCoast 1650ms cubic-bezier(.16,.58,.24,1) backwards; }
+  .hero[data-ready='true'] .monogram { animation: crest 740ms var(--ease-wedding-out) backwards; }
+  .monogram { transition: scale 240ms var(--ease-wedding-out); }
+  .monogram:focus-visible { scale: 1.12; }
+  .coupleNames[data-loaded] { animation: signature 1320ms cubic-bezier(.32,.05,.21,1) backwards; }
+  .heroContent p { animation: caption 720ms var(--ease-wedding-out) 480ms backwards; }
+  .navigation a { --menu-start: 170ms; }
+  .navigation a[href='#dia'] { --menu-start: 235ms; }
+  .navigationRight a { --menu-start: 290ms; }
+  .navigation .presenceLink { --menu-start: 335ms; }
+  .navigation .menuLabel { animation: setMenu 620ms var(--ease-wedding-out) var(--menu-start) backwards; }
+  .navigation a:focus-visible .menuLabel { animation: none; }
+  .menuLabel::after { transition: transform 280ms var(--ease-wedding-out); }
+
+  .page[data-motion-enabled] [data-home-motion='observe']:not(:focus-within) { opacity: .15; }
+  .page [data-arrival][data-home-motion='entered']:not(:focus-within) {
+    animation: arrive 760ms cubic-bezier(.18,.67,.2,1) var(--arrival-delay, 0ms) backwards;
+  }
+  @supports (animation-timeline: view()) {
+    .hero[data-ready='true'] { view-timeline-name: --cover; }
+    .hero[data-ready='true'] .heroArt {
+      animation: coastScroll linear both;
+      animation-timeline: --cover;
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+@media (max-width: 699px) and (prefers-reduced-motion: no-preference) {
+  .navigation a[href='#dia'] { --menu-start: 170ms; }
+  .navigation a[href='#programacao'] { --menu-start: 235ms; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .monogram:hover { scale: 1.12; }
+  .menuEcho { display: block; position: absolute; inset: 0; transform: translateY(110%); }
+  .menuWord, .menuEcho { transition: transform 350ms cubic-bezier(.22,.68,.18,1); }
+  .navigation a:hover .menuWord { transform: translateY(-110%); }
+  .navigation a:hover .menuEcho { transform: translateY(0); }
+}
+@keyframes coastScroll { to { transform: translateY(19%); } }
+@keyframes settleCoast { from { transform: scale(1.095); } }
+@keyframes crest { from { opacity: 0; transform: translateY(-15px); } }
+@keyframes setMenu { from { opacity: 0; transform: translateY(14px); } }
+@keyframes arrive {
+  from { opacity: .15; transform: translateY(var(--arrival-distance, 26px)); }
+}
+
+@keyframes signature {
+  from { clip-path: inset(0 100% 0 0); transform: translateY(9px); }
+  to { clip-path: inset(0); transform: none; }
+}
+
+@keyframes caption {
+  from { opacity: 0; transform: translateY(16px); }
 }
 
 @media (min-width: 900px) {

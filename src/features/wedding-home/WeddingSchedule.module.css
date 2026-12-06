@@ -19,6 +19,26 @@
   margin: 0;
 }
 .timeline { list-style: none; margin: 0; padding: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .timeline > li[data-home-motion='entered'] .symbol {
+    animation: markMoment 550ms var(--ease-wedding-out) var(--moment-delay, 0ms) backwards;
+  }
+  .timeline > li[data-home-motion='entered'] :is(time, .copy) {
+    animation: placeMoment 650ms var(--ease-wedding-out) var(--moment-delay, 0ms) backwards;
+  }
+  .timeline > li[data-home-motion='entered']:not(:last-child)::before {
+    transform-origin: top left;
+    animation: connectMoments 700ms var(--ease-wedding-out) calc(var(--moment-delay, 0ms) + 80ms) backwards;
+  }
+}
+@keyframes markMoment {
+  from { opacity: .15; transform: scale(.78); }
+}
+@keyframes placeMoment { from { opacity: .12; transform: translateY(16px); } }
+@keyframes connectMoments {
+  from { transform: scale(var(--line-start-x, 1), var(--line-start-y, 0)); }
+}
 .timeline > li {
   display: grid;
   grid-template-columns: 54px 34px minmax(0, 1fr);
@@ -75,6 +95,12 @@
 }
 
 @media (min-width: 1100px) {
+  .timeline { --line-start-x: 0; --line-start-y: 1; }
+  .timeline li:nth-child(2) { --moment-delay: 90ms; }
+  .timeline li:nth-child(3) { --moment-delay: 165ms; }
+  .timeline li:nth-child(4) { --moment-delay: 230ms; }
+  .timeline li:nth-child(5) { --moment-delay: 285ms; }
+  .timeline li:nth-child(6) { --moment-delay: 330ms; }
   .section { padding: 85px 6% 40px; }
   .content { max-inline-size: 1200px; }
   .timeline { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); max-inline-size: none; gap: 12px; }

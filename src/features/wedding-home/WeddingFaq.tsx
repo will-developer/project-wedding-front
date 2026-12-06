@@ -10,7 +10,7 @@ export function WeddingFaq() {
     <section className={styles.section} id="duvidas" aria-labelledby="faq-heading">
       <div className={styles.corners} aria-hidden="true"><span /><span /><span /><span /></div>
       <div className={styles.content}>
-        <header className={styles.heading}>
+        <header className={styles.heading} data-arrival="" data-home-motion="observe">
           <p>Um cuidado com você</p>
           <h2 id="faq-heading">Tudo esclarecido?</h2>
         </header>

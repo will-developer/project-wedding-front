@@ -15,13 +15,13 @@ export function WeddingSchedule() {
   return (
     <section className={styles.section} id="programacao" aria-labelledby="schedule-title">
       <div className={styles.content}>
-        <header className={styles.heading}>
+        <header className={styles.heading} data-arrival="" data-home-motion="observe">
           <p>O cronograma</p>
           <h2 id="schedule-title">Assim será o nosso dia.</h2>
         </header>
         <ol className={styles.timeline}>
           {moments.map(({ time, title, description, icon: Icon }) => (
-            <li key={title}>
+            <li key={title} data-home-motion="observe">
               <time dateTime={time}>{time.replace(':', 'h')}</time>
               <span className={styles.symbol} aria-hidden="true"><Icon strokeWidth={1.5} /></span>
               <div className={styles.copy}>
