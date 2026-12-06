@@ -51,6 +51,16 @@
 .logout:enabled:hover { background: #292929; }
 .logout:disabled { opacity: 0.6; }
 
+@media screen and (prefers-reduced-motion: no-preference) {
+  .navigation a, .logout { transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease; }
+  .navigation a[aria-current='page'] svg { animation: selectSection 280ms var(--ease-wedding-out); }
+  .navigation a svg, .logout svg { transition: transform 200ms var(--ease-wedding-out); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .navigation a:not([aria-current]):not([aria-disabled]):hover svg, .logout:enabled:hover svg { transform: translateX(3px); }
+}
+@keyframes selectSection { from { transform: scale(.78) rotate(-9deg); } }
+
 .account { display: flex; align-items: center; gap: 0.75rem; }
 .identity { display: none; }
 
