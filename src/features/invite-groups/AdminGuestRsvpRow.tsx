@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Pencil } from 'lucide-react';
+import { Pencil, Trash2 } from 'lucide-react';
 import type { InviteGroupGuest } from './inviteGroups.types';
 import styles from './InviteGroups.module.css';
 
@@ -9,6 +9,8 @@ interface AdminGuestRsvpRowProps {
   pending: boolean;
   disabled: boolean;
   onSave: (guestId: string, attending: boolean) => Promise<boolean>;
+  onSaveSupplier: (guestId: string, supplier: boolean) => Promise<boolean>;
+  onRemove?: () => void;
 }
 
 const statusLabels: Record<string, string> = { pending: 'Pendente', confirmed: 'Confirmada', declined: 'Recusada', expired: 'Prazo encerrado' };
@@ -17,7 +19,7 @@ function selectedStatus(guest: InviteGroupGuest) {
   return guest.rsvpStatus === 'confirmed' || guest.rsvpStatus === 'declined' ? guest.rsvpStatus : '';
 }
 
-export function AdminGuestRsvpRow({ guest, pending, disabled, onSave }: AdminGuestRsvpRowProps) {
+export function AdminGuestRsvpRow({ guest, pending, disabled, onSave, onSaveSupplier, onRemove }: AdminGuestRsvpRowProps) {
   const [editing, setEditing] = useState(false);
   const [selection, setSelection] = useState('');
   const editButton = useRef<HTMLButtonElement>(null);
@@ -54,8 +56,16 @@ export function AdminGuestRsvpRow({ guest, pending, disabled, onSave }: AdminGue
         <button type="submit" className={styles.primary} disabled={disabled || !selection || selection === selectedStatus(guest)}>{pending ? 'Salvando…' : 'Salvar'}</button>
       </div>
     </form> : <div className={styles.rsvpSummary}>
+      <label className={styles.checkbox}>
+        <input type="checkbox" checked={guest.isSupplier ?? false} disabled={disabled}
+          aria-label={`Marcar ${guest.name} como fornecedor`}
+          onChange={(event) => void onSaveSupplier(guest.id, event.target.checked)} />
+        Fornecedor
+      </label>
       <span className={styles.status}>{statusLabels[guest.rsvpStatus] ?? 'Não informado'}</span>
       <button ref={editButton} type="button" className={styles.editRsvp} disabled={disabled} aria-label={`Alterar presença de ${guest.name}`} onClick={(event) => { keyboardEditing.current = event.currentTarget.matches(':focus-visible'); setSelection(selectedStatus(guest)); setEditing(true); }}><Pencil size={14} aria-hidden="true" />Alterar</button>
+      {onRemove && <button type="button" className={styles.removeGuest} disabled={disabled}
+        aria-label={`Remover ${guest.name}`} onClick={onRemove}><Trash2 size={14} aria-hidden="true" />Remover</button>}
     </div>}
   </li>;
 }

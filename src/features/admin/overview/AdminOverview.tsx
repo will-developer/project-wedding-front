@@ -10,7 +10,7 @@ import { OverviewOperations, OverviewSummary } from './OverviewSummary';
 import { useOverviewResource } from './useOverviewResource';
 import styles from './AdminOverview.module.css';
 
-const defaultFilters: FamilyFilters = { search: '', gift: 'ALL', rsvp: 'ALL', page: 0 };
+const defaultFilters: FamilyFilters = { search: '', gift: 'ALL', rsvp: 'ALL', supplierOnly: false, page: 0 };
 const updatedTime = new Intl.DateTimeFormat('pt-BR', { timeStyle: 'short', timeZone: 'America/Sao_Paulo' });
 
 interface AdminOverviewProps {

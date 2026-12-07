@@ -64,6 +64,11 @@ export function FamilyExplorer({ eventId, filters, refresh, familiesWithPendingO
       <DropdownSelect label="Presente" value={filters.gift} options={giftOptions} onChange={(gift) => onFilter({ gift })} />
       <DropdownSelect label="Presença de algum membro" value={filters.rsvp} options={rsvpOptions} onChange={(rsvp) => onFilter({ rsvp })} />
     </div>
+    <label className={styles.supplierFilter}>
+      <input type="checkbox" checked={filters.supplierOnly}
+        onChange={(event) => onFilter({ supplierOnly: event.target.checked })} />
+      Somente famílias com fornecedores
+    </label>
     {familiesWithPendingOrder > 0 && <div className={styles.quickLinks}>
       <button type="button" onClick={() => onFilter({ gift: 'PENDING' })}>
         {familiesWithPendingOrder} {familiesWithPendingOrder === 1
@@ -77,20 +82,26 @@ export function FamilyExplorer({ eventId, filters, refresh, familiesWithPendingO
     </div>}
     {data && data.families.length === 0 && <p className={styles.state}>Nenhuma família para os filtros selecionados.</p>}
     {data && data.families.length > 0 && <ul className={styles.families}>
-      {data.families.map((family) => <li key={family.id}>
-        <button className={styles.familyRow} type="button" onClick={() => onFamily(family.id, family.name)}>
-          <span className={styles.familyName}><strong>{family.name}</strong>
-            <small>{family.confirmed} de {family.members} confirmados</small></span>
-          <span className={styles.familyStatus} data-status={family.paidOrders ? 'paid' : family.pendingOrders ? 'pending' : 'none'}>
-            {family.paidOrders ? `${family.receivedUnits} ${family.receivedUnits === 1 ? 'presente' : 'presentes'}`
-              : family.pendingOrders ? 'Pagamento pendente' : 'Sem presente confirmado'}
-          </span>
-          <span className={styles.familyTotal}>
-            <span className={styles.familyAmount}>{family.paidOrders > 0 ? formatBRL(family.paidOrderAmount) : '—'}</span>
-            <ArrowRight size={16} aria-hidden="true" />
-          </span>
-        </button>
-      </li>)}
+      {data.families.map((family) => {
+        const onlySuppliers = family.members > 0 && family.suppliers === family.members;
+
+        return <li key={family.id}>
+          <button className={styles.familyRow} type="button" onClick={() => onFamily(family.id, family.name)}>
+            <span className={styles.familyName}><strong>{family.name}</strong>
+              <small>{family.confirmed} de {family.members} confirmados
+                {family.suppliers > 0 && ` · ${family.suppliers} ${family.suppliers === 1 ? 'fornecedor' : 'fornecedores'}`}
+              </small></span>
+            {!onlySuppliers && <span className={styles.familyStatus} data-status={family.paidOrders ? 'paid' : family.pendingOrders ? 'pending' : 'none'}>
+              {family.paidOrders ? `${family.receivedUnits} ${family.receivedUnits === 1 ? 'presente' : 'presentes'}`
+                : family.pendingOrders ? 'Pagamento pendente' : 'Sem presente confirmado'}
+            </span>}
+            <span className={styles.familyTotal}>
+              {!onlySuppliers && <span className={styles.familyAmount}>{family.paidOrders > 0 ? formatBRL(family.paidOrderAmount) : '—'}</span>}
+              <ArrowRight size={16} aria-hidden="true" />
+            </span>
+          </button>
+        </li>;
+      })}
     </ul>}
     {data && (pages > 1 || data.page > 0) && <nav className={styles.pagination} aria-label="Páginas de famílias">
       <button type="button" disabled={data.page === 0} onClick={() => onFilter({ page: Math.min(pages - 1, data.page - 1) })}>
@@ -129,7 +140,10 @@ export function FamilyOverviewDialog({ eventId, family, onClose, onAccessDenied 
           <h3 id={`${id}-guests`}><Users size={17} aria-hidden="true" /> Convidados <span>{result.data.members.length}</span></h3>
           {result.data.members.length === 0 ? <p>Nenhum membro neste convite.</p> : <ul className={styles.dialogList}>
           {result.data.members.map((member) => <li key={member.id}>
-            <span><strong>{member.name}</strong>{member.child && <small>Criança</small>}</span>
+            <span><strong>{member.name}</strong>
+              {member.child && <small>Criança</small>}
+              {member.supplier && <small>Fornecedor</small>}
+            </span>
             <span className={styles.detailStatus} data-status={member.rsvpStatus}>{rsvpLabels[member.rsvpStatus]}</span>
           </li>)}
           </ul>}

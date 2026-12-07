@@ -1,5 +1,6 @@
 import { AdminSectionHeader } from '../../components/ui/AdminSectionHeader';
 import { AdminSearch } from '../../components/ui/AdminSearch';
+import { ModalDialog } from '../../components/ui/ModalDialog';
 import { useRef, useState } from 'react';
 import { useAdminEventList } from '../../lib/useAdminEventList';
 import { describeSearchResults } from '../../lib/filterBySearch';
@@ -8,8 +9,8 @@ import { Plus, Users } from 'lucide-react';
 import { InviteGroupForm } from './InviteGroupForm';
 import { InviteGroupPanel } from './InviteGroupPanel';
 import { filterInviteGroups } from './filterInviteGroups';
-import { createInviteGroup, getInviteGroups, updateAdminGuestRsvp, updateInviteGroup } from './inviteGroups.api';
-import type { InviteGroupResponse } from './inviteGroups.types';
+import { createInviteGroup, deleteInviteGroup, deleteInviteGuest, getInviteGroups, updateAdminGuestRsvp, updateAdminGuestSupplier, updateInviteGroup } from './inviteGroups.api';
+import type { InviteGroupGuest, InviteGroupResponse } from './inviteGroups.types';
 import styles from './InviteGroups.module.css';
 
 interface InviteGroupsProps {
@@ -18,6 +19,14 @@ interface InviteGroupsProps {
   onAccessDenied: (status: 401 | 403) => void;
   onSavingChange: (pending: boolean) => void;
 }
+
+type Removal = { group: InviteGroupResponse; guest?: InviteGroupGuest };
+
+const removalErrors: Record<string, string> = {
+  INVITE_GROUP_HAS_ORDERS: 'Este grupo tem pedidos de presente vinculados e precisa permanecer cadastrado.',
+  INVITE_GUEST_HAS_ORDERS: 'Esta pessoa está identificada em pedidos de presente e precisa permanecer cadastrada.',
+  INVITE_GROUP_LAST_MEMBER: 'Esta é a última pessoa do grupo. Atualize a lista e use Remover grupo.',
+};
 
 export function InviteGroups({ eventId, onError, onAccessDenied, onSavingChange }: InviteGroupsProps) {
   const { state, updateItems, retry } = useAdminEventList({
@@ -35,6 +44,9 @@ export function InviteGroups({ eventId, onError, onAccessDenied, onSavingChange 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [savingGuestId, setSavingGuestId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
+  const [removal, setRemoval] = useState<Removal | null>(null);
+  const [removalError, setRemovalError] = useState('');
+  const feedbackRef = useRef<HTMLParagraphElement>(null);
   const pending = useRef(false);
 
   async function saveGroup(action: () => Promise<InviteGroupResponse>, mode: 'create' | 'edit'): Promise<boolean> {
@@ -52,7 +64,9 @@ export function InviteGroups({ eventId, onError, onAccessDenied, onSavingChange 
       setEditingId(null);
       setExpandedId(group.id);
       if (mode === 'create' || !filterInviteGroups([group], query).length) setQuery('');
-      setFeedback(mode === 'create' ? 'Grupo criado. Você já pode copiar o código ou exportar o QR Code.' : 'Dados do grupo atualizados.');
+      setFeedback(mode === 'edit' ? 'Dados do grupo atualizados.' : group.inviteCode
+        ? 'Grupo criado. Você já pode copiar o código ou exportar o QR Code.'
+        : 'Grupo de fornecedores criado com presença confirmada.');
       return true;
     } catch (error: unknown) {
       const status = isAxiosError(error) ? error.response?.status : undefined;
@@ -69,7 +83,44 @@ export function InviteGroups({ eventId, onError, onAccessDenied, onSavingChange 
     }
   }
 
-  async function saveRsvp(guestId: string, attending: boolean): Promise<boolean> {
+  function openRemoval(target: Removal) {
+    setRemovalError('');
+    setRemoval(target);
+  }
+
+  async function confirmRemoval() {
+    if (!removal || pending.current || state.status !== 'loaded') return;
+    pending.current = true;
+    setSaving(true);
+    onSavingChange(true);
+    setRemovalError('');
+    setFeedback('');
+    try {
+      if (removal.guest) {
+        const group = await deleteInviteGuest(eventId, removal.guest.id);
+        updateItems((items) => items.map((item) => item.id === group.id ? group : item));
+        setFeedback(`${removal.guest.name} foi removido do grupo.`);
+      } else {
+        await deleteInviteGroup(eventId, removal.group.id);
+        updateItems((items) => items.filter((item) => item.id !== removal.group.id));
+        setExpandedId(null);
+        setFeedback(`O grupo ${removal.group.groupName} foi removido.`);
+      }
+      setRemoval(null);
+      requestAnimationFrame(() => feedbackRef.current?.focus());
+    } catch (error: unknown) {
+      const response = isAxiosError<{ code?: string }>(error) ? error.response : undefined;
+      if (response?.status === 401) onAccessDenied(401);
+      else if (response?.status === 404) setRemovalError('Este cadastro não foi encontrado. Feche e atualize a lista.');
+      else setRemovalError(removalErrors[response?.data?.code ?? ''] ?? 'Não foi possível confirmar a remoção. Feche e atualize a lista antes de tentar novamente.');
+    } finally {
+      pending.current = false;
+      setSaving(false);
+      onSavingChange(false);
+    }
+  }
+
+  async function saveGuest(guestId: string, action: () => Promise<InviteGroupGuest | InviteGroupResponse>, operation: 'rsvp' | 'supplier'): Promise<boolean> {
     if (pending.current || state.status !== 'loaded') return false;
     pending.current = true;
     setSavingGuestId(guestId);
@@ -77,19 +128,24 @@ export function InviteGroups({ eventId, onError, onAccessDenied, onSavingChange 
     onError('');
     setFeedback('');
     try {
-      const guest = await updateAdminGuestRsvp(eventId, guestId, attending);
-      updateItems((groups) => groups.map((group) => {
-        if (!group.guests.some((person) => person.id === guest.id)) return group;
-        return { ...group, guests: group.guests.map((person) => person.id === guest.id ? guest : person) };
-      }));
-      setFeedback(`Resposta de ${guest.name} atualizada.`);
+      const updated = await action();
+      if ('guests' in updated) {
+        updateItems((groups) => groups.map((group) => group.id === updated.id ? updated : group));
+        setFeedback('Marcação de fornecedor atualizada.');
+      } else {
+        updateItems((groups) => groups.map((group) => {
+          if (!group.guests.some((person) => person.id === updated.id)) return group;
+          return { ...group, guests: group.guests.map((person) => person.id === updated.id ? updated : person) };
+        }));
+        setFeedback(`Resposta de ${updated.name} atualizada.`);
+      }
       return true;
     } catch (error: unknown) {
       const status = isAxiosError(error) ? error.response?.status : undefined;
       if (status === 401) onAccessDenied(401);
-      else if (status === 403) onError('Não foi possível autorizar a alteração da presença. Recarregue a página e tente novamente.');
+      else if (status === 403) onError('Não foi possível autorizar a alteração. Recarregue a página e tente novamente.');
       else if (status === 404) onError('O convidado não foi encontrado neste evento. Recarregue a página para atualizar a lista.');
-      else if (status === 400) onError('Escolha se a presença está confirmada ou recusada.');
+      else if (status === 400 && operation === 'rsvp') onError('Escolha se a presença está confirmada ou recusada.');
       else onError('Não foi possível confirmar a alteração. Recarregue a página e confira o status antes de tentar novamente.');
       return false;
     } finally {
@@ -108,7 +164,7 @@ export function InviteGroups({ eventId, onError, onAccessDenied, onSavingChange 
       <AdminSectionHeader id="groups-heading" title="Grupos de convidados"
         description="Gerencie os convites e confira quem confirmou presença."
         action={state.status === 'loaded' && !creating && <button type="button" className={styles.primary} disabled={busy || editingId !== null} onClick={() => { onError(''); setFeedback(''); setCreating(true); setExpandedId(null); }}><Plus size={16} aria-hidden="true" />Criar grupo</button>} />
-      <p className={feedback ? styles.feedback : styles.hidden} role="status">{feedback}</p>
+      <p ref={feedbackRef} tabIndex={-1} className={feedback ? styles.feedback : styles.hidden} role="status">{feedback}</p>
       {state.status === 'loading' && <p role="status">Carregando convidados…</p>}
       {state.status === 'error' && <div><p>Os grupos não estão disponíveis agora.</p><button type="button" className={styles.secondary} onClick={retry}>Tentar novamente</button></div>}
       {creating && <InviteGroupForm pending={busy} onSubmit={(request) => { void saveGroup(() => createInviteGroup(eventId, request), 'create'); }}
@@ -125,8 +181,26 @@ export function InviteGroups({ eventId, onError, onAccessDenied, onSavingChange 
           onEdit={() => { setEditingId(group.id); setFeedback(''); onError(''); }}
           onCancelEdit={() => { setEditingId(null); onError(''); }}
           onSaveDetails={(details) => saveGroup(() => updateInviteGroup(eventId, group.id, details), 'edit')}
-          onSaveRsvp={saveRsvp} onError={onError} />
+          onSaveRsvp={(id, attending) => saveGuest(id, () => updateAdminGuestRsvp(eventId, id, attending), 'rsvp')}
+          onSaveSupplier={(id, supplier) => saveGuest(id, () => updateAdminGuestSupplier(eventId, id, supplier), 'supplier')}
+          onRemoveGroup={() => openRemoval({ group })}
+          onRemoveGuest={(guest) => openRemoval({ group, guest })}
+          onError={onError} />
       ))}</ul>}
+      {removal && <ModalDialog className={styles.removalDialog} aria-labelledby="invite-removal-title"
+        aria-describedby="invite-removal-detail" onCancel={(event) => { event.preventDefault(); if (!saving) setRemoval(null); }}>
+        <h2 id="invite-removal-title">{removal.guest ? `Remover ${removal.guest.name}?` : `Remover o grupo ${removal.group.groupName}?`}</h2>
+        <p id="invite-removal-detail">{removal.guest
+          ? 'A pessoa e a resposta de presença serão removidas deste grupo.'
+          : 'Todas as pessoas, as respostas de presença e o convite deste grupo serão removidos.'}</p>
+        {removalError && <p role="alert" className={styles.removalError}>{removalError}</p>}
+        <div className={styles.removalActions}>
+          <button className={styles.secondary} type="button" disabled={saving} onClick={() => setRemoval(null)}>Cancelar</button>
+          <button className={styles.removeGroup} type="button" disabled={saving} onClick={() => void confirmRemoval()}>
+            {saving ? 'Removendo…' : removal.guest ? 'Remover pessoa' : 'Remover grupo'}
+          </button>
+        </div>
+      </ModalDialog>}
     </section>
   );
 }

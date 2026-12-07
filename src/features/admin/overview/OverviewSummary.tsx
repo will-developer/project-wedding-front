@@ -11,6 +11,8 @@ type ApplyFilter = (filters: Partial<FamilyFilters>) => void;
 export function OverviewSummary({ data, onFilter }: { data: OverviewData; onFilter: ApplyFilter }) {
   const { attendance, contributions } = data;
   const withoutGift = attendance.families - contributions.familiesWithGift;
+  const suppliers = attendance.suppliers ?? 0;
+  const confirmedSuppliers = attendance.confirmedSuppliers ?? 0;
   return <div className={styles.summaryGrid}>
     <section className={`${styles.summaryTile} ${styles.giving}`} aria-labelledby="overview-gifts">
       <h2 id="overview-gifts"><Gift size={18} aria-hidden="true" /> Famílias e presentes</h2>
@@ -36,6 +38,10 @@ export function OverviewSummary({ data, onFilter }: { data: OverviewData; onFilt
       <div className={styles.quickLinks}>
         <button type="button" onClick={() => onFilter({ rsvp: 'PENDING' })}>
           {formatCount.format(attendance.familiesAwaitingReply)} {attendance.familiesAwaitingReply === 1 ? 'família com resposta pendente' : 'famílias com resposta pendente'}
+          <ArrowDownRight size={15} aria-hidden="true" />
+        </button>
+        <button type="button" onClick={() => onFilter({ supplierOnly: true })}>
+          Fornecedores · {formatCount.format(confirmedSuppliers)} de {formatCount.format(suppliers)} confirmados
           <ArrowDownRight size={15} aria-hidden="true" />
         </button>
       </div>
