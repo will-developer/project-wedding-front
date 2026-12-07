@@ -59,7 +59,7 @@
 .people small, .status { color: #666; font-size: 0.8125rem; }
 .people .guestRow { align-items: center; gap: 0.75rem 1.5rem; }
 .guestName { flex: 1 1 12rem; min-inline-size: 0; }
-.rsvpSummary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.rsvpSummary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
 .editRsvp { composes: adminCompact from "../../components/ui/Button.module.css"; }
 .editRsvp:hover:not(:disabled) { border-color: #999; background: #f7f7f7; }
 .rsvpEditor { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }

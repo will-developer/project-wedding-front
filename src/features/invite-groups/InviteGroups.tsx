@@ -8,8 +8,8 @@ import { Plus, Users } from 'lucide-react';
 import { InviteGroupForm } from './InviteGroupForm';
 import { InviteGroupPanel } from './InviteGroupPanel';
 import { filterInviteGroups } from './filterInviteGroups';
-import { createInviteGroup, getInviteGroups, updateAdminGuestRsvp, updateInviteGroup } from './inviteGroups.api';
-import type { InviteGroupResponse } from './inviteGroups.types';
+import { createInviteGroup, getInviteGroups, updateAdminGuestRsvp, updateAdminGuestSupplier, updateInviteGroup } from './inviteGroups.api';
+import type { InviteGroupGuest, InviteGroupResponse } from './inviteGroups.types';
 import styles from './InviteGroups.module.css';
 
 interface InviteGroupsProps {
@@ -52,7 +52,9 @@ export function InviteGroups({ eventId, onError, onAccessDenied, onSavingChange 
       setEditingId(null);
       setExpandedId(group.id);
       if (mode === 'create' || !filterInviteGroups([group], query).length) setQuery('');
-      setFeedback(mode === 'create' ? 'Grupo criado. Você já pode copiar o código ou exportar o QR Code.' : 'Dados do grupo atualizados.');
+      setFeedback(mode === 'edit' ? 'Dados do grupo atualizados.' : group.inviteCode
+        ? 'Grupo criado. Você já pode copiar o código ou exportar o QR Code.'
+        : 'Grupo de fornecedores criado com presença confirmada.');
       return true;
     } catch (error: unknown) {
       const status = isAxiosError(error) ? error.response?.status : undefined;
@@ -69,7 +71,7 @@ export function InviteGroups({ eventId, onError, onAccessDenied, onSavingChange 
     }
   }
 
-  async function saveRsvp(guestId: string, attending: boolean): Promise<boolean> {
+  async function saveGuest(guestId: string, action: () => Promise<InviteGroupGuest | InviteGroupResponse>, operation: 'rsvp' | 'supplier'): Promise<boolean> {
     if (pending.current || state.status !== 'loaded') return false;
     pending.current = true;
     setSavingGuestId(guestId);
@@ -77,19 +79,24 @@ export function InviteGroups({ eventId, onError, onAccessDenied, onSavingChange 
     onError('');
     setFeedback('');
     try {
-      const guest = await updateAdminGuestRsvp(eventId, guestId, attending);
-      updateItems((groups) => groups.map((group) => {
-        if (!group.guests.some((person) => person.id === guest.id)) return group;
-        return { ...group, guests: group.guests.map((person) => person.id === guest.id ? guest : person) };
-      }));
-      setFeedback(`Resposta de ${guest.name} atualizada.`);
+      const updated = await action();
+      if ('guests' in updated) {
+        updateItems((groups) => groups.map((group) => group.id === updated.id ? updated : group));
+        setFeedback('Marcação de fornecedor atualizada.');
+      } else {
+        updateItems((groups) => groups.map((group) => {
+          if (!group.guests.some((person) => person.id === updated.id)) return group;
+          return { ...group, guests: group.guests.map((person) => person.id === updated.id ? updated : person) };
+        }));
+        setFeedback(`Resposta de ${updated.name} atualizada.`);
+      }
       return true;
     } catch (error: unknown) {
       const status = isAxiosError(error) ? error.response?.status : undefined;
       if (status === 401) onAccessDenied(401);
-      else if (status === 403) onError('Não foi possível autorizar a alteração da presença. Recarregue a página e tente novamente.');
+      else if (status === 403) onError('Não foi possível autorizar a alteração. Recarregue a página e tente novamente.');
       else if (status === 404) onError('O convidado não foi encontrado neste evento. Recarregue a página para atualizar a lista.');
-      else if (status === 400) onError('Escolha se a presença está confirmada ou recusada.');
+      else if (status === 400 && operation === 'rsvp') onError('Escolha se a presença está confirmada ou recusada.');
       else onError('Não foi possível confirmar a alteração. Recarregue a página e confira o status antes de tentar novamente.');
       return false;
     } finally {
@@ -125,7 +132,9 @@ export function InviteGroups({ eventId, onError, onAccessDenied, onSavingChange 
           onEdit={() => { setEditingId(group.id); setFeedback(''); onError(''); }}
           onCancelEdit={() => { setEditingId(null); onError(''); }}
           onSaveDetails={(details) => saveGroup(() => updateInviteGroup(eventId, group.id, details), 'edit')}
-          onSaveRsvp={saveRsvp} onError={onError} />
+          onSaveRsvp={(id, attending) => saveGuest(id, () => updateAdminGuestRsvp(eventId, id, attending), 'rsvp')}
+          onSaveSupplier={(id, supplier) => saveGuest(id, () => updateAdminGuestSupplier(eventId, id, supplier), 'supplier')}
+          onError={onError} />
       ))}</ul>}
     </section>
   );

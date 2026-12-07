@@ -18,16 +18,18 @@ interface InviteGroupPanelProps {
   onCancelEdit: () => void;
   onSaveDetails: (details: InviteGroupDetails) => Promise<boolean>;
   onSaveRsvp: (guestId: string, attending: boolean) => Promise<boolean>;
+  onSaveSupplier: (guestId: string, supplier: boolean) => Promise<boolean>;
   onError: (message: string) => void;
 }
 
 export function InviteGroupPanel({
   group, expanded, editing, busy, savingDetails, savingGuestId, onToggle, onEdit, onCancelEdit,
-  onSaveDetails, onSaveRsvp, onError,
+  onSaveDetails, onSaveRsvp, onSaveSupplier, onError,
 }: InviteGroupPanelProps) {
   const panelId = useId();
   const editButton = useRef<HTMLButtonElement>(null);
   const confirmed = group.guests.filter((guest) => guest.rsvpStatus === 'confirmed').length;
+  const inviteCode = group.guests.some((guest) => !guest.isSupplier) ? group.inviteCode : null;
 
   function focusEditButton() {
     requestAnimationFrame(() => editButton.current?.focus());
@@ -50,7 +52,13 @@ export function InviteGroupPanel({
       <div id={panelId} hidden={!expanded}>
         {expanded && <div className={styles.groupBody}>
           <div className={styles.groupUtilities}>
-            <InviteCode code={group.inviteCode} groupName={group.groupName} onError={onError} />
+            {inviteCode
+              ? <InviteCode code={inviteCode} groupName={group.groupName} onError={onError} />
+              : <div className={styles.code}>
+                  <span>Código do convite</span>
+                  <span aria-hidden="true">—</span>
+                  <span className={styles.hidden}>Sem código do convite</span>
+                </div>}
             {!editing && <button ref={editButton} type="button" className={styles.secondary} disabled={busy} onClick={onEdit}>
               <Pencil size={15} aria-hidden="true" />Editar dados
             </button>}
@@ -60,10 +68,11 @@ export function InviteGroupPanel({
               onSave={(details) => { void onSaveDetails(details).then((saved) => { if (saved) focusEditButton(); }); }}
               onCancel={() => { onCancelEdit(); focusEditButton(); }} />
           ) : group.notes && <div className={styles.notes}><h3>Observações</h3><p>{group.notes}</p></div>}
-          <h3 className={styles.peopleHeading}>Pessoas do convite</h3>
+          <h3 className={styles.peopleHeading}>Pessoas do grupo</h3>
           <ul className={styles.people}>
             {group.guests.map((guest) => <AdminGuestRsvpRow key={guest.id} guest={guest}
-              pending={savingGuestId === guest.id} disabled={busy || editing} onSave={onSaveRsvp} />)}
+              pending={savingGuestId === guest.id} disabled={busy || editing} onSave={onSaveRsvp}
+              onSaveSupplier={onSaveSupplier} />)}
           </ul>
         </div>}
       </div>

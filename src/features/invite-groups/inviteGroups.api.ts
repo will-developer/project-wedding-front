@@ -27,3 +27,11 @@ export async function updateAdminGuestRsvp(eventId: string, guestId: string, att
   );
   return data;
 }
+
+export async function updateAdminGuestSupplier(eventId: string, guestId: string, isSupplier: boolean): Promise<InviteGroupResponse> {
+  const { data } = await api.put<InviteGroupResponse>(
+    `/api/admin/events/${encodeURIComponent(eventId)}/guests/${encodeURIComponent(guestId)}/supplier`,
+    { isSupplier },
+  );
+  return data;
+}
