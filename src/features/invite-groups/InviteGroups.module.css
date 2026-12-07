@@ -45,7 +45,16 @@
 @media (prefers-reduced-motion: no-preference) { .chevron { transition: transform 160ms ease-out; } }
 .groupBody { padding: 1rem; border-block-start: 1px solid var(--color-admin-line); }
 .groupUtilities { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 0.875rem; }
-.groupUtilities > button { margin-inline-start: auto; }
+.groupActions { display: flex; flex-wrap: wrap; gap: .5rem; margin-inline-start: auto; }
+.removeGroup { composes: admin from "../../components/ui/Button.module.css"; color: #9c2f2f; }
+.removeGuest { composes: adminCompact from "../../components/ui/Button.module.css"; color: #9c2f2f; }
+.removeGroup:hover:not(:disabled), .removeGuest:hover:not(:disabled) { color: #842525; background: #fbefef; }
+.removalDialog { inline-size: min(28rem, calc(100% - 2rem)); padding: 1.5rem; border: 1px solid var(--color-admin-line); border-radius: .75rem; color: var(--color-admin-ink); }
+.removalDialog::backdrop { background: #18282566; }
+.removalDialog h2 { margin: 0; font-size: 1.2rem; overflow-wrap: anywhere; }
+.removalDialog p { margin: .65rem 0 0; font-size: .9rem; line-height: 1.5; }
+.removalActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .5rem; margin-block-start: 1.25rem; }
+.removalError { color: #9c2f2f; }
 .detailsForm { margin-block-start: 1.25rem; padding: 1rem; background: #fafafa; border: 1px solid var(--color-admin-line); border-radius: 0.75rem; }
 .detailsActions { composes: actions from "../../components/ui/AdminForm.module.css"; --admin-actions-offset: 1rem; }
 .peopleHeading { margin: 1.5rem 0 0.625rem; font: 600 0.875rem/1.4 var(--font-body); }

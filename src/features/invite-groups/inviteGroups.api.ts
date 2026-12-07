@@ -35,3 +35,14 @@ export async function updateAdminGuestSupplier(eventId: string, guestId: string,
   );
   return data;
 }
+
+export async function deleteInviteGroup(eventId: string, groupId: string): Promise<void> {
+  await api.delete(`${groupsUrl(eventId)}/${encodeURIComponent(groupId)}`);
+}
+
+export async function deleteInviteGuest(eventId: string, guestId: string): Promise<InviteGroupResponse> {
+  const { data } = await api.delete<InviteGroupResponse>(
+    `/api/admin/events/${encodeURIComponent(eventId)}/guests/${encodeURIComponent(guestId)}`,
+  );
+  return data;
+}

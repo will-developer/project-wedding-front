@@ -1,9 +1,9 @@
 import { useId, useRef } from 'react';
-import { ChevronDown, Pencil } from 'lucide-react';
+import { ChevronDown, Pencil, Trash2 } from 'lucide-react';
 import { AdminGuestRsvpRow } from './AdminGuestRsvpRow';
 import { InviteCode } from './InviteCode';
 import { InviteGroupDetailsForm } from './InviteGroupDetailsForm';
-import type { InviteGroupDetails, InviteGroupResponse } from './inviteGroups.types';
+import type { InviteGroupDetails, InviteGroupGuest, InviteGroupResponse } from './inviteGroups.types';
 import styles from './InviteGroups.module.css';
 
 interface InviteGroupPanelProps {
@@ -19,12 +19,14 @@ interface InviteGroupPanelProps {
   onSaveDetails: (details: InviteGroupDetails) => Promise<boolean>;
   onSaveRsvp: (guestId: string, attending: boolean) => Promise<boolean>;
   onSaveSupplier: (guestId: string, supplier: boolean) => Promise<boolean>;
+  onRemoveGroup: () => void;
+  onRemoveGuest: (guest: InviteGroupGuest) => void;
   onError: (message: string) => void;
 }
 
 export function InviteGroupPanel({
   group, expanded, editing, busy, savingDetails, savingGuestId, onToggle, onEdit, onCancelEdit,
-  onSaveDetails, onSaveRsvp, onSaveSupplier, onError,
+  onSaveDetails, onSaveRsvp, onSaveSupplier, onRemoveGroup, onRemoveGuest, onError,
 }: InviteGroupPanelProps) {
   const panelId = useId();
   const editButton = useRef<HTMLButtonElement>(null);
@@ -59,9 +61,13 @@ export function InviteGroupPanel({
                   <span aria-hidden="true">—</span>
                   <span className={styles.hidden}>Sem código do convite</span>
                 </div>}
-            {!editing && <button ref={editButton} type="button" className={styles.secondary} disabled={busy} onClick={onEdit}>
+            {!editing && <div className={styles.groupActions}><button ref={editButton} type="button" className={styles.secondary} disabled={busy} onClick={onEdit}>
               <Pencil size={15} aria-hidden="true" />Editar dados
-            </button>}
+            </button>
+              <button type="button" className={styles.removeGroup} disabled={busy} onClick={onRemoveGroup}>
+                <Trash2 size={15} aria-hidden="true" />Remover grupo
+              </button>
+            </div>}
           </div>
           {editing ? (
             <InviteGroupDetailsForm group={group} pending={savingDetails}
@@ -72,7 +78,7 @@ export function InviteGroupPanel({
           <ul className={styles.people}>
             {group.guests.map((guest) => <AdminGuestRsvpRow key={guest.id} guest={guest}
               pending={savingGuestId === guest.id} disabled={busy || editing} onSave={onSaveRsvp}
-              onSaveSupplier={onSaveSupplier} />)}
+              onSaveSupplier={onSaveSupplier} onRemove={group.guests.length > 1 ? () => onRemoveGuest(guest) : undefined} />)}
           </ul>
         </div>}
       </div>
