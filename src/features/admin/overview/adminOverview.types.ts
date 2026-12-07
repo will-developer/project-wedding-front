@@ -89,3 +89,17 @@ export interface FamilyDetails {
   }[];
   moreOrders: boolean;
 }
+
+export interface OverviewReport {
+  eventTitle: string;
+  generatedAt: string;
+  families: (FamilyPage['families'][number] & { paidOrdersWithoutDonor: number })[];
+  people: {
+    familyId: string;
+    name: string;
+    rsvpStatus: RsvpStatus;
+    child: boolean;
+    supplier: boolean;
+    paidOrders: number;
+  }[];
+}

@@ -4,7 +4,8 @@ import { ModalDialog } from '../../../components/ui/ModalDialog';
 import { DropdownSelect } from '../../../components/ui/DropdownSelect';
 import { formatBRL } from '../../../lib/formatBRL';
 import { getOverviewFamilies, getOverviewFamily } from './adminOverview.api';
-import type { FamilyFilters, OrderStatus, RsvpStatus } from './adminOverview.types';
+import type { FamilyFilters, OrderStatus } from './adminOverview.types';
+import { rsvpLabels } from './overviewLabels';
 import { useOverviewResource } from './useOverviewResource';
 import styles from './AdminOverview.module.css';
 
@@ -27,9 +28,6 @@ interface FamilyExplorerProps {
 
 const orderLabels: Record<OrderStatus, string> = {
   AWAITING_PAYMENT: 'Pagamento pendente', PAID: 'Confirmado', CANCELED: 'Cancelado', REFUNDED: 'Estornado',
-};
-const rsvpLabels: Record<RsvpStatus, string> = {
-  pending: 'Pendente', confirmed: 'Confirmado', declined: 'Recusado', expired: 'Expirado',
 };
 const giftOptions = [
   ['ALL', 'Todos os estados'], ['RECEIVED', 'Confirmado'], ['WITHOUT_CONFIRMED', 'Sem presente confirmado'],
