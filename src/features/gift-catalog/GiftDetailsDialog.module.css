@@ -37,6 +37,7 @@
 .detailPrice .total { font-weight: 600; }
 .detailNote, .feedback { font: 12px/1.65 var(--font-guest); }
 .detailNote { margin: 0 0 16px; }
+.interestFree { text-decoration: underline; text-underline-offset: .16em; }
 .detailContent .donor {
   --dropdown-border: var(--color-wedding-line);
   --dropdown-surface: var(--color-wedding-paper);

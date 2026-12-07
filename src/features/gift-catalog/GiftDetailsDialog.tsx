@@ -145,11 +145,9 @@ export function GiftDetailsDialog({ gift, guests, onClose, onAccessDenied }: Gif
             </dl>
             {selected.method === 'CREDIT_CARD' && <p className={styles.detailNote}>
               {interestFreeInstallments > 1
-                ? `Mesmo total em até ${interestFreeInstallments}x sem juros, quando disponível. `
-                : 'Parcelamento em até 12x. '}
-              {interestFreeInstallments > 1 && interestFreeInstallments < 12 &&
-                `De ${interestFreeInstallments + 1}x a 12x, pode haver juros. `}
-              Confira as parcelas disponíveis para o seu cartão e o total no Mercado Pago antes de pagar.
+                ? <>Até <span className={styles.interestFree}>{interestFreeInstallments}x sem juros</span></>
+                : 'Até 12x no cartão'}
+              {interestFreeInstallments > 1 && interestFreeInstallments < 12 && ' ou até 12x com juros'}.
             </p>}
             {guests.length > 0 && <DropdownSelect className={styles.donor} label="Quem envia o presente?"
               options={donorOptions} value={selectedDonor} disabled={isOpening || storedAttempt !== null}
