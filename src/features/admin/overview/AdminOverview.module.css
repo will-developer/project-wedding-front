@@ -89,6 +89,8 @@
 .familyHeading h2:focus { outline: none; }
 .familyHeading > span { color: var(--overview-quiet); font-size: .8rem; }
 .filters { display: grid; gap: .75rem; margin-block: 1rem; }
+.supplierFilter { display: inline-flex; align-items: center; gap: .5rem; min-block-size: 2rem; margin-block-end: .65rem; font-size: .8rem; cursor: pointer; }
+.supplierFilter input { margin: 0; accent-color: var(--color-wedding-ink); }
 .filterField { display: grid; align-content: start; gap: .4rem; min-inline-size: 0; font-size: .8rem; font-weight: 600; }
 .filters input { inline-size: 100%; min-inline-size: 0; min-block-size: var(--field-height); border: 1px solid var(--overview-line); border-radius: var(--field-radius); background: #fbfcfb; color: var(--color-admin-ink); font: inherit; font-weight: 400; }
 .filters input:focus { outline: none; }

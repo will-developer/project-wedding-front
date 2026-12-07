@@ -9,6 +9,8 @@ export interface OverviewData {
     confirmed: number;
     confirmedAdults: number;
     confirmedChildren: number;
+    suppliers: number;
+    confirmedSuppliers: number;
     pending: number;
     declined: number;
     expired: number;
@@ -47,6 +49,7 @@ export interface FamilyFilters {
   search: string;
   gift: 'ALL' | 'RECEIVED' | 'PENDING' | 'NONE' | 'WITHOUT_CONFIRMED';
   rsvp: 'ALL' | Uppercase<RsvpStatus>;
+  supplierOnly: boolean;
   page: number;
 }
 
@@ -55,6 +58,7 @@ export interface FamilyPage {
     id: string;
     name: string;
     members: number;
+    suppliers: number;
     confirmed: number;
     pending: number;
     declined: number;
@@ -70,7 +74,7 @@ export interface FamilyPage {
 }
 
 export interface FamilyDetails {
-  members: { id: string; name: string; rsvpStatus: RsvpStatus; child: boolean }[];
+  members: { id: string; name: string; rsvpStatus: RsvpStatus; child: boolean; supplier: boolean }[];
   orders: {
     id: string;
     itemId: string;

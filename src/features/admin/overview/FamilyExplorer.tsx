@@ -64,6 +64,11 @@ export function FamilyExplorer({ eventId, filters, refresh, familiesWithPendingO
       <DropdownSelect label="Presente" value={filters.gift} options={giftOptions} onChange={(gift) => onFilter({ gift })} />
       <DropdownSelect label="Presença de algum membro" value={filters.rsvp} options={rsvpOptions} onChange={(rsvp) => onFilter({ rsvp })} />
     </div>
+    <label className={styles.supplierFilter}>
+      <input type="checkbox" checked={filters.supplierOnly}
+        onChange={(event) => onFilter({ supplierOnly: event.target.checked })} />
+      Somente famílias com fornecedores
+    </label>
     {familiesWithPendingOrder > 0 && <div className={styles.quickLinks}>
       <button type="button" onClick={() => onFilter({ gift: 'PENDING' })}>
         {familiesWithPendingOrder} {familiesWithPendingOrder === 1
@@ -80,7 +85,9 @@ export function FamilyExplorer({ eventId, filters, refresh, familiesWithPendingO
       {data.families.map((family) => <li key={family.id}>
         <button className={styles.familyRow} type="button" onClick={() => onFamily(family.id, family.name)}>
           <span className={styles.familyName}><strong>{family.name}</strong>
-            <small>{family.confirmed} de {family.members} confirmados</small></span>
+            <small>{family.confirmed} de {family.members} confirmados
+              {family.suppliers > 0 && ` · ${family.suppliers} ${family.suppliers === 1 ? 'fornecedor' : 'fornecedores'}`}
+            </small></span>
           <span className={styles.familyStatus} data-status={family.paidOrders ? 'paid' : family.pendingOrders ? 'pending' : 'none'}>
             {family.paidOrders ? `${family.receivedUnits} ${family.receivedUnits === 1 ? 'presente' : 'presentes'}`
               : family.pendingOrders ? 'Pagamento pendente' : 'Sem presente confirmado'}
@@ -129,7 +136,10 @@ export function FamilyOverviewDialog({ eventId, family, onClose, onAccessDenied 
           <h3 id={`${id}-guests`}><Users size={17} aria-hidden="true" /> Convidados <span>{result.data.members.length}</span></h3>
           {result.data.members.length === 0 ? <p>Nenhum membro neste convite.</p> : <ul className={styles.dialogList}>
           {result.data.members.map((member) => <li key={member.id}>
-            <span><strong>{member.name}</strong>{member.child && <small>Criança</small>}</span>
+            <span><strong>{member.name}</strong>
+              {member.child && <small>Criança</small>}
+              {member.supplier && <small>Fornecedor</small>}
+            </span>
             <span className={styles.detailStatus} data-status={member.rsvpStatus}>{rsvpLabels[member.rsvpStatus]}</span>
           </li>)}
           </ul>}
