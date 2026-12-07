@@ -50,6 +50,7 @@
 .catalog a:focus-visible { outline: 2px solid var(--color-wedding-ink); outline-offset: 4px; }
 
 .monogram {
+  composes: interactive from './MonogramMotion.module.css';
   grid-column: 2;
   display: block;
   inline-size: var(--monogram-size, 72px);
@@ -135,4 +136,27 @@
 @media (min-width: 1400px) {
   .header { padding-inline: 54px; }
   .corners { --corner-size: 142px; inset-inline: 22px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rsvp .content[aria-busy='false'] > section:first-of-type > h1 {
+    animation: arriveHeading 660ms var(--ease-wedding-out);
+  }
+  .rsvp .content[aria-busy='false'] > section:first-of-type > p { animation: arriveHeading 520ms var(--ease-wedding-out) 120ms backwards; }
+  .page dialog[open] {
+    animation: openDialog var(--dialog-duration, 200ms) var(--ease-wedding-out);
+  }
+  .page dialog[open]::backdrop {
+    animation: shadeBackdrop 160ms ease-out;
+  }
+}
+
+@keyframes arriveHeading {
+  from { opacity: .15; transform: translateY(18px); }
+}
+@keyframes openDialog {
+  from { opacity: 0; transform: translateY(var(--dialog-travel, 5px)) scale(var(--dialog-scale, .985)); }
+}
+@keyframes shadeBackdrop {
+  from { opacity: 0; }
 }

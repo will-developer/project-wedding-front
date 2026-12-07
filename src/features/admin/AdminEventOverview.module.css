@@ -172,3 +172,12 @@
   .hero { gap: var(--event-gap); }
   .photo { min-block-size: clamp(17rem, 23vw, 21rem); }
 }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .photo img { animation: settleEventPhoto 760ms var(--ease-wedding-out); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .shortcut svg { transition: transform 220ms var(--ease-wedding-out); }
+  .shortcut:hover svg { transform: translateX(4px); }
+}
+@keyframes settleEventPhoto { from { transform: scale(1.055); opacity: .65; } }

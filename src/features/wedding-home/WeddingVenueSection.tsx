@@ -63,7 +63,7 @@ export function WeddingVenueSection({ event }: { event: GuestEventResponse }) {
     <section className={styles.section} id="dia" aria-labelledby="venue-title">
       <div className={styles.content}>
         <div className={`${styles.introduction} ${presentation ? '' : styles.withoutPhoto}`}>
-          <header className={styles.date}>
+          <header className={styles.date} data-arrival="" data-home-motion="observe">
             <p>Nosso encontro</p>
             <h2 id="venue-title">
               {date ? <time dateTime={event.eventDate}>
@@ -76,14 +76,14 @@ export function WeddingVenueSection({ event }: { event: GuestEventResponse }) {
               <time dateTime={event.eventDate} aria-label={`${date.time}, horário de Brasília`}>{date.time}</time>
             </div>}
           </header>
-          {presentation && <figure className={styles.photo}>
+          {presentation && <figure className={styles.photo} data-home-motion="observe">
             <img src={presentation.photo} alt={`Jardim da ${event.ceremonyLocation}, preparado para a cerimônia`} loading="lazy" width="1672" height="940" />
           </figure>}
         </div>
         <div className={`${styles.venues} ${separateReception ? styles.separateVenues : ''}`}>
           {venues.map((venue) => {
             const details = getVenuePresentation(venue.name);
-            return <article className={styles.venue} key={venue.label} aria-label={venue.label}>
+            return <article className={styles.venue} key={venue.label} aria-label={venue.label} data-arrival="" data-home-motion="observe">
               <div>
                 <p className={styles.occasion}>{venue.label}</p>
                 <h3>{venue.name}</h3>

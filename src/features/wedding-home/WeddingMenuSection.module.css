@@ -58,6 +58,16 @@
   margin: 0 0 4px;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .menuTitle[data-home-motion='entered'] {
+    animation: uncoverTitle var(--wedding-arrival) var(--ease-wedding-out);
+  }
+}
+@keyframes uncoverTitle {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+
 .course {
   min-inline-size: 0;
   padding: 23px 0;
@@ -65,6 +75,9 @@
 }
 
 .course:first-child { padding-block-start: 0; }
+@media (min-width: 600px) {
+  .course:nth-child(even) { --arrival-delay: 110ms; }
+}
 .course:last-child { border-block-end: 0; padding-block-end: 4px; }
 
 .icon {

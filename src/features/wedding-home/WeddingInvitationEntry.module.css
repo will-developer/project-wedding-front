@@ -54,6 +54,18 @@
   text-decoration: none;
 }
 .action:hover { background: var(--color-wedding-action-hover); border-color: var(--color-wedding-action-hover); }
+.action { position: relative; }
+.arrow { position: absolute; inset-inline-end: 8%; opacity: 0; font-size: 1.35em; }
+.action:focus-visible .arrow { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .action:hover .arrow { opacity: 1; }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .action span { transition: transform 260ms var(--ease-wedding-out), opacity 200ms ease; }
+  .action .arrow { transform: translateX(-12px); }
+  .action:hover span:first-child { transform: translateX(-5px); }
+  .action:hover .arrow { transform: none; }
+}
 .action:focus-visible { outline: 2px solid var(--color-wedding-ink); outline-offset: 5px; }
 
 @media (min-width: 700px) {

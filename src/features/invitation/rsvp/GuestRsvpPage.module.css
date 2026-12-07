@@ -22,6 +22,94 @@
 .choices:has(input:checked) input:checked + span { background: var(--color-wedding-dusty-blue); color: var(--color-wedding-cream); box-shadow: 0 1px 2px #344f631a; }
 .choices input:focus-visible + span { outline: 2px solid var(--color-wedding-ink); outline-offset: 2px; }
 .choices[data-invalid] { border-color: #ae7d70; }
+
+.progress { position: relative; }
+.progressTrack { position: absolute; inset: auto 0 -7px; margin-inline: auto; inline-size: min(100%, 210px); block-size: 2px; background: var(--color-wedding-line); }
+.progressTrack span { display: block; block-size: 100%; background: var(--color-wedding-ink); transform-origin: left; }
+.dialog { --dialog-duration: 340ms; --dialog-travel: 18px; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .invitationHeading::before { animation: drawFrame 800ms cubic-bezier(.22,.68,.22,1) backwards; }
+  .invitationHeading h2 { animation: welcomeFamily 620ms var(--ease-wedding-out) backwards; }
+  .person:nth-child(-n+3) { animation: welcomeFamily 460ms var(--ease-wedding-out) 70ms backwards; }
+  .person:nth-child(2) { animation-delay: 135ms; }
+  .person:nth-child(3) { animation-delay: 185ms; }
+  .person:focus-within { animation-delay: 0ms; }
+  .choices { position: relative; isolation: isolate; }
+  .choices::before {
+    content: '';
+    position: absolute;
+    grid-area: 1 / 1 / 2 / 2;
+    inset: 0;
+    border-radius: 10px;
+    background: var(--color-wedding-dusty-blue);
+    box-shadow: 0 1px 2px #344f631a;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms ease, transform 300ms var(--ease-wedding-out);
+  }
+  .choices:has(:checked)::before { opacity: 1; }
+  .choices:has(label:last-child :checked)::before { transform: translateX(calc(100% + var(--choice-gap, 4px))); }
+  .choices:has(:checked) label input:checked + span,
+  .choices:has(:checked) label:hover input:checked + span { background: transparent; box-shadow: none; }
+  .choices:has(:focus-visible)::before { transition: none; }
+  .progressTrack span { transition: transform 340ms var(--ease-wedding-out); }
+  .result[data-seal-visible] .resultMark {
+    position: relative;
+    animation: stampSeal 500ms var(--ease-wedding-out) backwards;
+  }
+  .result[data-seal-visible] .resultMark::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid currentColor;
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    animation: sealImpression 480ms ease-out 135ms;
+  }
+  .result[data-seal-visible] .resultMark path {
+    stroke-dasharray: 1;
+    animation: drawCheck 290ms ease-out 110ms backwards;
+  }
+  .result[data-seal-visible] h2 {
+    animation: revealConfirmation 520ms var(--ease-wedding-out) 70ms backwards;
+  }
+  .result[data-seal-visible] > p {
+    animation: welcomeFamily 400ms var(--ease-wedding-out) 145ms backwards;
+  }
+  .result[data-receipt-visible] .answerList {
+    position: relative;
+    border-block-start-color: transparent;
+    animation: liftReceipt 440ms var(--ease-wedding-out) 70ms backwards;
+  }
+  .result[data-receipt-visible] .answerList::before {
+    content: '';
+    position: absolute;
+    inset: -3px 0 auto;
+    height: 3px;
+    background: var(--color-wedding-dusty-blue);
+    animation: ruleAcross 520ms var(--ease-wedding-out) 110ms backwards;
+  }
+}
+@keyframes welcomeFamily { from { opacity: .15; transform: translateY(16px); } }
+@keyframes drawFrame { from { clip-path: inset(0 49%); } to { clip-path: inset(0); } }
+@keyframes stampSeal {
+  0% { opacity: 0; transform: translateY(-8px) scale(1.24) rotate(-10deg); }
+  38% { opacity: 1; transform: scale(.92) rotate(2deg); }
+  70% { transform: scale(1.035); }
+  100% { transform: none; }
+}
+@keyframes sealImpression {
+  from { opacity: .4; transform: scale(.96); }
+  to { opacity: 0; transform: scale(1.55); }
+}
+@keyframes revealConfirmation {
+  from { clip-path: inset(0 0 100%); transform: translateY(12px); }
+  to { clip-path: inset(-12% 0); transform: none; }
+}
+@keyframes liftReceipt { from { opacity: .35; transform: translateY(14px); } }
+@keyframes ruleAcross { from { transform: scaleX(0); } }
+@keyframes drawCheck { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .person:disabled .choices label { cursor: default; }
 .formEnd { margin-block-start: 22px; padding: 24px 20px 26px; background: #edf1f366; text-align: center; }
 .progress { margin: 0 0 18px; color: var(--color-wedding-muted); font: 400 11px/1.6 var(--font-guest); }
@@ -95,7 +183,7 @@
 @media (max-width: 350px) {
   .invitation { --guest-name-size: 21px; }
   .people { padding-inline: 16px; }
-  .choices { padding: 3px; gap: 3px; border-radius: 12px; }
+  .choices { --choice-gap: 3px; padding: 3px; gap: var(--choice-gap); border-radius: 12px; }
   .choices label > span { font-size: 11px; padding-inline: 4px; border-radius: 9px; }
   .introduction p { font-size: 19px; }
 }

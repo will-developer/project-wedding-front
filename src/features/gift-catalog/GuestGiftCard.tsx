@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CircleCheck, Gift } from 'lucide-react';
+import { ArrowUpRight, CircleCheck, Gift } from 'lucide-react';
 import type { GuestGiftResponse } from './guestGifts.types';
 import { formatBRL } from '../../lib/formatBRL';
 import styles from './GuestGiftCatalog.module.css';
@@ -27,7 +27,10 @@ export function GuestGiftCard({ gift, onDetails }: { gift: GuestGiftResponse; on
   const card = gift.checkoutOptions?.find((option) => option.method === 'CREDIT_CARD');
   const interestFreeInstallments = card?.interestFreeInstallments ?? 0;
   return <li className={styles.card}>
-    <button type="button" className={styles.photoButton} aria-label={`Ver detalhes: ${gift.name}`} onClick={() => onDetails(gift)}><GiftPhoto key={gift.imageUrl} gift={gift} /></button>
+    <button type="button" className={styles.photoButton} aria-label={`Ver detalhes: ${gift.name}`} onClick={() => onDetails(gift)}>
+      <GiftPhoto key={gift.imageUrl} gift={gift} />
+      <span className={styles.inspect} aria-hidden="true"><ArrowUpRight size={17} /></span>
+    </button>
     <h3 className={styles.productName}><button type="button" onClick={() => onDetails(gift)}>{gift.name}</button></h3>
     <div className={styles.pricing}>
       {available && pix && <p className={styles.giftPrice}>{formatBRL(pix.totalAmount)} <small>no Pix</small></p>}

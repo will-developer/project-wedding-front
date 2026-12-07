@@ -2,7 +2,9 @@
 .categories { display: flex; gap: 24px; overflow-x: auto; padding-block-start: 7px; border-block-end: 1px solid var(--color-wedding-line); scrollbar-width: none; }
 .categories::-webkit-scrollbar, .shelfTrack::-webkit-scrollbar { display: none; }
 .categories button { flex: none; min-block-size: 49px; padding: 13px 0; border: 0; border-block-end: 2px solid transparent; background: transparent; color: #617887; font: 12px/1.5 var(--font-guest); white-space: nowrap; cursor: pointer; }
-.categories button[aria-pressed='true'] { color: var(--color-wedding-ink); border-block-end-color: var(--color-wedding-dusty-blue); }
+.categories button { position: relative; }
+.categories button[aria-pressed='true'] { color: var(--color-wedding-ink); }
+.indicator { position: absolute; inset: auto 0 -2px; block-size: 2px; background: var(--color-wedding-dusty-blue); transform-origin: left; pointer-events: none; }
 .categories button span { margin-inline-start: 5px; color: #617887; font-size: 9px; }
 .count { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .products { margin-block-start: 30px; }
@@ -105,7 +107,53 @@
   .unavailableTitle { font-size: 23px; }
   .unavailableCount { font-size: 9px; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .photo img { transition: transform 180ms ease; }
-  .photoButton:hover img { transform: scale(1.025); }
+.photoButton { position: relative; }
+.inspect {
+  position: absolute;
+  inset: 10px 10px auto auto;
+  display: grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border: 1px solid var(--color-wedding-line);
+  border-radius: 50%;
+  background: var(--color-wedding-paper);
+  color: var(--color-wedding-ink);
+  opacity: 0;
+  pointer-events: none;
 }
+.photoButton:focus-visible .inspect { opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .photoButton:hover .inspect { opacity: 1; }
+  .categories button:hover { color: var(--color-wedding-ink); }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .photoButton .photo :is(img, .photoFallback svg) { transition: transform 420ms var(--ease-wedding-out); }
+  .photoButton:hover .photo :is(img, .photoFallback svg) { transform: scale(1.065); }
+  .inspect { transition: opacity 180ms ease, transform 300ms var(--ease-wedding-out); transform: translate(-5px, 5px) scale(.9); }
+  .photoButton:is(:hover, :focus-visible) .inspect { transform: none; }
+  .viewAll svg, .arrows button svg { transition: transform 240ms var(--ease-wedding-out); }
+  .viewAll:hover svg { transform: translate(3px, -3px); }
+  .arrows button:first-child:hover:enabled svg { transform: translateX(-4px); }
+  .arrows button:last-child:hover:enabled svg { transform: translateX(4px); }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .categories, .shelf:first-child, .galleryHeader { animation: liftShelf 620ms var(--ease-wedding-out) backwards; }
+  .shelf:first-child { animation-delay: 90ms; }
+  .galleryHeader { animation-duration: 320ms; }
+  .categoryView .card:nth-child(-n+4) { animation: placeGift 440ms var(--ease-wedding-out) backwards; }
+  .categoryView .card:nth-child(2) { animation-delay: 60ms; }
+  .categoryView .card:nth-child(3) { animation-delay: 105ms; }
+  .categoryView .card:nth-child(4) { animation-delay: 140ms; }
+  .expand { transition: transform 240ms var(--ease-wedding-out); }
+  .unavailable[open] > .gallery { animation: placeGift 300ms var(--ease-wedding-out); }
+  @supports (animation-timeline: view()) {
+    .shelf:not(:first-child):not(:focus-within) {
+      animation: liftShelf linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 48%;
+    }
+  }
+}
+@keyframes liftShelf { from { opacity: .3; transform: translateY(24px); } }
+@keyframes placeGift { from { opacity: .18; transform: translateY(16px); } }

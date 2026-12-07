@@ -137,7 +137,7 @@ export function GiftDetailsDialog({ gift, guests, onClose, onAccessDenied }: Gif
               </div>
             </fieldset>
             <dl className={styles.detailPrice} aria-live="polite">
-              <div className={styles.total}><dt>{selected.method === 'PIX' ? 'Total no Pix' : 'Total no cartão'}</dt><dd>{formatBRL(selected.totalAmount)}</dd></div>
+              <div className={styles.total}><dt>{selected.method === 'PIX' ? 'Total no Pix' : 'Total no cartão'}</dt><dd key={selected.method}>{formatBRL(selected.totalAmount)}</dd></div>
             </dl>
             {selected.method === 'CREDIT_CARD' && <p className={styles.detailNote}>
               {interestFreeInstallments > 1 && `Até ${interestFreeInstallments}x sem juros quando disponível. `}

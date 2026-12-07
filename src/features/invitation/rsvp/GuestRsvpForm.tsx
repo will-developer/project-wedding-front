@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { isAxiosError } from 'axios';
 import { navigateGuestLink } from '../../../app/guestNavigation';
@@ -33,6 +33,8 @@ export function GuestRsvpForm({ invitation, onGuestSaved, onSessionExpired }: Gu
   const saving = useRef(false);
   const form = useRef<HTMLFormElement>(null);
   const resultTitle = useRef<HTMLHeadingElement>(null);
+  const result = useRef<HTMLElement>(null);
+  const justSaved = useRef(false);
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo' }).format(new Date());
   const closed = deadlineRejected || today > invitation.event.rsvpDeadline || invitation.guests.some((guest) => guest.rsvpStatus === 'expired');
   const answers: RsvpAnswer[] = invitation.guests.flatMap((guest) => typeof draft[guest.id] === 'boolean' ? [{ guest, attending: draft[guest.id] as boolean }] : []);
@@ -43,8 +45,39 @@ export function GuestRsvpForm({ invitation, onGuestSaved, onSessionExpired }: Gu
     persistRsvpDraft(storageKey, closed || phase === 'complete' ? null : draft);
   }, [storageKey, draft, closed, phase]);
 
-  useEffect(() => {
-    if (phase === 'complete') resultTitle.current?.focus({ preventScroll: true });
+  useLayoutEffect(() => {
+    const panel = result.current;
+    if (phase !== 'complete' || !panel) return;
+    resultTitle.current?.focus({ preventScroll: true });
+    const seal = panel.querySelector(`.${styles.resultMark}`);
+    const receipt = panel.querySelector(`.${styles.answerList}`);
+    if (justSaved.current && seal) {
+      justSaved.current = false;
+      const bounds = seal.getBoundingClientRect();
+      if (bounds.top < 0 || bounds.bottom > window.innerHeight) {
+        seal.scrollIntoView({ block: 'center', behavior: 'instant' });
+      }
+    }
+    if (!seal || !receipt || !('IntersectionObserver' in window) ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const reveal = (target: Element) => {
+      if (target === seal) panel.dataset.sealVisible = '';
+      else panel.dataset.receiptVisible = '';
+    };
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        reveal(entry.target);
+        observer.unobserve(entry.target);
+      }
+    }, { rootMargin: '16px' });
+    for (const target of [seal, receipt]) {
+      const bounds = target.getBoundingClientRect();
+      if (bounds.top < window.innerHeight && bounds.bottom > 0) reveal(target);
+      else observer.observe(target);
+    }
+    return () => observer.disconnect();
   }, [phase]);
 
   function editAnswers() {
@@ -80,6 +113,7 @@ export function GuestRsvpForm({ invitation, onGuestSaved, onSessionExpired }: Gu
         onGuestSaved(response);
         saved += 1;
       }
+      justSaved.current = true;
       setPhase('complete');
     } catch (cause: unknown) {
       const status = isAxiosError(cause) ? cause.response?.status : undefined;
@@ -103,8 +137,12 @@ export function GuestRsvpForm({ invitation, onGuestSaved, onSessionExpired }: Gu
       <p>Este convite é para</p><h2 id="group-title">{invitation.groupName}</h2>
       <p>{invitation.guests.length} {invitation.guests.length === 1 ? 'pessoa' : 'pessoas'}</p>
     </div>
-    {phase === 'complete' ? <section className={styles.result} aria-labelledby="result-title">
-      <span className={styles.resultMark} aria-hidden="true">✓</span>
+    {phase === 'complete' ? <section ref={result} className={styles.result} aria-labelledby="result-title">
+      <span className={styles.resultMark} aria-hidden="true">
+        <svg width="25" height="25" viewBox="0 0 24 24" fill="none">
+          <path d="m4 12 5 5L20 6" pathLength="1" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
       <h2 ref={resultTitle} id="result-title" tabIndex={-1}>Tudo conferido.</h2>
       <p>{attendingCount === 0 ? 'Recebemos suas respostas. Obrigado por nos avisar.' : `${attendingCount} ${attendingCount === 1 ? 'pessoa vai' : 'pessoas vão'} celebrar com a gente.`}</p>
       <RsvpAnswerList answers={confirmedAnswers} />
@@ -119,7 +157,11 @@ export function GuestRsvpForm({ invitation, onGuestSaved, onSessionExpired }: Gu
       <div className={styles.formEnd}>
         {error && phase === 'editing' && <p role="alert" className={styles.error}>{error}</p>}
         {!closed && invitation.guests.length > 0 && <>
-          <p role="status" className={styles.progress}>{answers.length} de {invitation.guests.length} pessoas com resposta escolhida.</p>
+          <p role="status" className={styles.progress}>{answers.length} de {invitation.guests.length} pessoas com resposta escolhida.
+            <span aria-hidden="true" className={styles.progressTrack}>
+              <span style={{ transform: `scaleX(${answers.length / invitation.guests.length})` }} />
+            </span>
+          </p>
           {showMissing && answers.length !== invitation.guests.length && <p role="alert" className={styles.error}>Falta responder por algumas pessoas. Veja os nomes acima.</p>}
           <button type="submit" className={styles.primary}>Revisar respostas</button>
           <p className={styles.fine}>Você poderá conferir tudo antes de concluir.</p>

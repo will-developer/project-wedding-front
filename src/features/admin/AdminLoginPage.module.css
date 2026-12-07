@@ -47,6 +47,9 @@
 }
 
 .welcome {
+  composes: arrive from "../../components/ui/AdminMotion.module.css";
+  --admin-arrival-duration: 640ms;
+  --admin-arrival-distance: 22px;
   position: absolute;
   inset-block-start: max(2.5rem, env(safe-area-inset-top));
   inset-inline-end: 1.875rem;
@@ -58,6 +61,9 @@
 }
 
 .login {
+  composes: arrive from "../../components/ui/AdminMotion.module.css";
+  --admin-arrival-duration: 500ms;
+  --admin-arrival-delay: 85ms;
   inline-size: 100%;
 }
 
@@ -174,6 +180,13 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .title::before { transform-origin: left; animation: loginRule 650ms var(--ease-wedding-out) 140ms backwards; }
+  .submit { transition: transform 160ms var(--ease-wedding-out); }
+  .submit:enabled:active { transform: scale(.96); }
+}
+@keyframes loginRule { from { transform: scaleX(0); } }
 
 @media (min-width: 48rem) {
   .page::before {

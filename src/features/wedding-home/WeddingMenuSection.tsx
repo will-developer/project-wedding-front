@@ -15,17 +15,17 @@ export function WeddingMenuSection() {
   return (
     <section className={styles.section} id="menu" aria-labelledby="menu-heading">
       <div className={styles.corners} aria-hidden="true"><span /><span /><span /><span /></div>
-      <header className={styles.introduction}>
+      <header className={styles.introduction} data-arrival="" data-home-motion="observe">
         <p className={styles.eyebrow}>À mesa, com amor</p>
         <h2 id="menu-heading">Uma mesa posta<br />para celebrar.</h2>
         <p className={styles.description}>O cardápio do nosso dia,<br />escolhido para receber você.</p>
       </header>
       <div className={styles.paper}>
         <div className={styles.border}>
-          <p className={styles.menuTitle} aria-hidden="true">Menu</p>
+          <p className={styles.menuTitle} data-home-motion="observe" aria-hidden="true">Menu</p>
           <div className={styles.grid}>
             {courses.map(({ title, icon: Icon, dishes }) => (
-              <div className={styles.course} key={title}>
+              <div className={styles.course} key={title} data-arrival="" data-home-motion="observe">
                 <Icon className={styles.icon} aria-hidden="true" strokeWidth={1.25} />
                 <h3>{title}</h3>
                 <ul>{dishes.map((dish) => <li key={dish}>{dish}</li>)}</ul>

@@ -3,6 +3,13 @@
 .day > section:last-of-type:not(:first-of-type) { order: 2; }
 .divider { order: 1; inline-size: calc(100% - 40px); max-inline-size: 1040px; margin: 44px auto 0; }
 .divider img { display: block; inline-size: 100%; block-size: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .divider[data-home-motion='entered'] img { animation: openFlourish 950ms cubic-bezier(.25,.6,.2,1); }
+}
+@keyframes openFlourish {
+  from { clip-path: inset(0 49%); opacity: .25; }
+  to { clip-path: inset(0); }
+}
 .corners { display: none; }
 
 @media (min-width: 700px) {

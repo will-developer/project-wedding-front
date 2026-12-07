@@ -8,6 +8,15 @@
 .closeDialog { position: absolute; inset: 10px 10px auto auto; z-index: 1; display: grid; place-items: center; inline-size: 38px; block-size: 38px; padding: 0; border: 1px solid var(--color-wedding-line); border-radius: 50%; background: #fffdf8e8; color: inherit; cursor: pointer; }
 .closeDialog svg { inline-size: 18px; block-size: 18px; stroke-width: 1.4; }
 .detailLayout { display: grid; }
+.dialog { --dialog-duration: 360ms; --dialog-travel: 26px; --dialog-scale: .98; }
+@media (min-width: 700px) {
+  .dialog { --dialog-travel: 12px; --dialog-scale: .965; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .method { transition: border-color 180ms ease, background-color 180ms ease; }
+  .detailPrice dd { animation: showTotal 210ms var(--ease-wedding-out); }
+}
+@keyframes showTotal { from { opacity: .35; transform: translateY(4px); } }
 .detailLayout > .detailPhoto { display: flex; align-items: center; justify-content: center; aspect-ratio: auto; block-size: 210px; padding: 30px 35px 14px; border: 0; border-radius: 0; background: #efefea; }
 .detailLayout > .detailPhoto img { inline-size: 100%; block-size: 100%; padding: 0; }
 .detailContent { min-inline-size: 0; padding: 24px; }

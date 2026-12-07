@@ -1,4 +1,5 @@
 .panel {
+  composes: arrive from "./AdminMotion.module.css";
   padding: var(--admin-form-padding, 1.5rem);
   border: 1px solid var(--color-admin-line);
   border-radius: 1.25rem;

@@ -34,7 +34,7 @@ export function GuestGiftCatalogPage({ isRestoring = false, canLoadCatalog = fal
       endLink={canLoadCatalog && <a href="#continue-title">Meu convite <ArrowDown size={16} aria-hidden="true" /></a>}
       feedback={children}
       introduction={
-        <section className={styles.introduction} aria-labelledby="gift-catalog-title">
+        <section className={styles.introduction} data-ready={canLoadCatalog} aria-labelledby="gift-catalog-title">
           <p className={styles.eyebrow}>Mas antes...</p>
           <h1 id="gift-catalog-title" ref={titleRef} tabIndex={-1}>Poderia nos abençoar?</h1>
           <p className={styles.message}>Conheça os presentes para o nosso lar. Ao final da página, siga para confirmar seu convite.</p>
