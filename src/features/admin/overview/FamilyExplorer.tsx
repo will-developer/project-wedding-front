@@ -28,6 +28,7 @@ interface FamilyExplorerProps {
 
 const orderLabels: Record<OrderStatus, string> = {
   AWAITING_PAYMENT: 'Pagamento pendente', PAID: 'Confirmado', CANCELED: 'Cancelado', REFUNDED: 'Estornado',
+  LATE_PAYMENT: 'Estorno em análise',
 };
 const giftOptions = [
   ['ALL', 'Todos os estados'], ['RECEIVED', 'Confirmado'], ['WITHOUT_CONFIRMED', 'Sem presente confirmado'],
