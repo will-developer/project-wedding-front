@@ -87,13 +87,15 @@ export function GiftDetailsDialog({ gift, guests, onClose, onAccessDenied }: Gif
       const response = isAxiosError<{ code?: string }>(error) ? error.response : undefined;
       const status = response?.status;
       if (status === 401 || status === 403) { onAccessDenied(status); return; }
-      const rejected = status === 502 && response?.data?.code === 'checkout_rejected';
+      const code = response?.data?.code;
+      const rejected = status === 502 && code === 'checkout_rejected';
       if (rejected || status === 404 || status === 409) {
         setAttempts((current) => ({ ...current, [quote.method]: undefined }));
         writeCheckoutAttempt(gift.id, quote, null);
-        setCheckoutError(rejected
-          ? 'O Mercado Pago recusou a abertura do checkout. Tente outra forma de pagamento ou volte mais tarde.'
-          : 'O valor ou a disponibilidade mudou. Confira os dados do presente.');
+        if (rejected) setCheckoutError('O Mercado Pago recusou a abertura do checkout. Tente outra forma de pagamento ou volte mais tarde.');
+        else if (code === 'gift_checkout_already_open') setCheckoutError('Seu grupo já tem um pagamento aberto para este presente. Retome com os mesmos dados ou aguarde a reserva expirar.');
+        else if (code === 'gift_checkout_limit') setCheckoutError('Seu grupo atingiu o limite de reservas. Conclua um dos pagamentos ou aguarde uma reserva expirar.');
+        else setCheckoutError('O valor ou a disponibilidade mudou. Confira os dados do presente.');
         reloadQuotes();
       } else {
         setCheckoutError('Não foi possível abrir o Mercado Pago. Tente novamente com a mesma opção.');

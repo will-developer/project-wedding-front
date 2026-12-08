@@ -13,15 +13,8 @@
   margin-inline: auto;
 }
 
-.introduction {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 28px;
-}
-
 .date {
   text-align: center;
-  align-self: center;
 }
 
 .date > p {
@@ -56,40 +49,10 @@
   color: var(--color-wedding-dusty-blue);
 }
 
-.photo {
-  margin: 0 14px;
-  position: relative;
-  padding: 7px;
-  background: #fffdf7;
-  border: 1px solid #c4cfd3;
-  border-radius: 3px;
-  transform: rotate(-1.5deg);
-}
-
-.photo img {
-  inline-size: 100%;
-  block-size: auto;
-  aspect-ratio: 1.8;
-  object-fit: cover;
-  object-position: 38% center;
-  filter: saturate(0.65) contrast(0.96);
-  border-radius: 1px;
-}
-
 .venues {
   display: grid;
   gap: 24px;
   margin-block-start: 26px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .photo[data-home-motion='entered'] {
-    animation: settlePhoto var(--wedding-arrival) var(--ease-wedding-out);
-  }
-}
-
-@keyframes settlePhoto {
-  from { opacity: .2; transform: translateY(28px) rotate(-5deg) scale(.97); }
 }
 
 .venue {
@@ -125,15 +88,8 @@
 .venue h3 {
   font: 400 34px/1.05 var(--font-display);
   max-inline-size: 340px;
-  margin: 0 auto 16px;
-  text-wrap: balance;
-}
-
-.venue address {
-  font: 400 20px/1.4 var(--font-display);
-  max-inline-size: 32ch;
   margin: 0 auto;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 .venue a {
@@ -184,17 +140,6 @@
     padding: 76px 6% 84px;
   }
 
-  .introduction {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 48px;
-    padding-inline: 28px;
-  }
-
-  .introduction.withoutPhoto {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .date > p {
     font-size: 38px;
     margin-block-end: 18px;
@@ -213,19 +158,6 @@
     font-size: 26px;
   }
 
-  .photo {
-    justify-self: center;
-    inline-size: 100%;
-    max-inline-size: 380px;
-    margin: 0;
-    padding: 10px;
-  }
-
-  .photo img {
-    aspect-ratio: 1.45;
-    object-position: 35% center;
-  }
-
   .venues {
     margin-block-start: 42px;
   }
@@ -238,22 +170,12 @@
   .venue h3 {
     max-inline-size: none;
     font-size: 36px;
-    margin-block-end: 14px;
-  }
-
-  .venue address {
-    max-inline-size: 46ch;
   }
 }
 
 @media (min-width: 1024px) {
   .section {
     padding: 104px max(10%, calc((100vw - 1040px) / 2)) 108px;
-  }
-
-  .introduction {
-    gap: 56px;
-    padding-inline: 32px;
   }
 
   .date h2 {
@@ -276,18 +198,11 @@
   .venue h3 {
     font-size: 40px;
   }
-
-  .venue address {
-    font-size: 22px;
-  }
-
 }
 
 @media (max-width: 359px) {
   .section { padding-inline: 16px; }
   .date h2 { font-size: 40px; }
-  .photo { margin-inline: 10px; }
   .venue { padding-inline: 26px; }
   .venue h3 { font-size: 30px; }
-  .venue address { font-size: 18px; }
 }

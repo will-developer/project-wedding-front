@@ -7,6 +7,11 @@ export async function getGuestGifts(signal: AbortSignal): Promise<GuestGiftRespo
   return data;
 }
 
+export async function getGuestPaymentReview(signal: AbortSignal): Promise<boolean> {
+  const { data } = await api.get<{ paymentUnderReview: boolean }>('/api/guest/gift-orders/payment-review', { signal });
+  return data.paymentUnderReview;
+}
+
 export async function getGiftCheckoutQuotes(giftId: string, signal: AbortSignal): Promise<GiftCheckoutQuotes> {
   const { data } = await api.get<GiftCheckoutQuotes>('/api/guest/gift-orders/quotes', { params: { giftId }, signal });
   return data;

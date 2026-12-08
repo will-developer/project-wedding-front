@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { isAxiosError } from 'axios';
-import { getGuestGifts } from './guestGifts.api';
+import { getGuestGifts, getGuestPaymentReview } from './guestGifts.api';
 import { groupCatalogGifts } from './catalogGroups';
 import { GiftCategoryShelf } from './GiftCategoryShelf';
 import { GuestGiftCard, ReceivedGiftCard } from './GuestGiftCard';
@@ -14,6 +14,7 @@ type CatalogState = { status: 'loading' } | { status: 'error' } | { status: 'loa
 
 export function GuestGiftCatalog({ guests, onAccessDenied }: { guests: GuestResponse[]; onAccessDenied: (status: 401 | 403) => void }) {
   const [state, setState] = useState<CatalogState>({ status: 'loading' });
+  const [paymentUnderReview, setPaymentUnderReview] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [selectedGift, setSelectedGift] = useState<GuestGiftResponse | null>(null);
@@ -49,6 +50,11 @@ export function GuestGiftCatalog({ guests, onAccessDenied }: { guests: GuestResp
 
   useEffect(() => {
     const controller = new AbortController();
+    void getGuestPaymentReview(controller.signal).then((underReview) => {
+      if (!controller.signal.aborted) setPaymentUnderReview(underReview);
+    }, () => {
+      // The catalog remains available if the supplementary payment status cannot be loaded.
+    });
     void getGuestGifts(controller.signal).then((gifts) => {
       if (!controller.signal.aborted) setState({ status: 'loaded', gifts });
     }, (error: unknown) => {
@@ -82,6 +88,9 @@ export function GuestGiftCatalog({ guests, onAccessDenied }: { guests: GuestResp
   }, [categoryId]);
 
   return <section className={styles.catalog} id="catalogo" aria-label="Lista de presentes" aria-busy={state.status === 'loading'}>
+    {paymentUnderReview && <p className={styles.state} role="status">
+      Um pagamento do seu grupo está em análise para estorno. Se precisar de ajuda, fale com os noivos antes de pagar novamente.
+    </p>}
     {state.status === 'loading' && <p className={styles.state} role="status">Carregando presentes…</p>}
     {state.status === 'error' && <div className={styles.state}><p role="alert">Não foi possível carregar os presentes agora.</p><button type="button" className={styles.action} onClick={() => { setState({ status: 'loading' }); setAttempt((value) => value + 1); }}>Tentar novamente</button></div>}
     {state.status === 'loaded' && <>

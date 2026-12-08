@@ -1,5 +1,5 @@
 export type RsvpStatus = 'pending' | 'confirmed' | 'declined' | 'expired';
-export type OrderStatus = 'AWAITING_PAYMENT' | 'PAID' | 'CANCELED' | 'REFUNDED';
+export type OrderStatus = 'AWAITING_PAYMENT' | 'PAID' | 'CANCELED' | 'REFUNDED' | 'LATE_PAYMENT';
 export type PaymentMethod = 'PIX' | 'CREDIT_CARD';
 
 export interface OverviewData {
@@ -38,7 +38,7 @@ export interface OverviewData {
     id: string;
     familyId: string;
     familyName: string;
-    status: 'AWAITING_PAYMENT' | 'REFUNDED';
+    status: 'AWAITING_PAYMENT' | 'REFUNDED' | 'LATE_PAYMENT';
     amount: number;
     createdAt: string;
     reservationExpired: boolean;

@@ -20,13 +20,14 @@ interface InviteGroupPanelProps {
   onSaveRsvp: (guestId: string, attending: boolean) => Promise<boolean>;
   onSaveSupplier: (guestId: string, supplier: boolean) => Promise<boolean>;
   onRemoveGroup: () => void;
+  onRotateCode: () => void;
   onRemoveGuest: (guest: InviteGroupGuest) => void;
   onError: (message: string) => void;
 }
 
 export function InviteGroupPanel({
   group, expanded, editing, busy, savingDetails, savingGuestId, onToggle, onEdit, onCancelEdit,
-  onSaveDetails, onSaveRsvp, onSaveSupplier, onRemoveGroup, onRemoveGuest, onError,
+  onSaveDetails, onSaveRsvp, onSaveSupplier, onRemoveGroup, onRotateCode, onRemoveGuest, onError,
 }: InviteGroupPanelProps) {
   const panelId = useId();
   const editButton = useRef<HTMLButtonElement>(null);
@@ -64,6 +65,9 @@ export function InviteGroupPanel({
             {!editing && <div className={styles.groupActions}><button ref={editButton} type="button" className={styles.secondary} disabled={busy} onClick={onEdit}>
               <Pencil size={15} aria-hidden="true" />Editar dados
             </button>
+              {inviteCode && <button type="button" className={styles.secondary} disabled={busy} onClick={onRotateCode}>
+                Trocar código
+              </button>}
               <button type="button" className={styles.removeGroup} disabled={busy} onClick={onRemoveGroup}>
                 <Trash2 size={15} aria-hidden="true" />Remover grupo
               </button>

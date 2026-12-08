@@ -5,6 +5,11 @@ import type { FamilyFilters, OverviewData } from './adminOverview.types';
 import styles from './AdminOverview.module.css';
 
 const formatCount = new Intl.NumberFormat('pt-BR');
+const paymentLabels = {
+  AWAITING_PAYMENT: 'Aguardando confirmação',
+  REFUNDED: 'Estorno registrado',
+  LATE_PAYMENT: 'Pagamento após cancelamento · revisar estorno',
+};
 
 type ApplyFilter = (filters: Partial<FamilyFilters>) => void;
 
@@ -98,7 +103,7 @@ export function OverviewOperations({ data, onFamily, onNavigate }: {
           {data.attention.map((order) => <li key={order.id}>
             <button type="button" onClick={() => onFamily(order.familyId, order.familyName)}>
               <span><strong>{order.familyName}</strong><small>{order.reservationExpired ? 'Reserva vencida'
-                : order.status === 'REFUNDED' ? 'Estorno registrado' : 'Aguardando confirmação'}</small></span>
+                : paymentLabels[order.status]}</small></span>
               <span className={styles.amount}>{formatBRL(order.amount)}</span>
             </button>
           </li>)}
