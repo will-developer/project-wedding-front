@@ -9,7 +9,7 @@ import { Plus, Users } from 'lucide-react';
 import { InviteGroupForm } from './InviteGroupForm';
 import { InviteGroupPanel } from './InviteGroupPanel';
 import { filterInviteGroups } from './filterInviteGroups';
-import { createInviteGroup, deleteInviteGroup, deleteInviteGuest, getInviteGroups, updateAdminGuestRsvp, updateAdminGuestSupplier, updateInviteGroup } from './inviteGroups.api';
+import { createInviteGroup, deleteInviteGroup, deleteInviteGuest, getInviteGroups, rotateInviteCode, updateAdminGuestRsvp, updateAdminGuestSupplier, updateInviteGroup } from './inviteGroups.api';
 import type { InviteGroupGuest, InviteGroupResponse } from './inviteGroups.types';
 import styles from './InviteGroups.module.css';
 
@@ -46,10 +46,11 @@ export function InviteGroups({ eventId, onError, onAccessDenied, onSavingChange 
   const [query, setQuery] = useState('');
   const [removal, setRemoval] = useState<Removal | null>(null);
   const [removalError, setRemovalError] = useState('');
+  const [rotatingGroup, setRotatingGroup] = useState<InviteGroupResponse | null>(null);
   const feedbackRef = useRef<HTMLParagraphElement>(null);
   const pending = useRef(false);
 
-  async function saveGroup(action: () => Promise<InviteGroupResponse>, mode: 'create' | 'edit'): Promise<boolean> {
+  async function saveGroup(action: () => Promise<InviteGroupResponse>, mode: 'create' | 'edit' | 'rotate'): Promise<boolean> {
     if (pending.current || state.status !== 'loaded') return false;
     pending.current = true;
     setSaving(true);
@@ -64,9 +65,15 @@ export function InviteGroups({ eventId, onError, onAccessDenied, onSavingChange 
       setEditingId(null);
       setExpandedId(group.id);
       if (mode === 'create' || !filterInviteGroups([group], query).length) setQuery('');
-      setFeedback(mode === 'edit' ? 'Dados do grupo atualizados.' : group.inviteCode
-        ? 'Grupo criado. Você já pode copiar o código ou exportar o QR Code.'
-        : 'Grupo de fornecedores criado com presença confirmada.');
+      if (mode === 'rotate') {
+        setFeedback(group.inviteCode ? 'Código atualizado. Use o novo QR Code no convite.'
+          : 'Este grupo está sem convite ativo.');
+      } else if (mode === 'edit') {
+        setFeedback('Dados do grupo atualizados.');
+      } else {
+        setFeedback(group.inviteCode ? 'Grupo criado. Você já pode copiar o código ou exportar o QR Code.'
+          : 'Grupo de fornecedores criado com presença confirmada.');
+      }
       return true;
     } catch (error: unknown) {
       const status = isAxiosError(error) ? error.response?.status : undefined;
@@ -184,9 +191,21 @@ export function InviteGroups({ eventId, onError, onAccessDenied, onSavingChange 
           onSaveRsvp={(id, attending) => saveGuest(id, () => updateAdminGuestRsvp(eventId, id, attending), 'rsvp')}
           onSaveSupplier={(id, supplier) => saveGuest(id, () => updateAdminGuestSupplier(eventId, id, supplier), 'supplier')}
           onRemoveGroup={() => openRemoval({ group })}
+          onRotateCode={() => setRotatingGroup(group)}
           onRemoveGuest={(guest) => openRemoval({ group, guest })}
           onError={onError} />
       ))}</ul>}
+      {rotatingGroup && <ModalDialog className={styles.removalDialog} aria-labelledby="invite-rotate-title"
+        aria-describedby="invite-rotate-detail" onCancel={(event) => { event.preventDefault(); if (!saving) setRotatingGroup(null); }}>
+        <h2 id="invite-rotate-title">Trocar o código de {rotatingGroup.groupName}?</h2>
+        <p id="invite-rotate-detail">O código, o QR Code e os acessos atuais perderão a validade. Os convidados precisarão do novo convite.</p>
+        <div className={styles.removalActions}>
+          <button className={styles.secondary} type="button" disabled={saving} onClick={() => setRotatingGroup(null)}>Cancelar</button>
+          <button className={styles.secondary} type="button" disabled={saving} onClick={() => {
+            void saveGroup(() => rotateInviteCode(eventId, rotatingGroup.id), 'rotate').then(() => setRotatingGroup(null));
+          }}>{saving ? 'Trocando…' : 'Trocar código'}</button>
+        </div>
+      </ModalDialog>}
       {removal && <ModalDialog className={styles.removalDialog} aria-labelledby="invite-removal-title"
         aria-describedby="invite-removal-detail" onCancel={(event) => { event.preventDefault(); if (!saving) setRemoval(null); }}>
         <h2 id="invite-removal-title">{removal.guest ? `Remover ${removal.guest.name}?` : `Remover o grupo ${removal.group.groupName}?`}</h2>

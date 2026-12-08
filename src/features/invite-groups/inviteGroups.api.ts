@@ -5,6 +5,11 @@ function groupsUrl(eventId: string) {
   return `/api/admin/events/${encodeURIComponent(eventId)}/invite-groups`;
 }
 
+export async function rotateInviteCode(eventId: string, groupId: string): Promise<InviteGroupResponse> {
+  const { data } = await api.post<InviteGroupResponse>(`${groupsUrl(eventId)}/${encodeURIComponent(groupId)}/rotate-code`);
+  return data;
+}
+
 export async function getInviteGroups(eventId: string, signal?: AbortSignal): Promise<InviteGroupResponse[]> {
   const { data } = await api.get<InviteGroupResponse[]>(groupsUrl(eventId), { signal });
   return data;
